@@ -13,8 +13,16 @@ import { presignR2, r2Configured } from "./r2";
  * Any problem (flag off, no heartbeat, op not advertised, timeout, error)
  * throws, and the caller falls back to fal/Replicate as before.
  *
- * Env: GPU_WORKER_ENABLED=1, UPSTASH_REDIS_REST_URL/TOKEN, R2_* (lib/r2.ts)
+ * Env: GPU_WORKER_ENABLED=1, GPU_QUEUE_REDIS_REST_URL/TOKEN, R2_* (lib/r2.ts)
+ *
+ * The queue lives in a DEDICATED Upstash database (GPU_QUEUE_*), separate from
+ * the site's rate-limit/share Redis (UPSTASH_*) and from mictoo's database.
+ * There is deliberately no fallback to UPSTASH_* — a missing var just keeps
+ * the GPU tier off.
  */
+
+const QUEUE_REDIS_URL = () => process.env.GPU_QUEUE_REDIS_REST_URL;
+const QUEUE_REDIS_TOKEN = () => process.env.GPU_QUEUE_REDIS_REST_TOKEN;
 
 export type GpuOp = "bg-remove" | "upscale" | "colorize";
 
@@ -32,7 +40,7 @@ export function gpuEnabled(): boolean {
   return (
     process.env.GPU_WORKER_ENABLED === "1" &&
     r2Configured() &&
-    Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN)
+    Boolean(QUEUE_REDIS_URL() && QUEUE_REDIS_TOKEN())
   );
 }
 
@@ -41,10 +49,10 @@ async function redisCmd(
   args: Array<string | number>,
   timeoutMs = 10_000,
 ): Promise<unknown> {
-  const res = await fetch(process.env.UPSTASH_REDIS_REST_URL!, {
+  const res = await fetch(QUEUE_REDIS_URL()!, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
+      Authorization: `Bearer ${QUEUE_REDIS_TOKEN()}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(args.map(String)),

@@ -32,7 +32,8 @@ presigned URLs the site generates per job.
    **Never `/etc/environment`**: mictoo-worker sources it and it overrides its own
    `.env`; same names (`UPSTASH_REDIS_REST_*`, `BLOB_READ_WRITE_TOKEN`) would
    silently switch mictoo to textphoto's Redis/Blob. Vast also regenerates that file.
-2. **Own Upstash database**, jobs via **BRPOP with ~25 s block** (≈3.5K cmds/day idle
+2. **Dedicated Upstash database for the queue** (not mictoo's, not the site's
+   rate-limit DB; site reads `GPU_QUEUE_REDIS_REST_*`, no fallback), jobs via **BRPOP with ~25 s block** (≈3.5K cmds/day idle
    + heartbeat ≈2.9K/day). No 1–2 s polling (that's ~43K/day).
 3. **VRAM cap**: `set_per_process_memory_fraction(0.35)` (~5.5 GB); Real-ESRGAN
    tiled (256 px + 16 px pad, output assembled on CPU); upscale input ≤2048 px
@@ -56,11 +57,11 @@ presigned URLs the site generates per job.
    - **CORS**: allow `GET` from `https://textphoto.app` (browser downloads the result via fetch);
    - API token with Object Read & Write on this bucket only.
 2. Vercel env (Production): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
-   `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Keep `GPU_WORKER_ENABLED` **unset** for now.
+   `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `GPU_QUEUE_REDIS_REST_URL`, `GPU_QUEUE_REDIS_REST_TOKEN`. Keep `GPU_WORKER_ENABLED` **unset** for now.
 3. On the box: copy this folder to e.g. `/root/textphoto-gpu-worker/`, then
    `bash setup-textphoto.sh`. First run creates `/vps-worker/textphoto.env`
-   and stops — fill in the two Upstash values (same DB as `UPSTASH_REDIS_REST_*`
-   on Vercel), run again.
+   and stops — fill in the two Upstash values of the DEDICATED queue database
+   (same as `GPU_QUEUE_REDIS_REST_URL/TOKEN` on Vercel), run again.
 4. `tail -f /vps-worker/textphoto.log` → expect `starting; ops=[...]`.
 5. Vercel: `GPU_WORKER_ENABLED=1` → redeploy. Rollback = remove the var.
 
