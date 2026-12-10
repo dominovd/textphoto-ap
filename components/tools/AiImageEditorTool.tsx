@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import { takePhotoForTool } from "@/lib/photo-handoff";
+import { EDITOR_EXAMPLES } from "@/lib/home-media";
 import { UploadAffordance } from "@/lib/tool-icons";
 
 const PROMPT_PRESETS: { label: string; emoji: string; prompt: string }[] = [
@@ -97,9 +99,7 @@ export default function AiImageEditorTool() {
 
   const activeDemo = DEMO_PAIRS.find((p) => p.id === demoTab) || DEMO_PAIRS[0];
 
-  function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (!f) return;
+  function applyFile(f: File) {
     if (f.size > 10 * 1024 * 1024) {
       setError("Photo too large — max 10 MB");
       return;
@@ -109,6 +109,41 @@ export default function AiImageEditorTool() {
     setPreviewUrl(URL.createObjectURL(f));
     setResultUrl("");
   }
+
+  function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (f) applyFile(f);
+  }
+
+  // Photo handed over from the homepage hero (?from=home) or an example
+  // picked there (?example=<id>). Runs once on mount, then cleans the URL.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const exampleId = params.get("example");
+    const fromHome = params.get("from") === "home";
+    if (!exampleId && !fromHome) return;
+    (async () => {
+      try {
+        if (fromHome) {
+          const f = await takePhotoForTool();
+          if (f) applyFile(f);
+        } else {
+          const ex = EDITOR_EXAMPLES.find((e) => e.id === exampleId);
+          if (!ex) return;
+          const res = await fetch(ex.src);
+          const blob = await res.blob();
+          applyFile(new File([blob], `example-${ex.id}.webp`, { type: blob.type || "image/webp" }));
+          setPrompt(ex.prompt);
+        }
+      } catch {
+        // Nothing to restore: the user can still upload by hand.
+      } finally {
+        window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+      }
+    })();
+    // Strict mode runs this twice in dev; only one run gets the stored
+    // photo (takePhotoForTool deletes it), so no cancel flag is needed.
+  }, []);
 
   async function onGenerate() {
     if (!file) {

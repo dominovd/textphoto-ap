@@ -19,6 +19,8 @@ export default function BeforeAfterSlider({
   afterLabel = "Edited",
   alt = "Comparison",
   className = "",
+  beforeOnLeft = false,
+  cover = false,
 }: {
   beforeSrc: string;
   afterSrc: string;
@@ -26,7 +28,14 @@ export default function BeforeAfterSlider({
   afterLabel?: string;
   alt?: string;
   className?: string;
+  /** Show "before" on the left half and "after" on the right (default: the reverse). */
+  beforeOnLeft?: boolean;
+  /** Fill a fixed-aspect container (set the aspect via className) with object-cover. */
+  cover?: boolean;
 }) {
+  const imgClass = cover
+    ? "absolute inset-0 w-full h-full object-cover"
+    : "block w-full h-auto";
   const containerRef = useRef<HTMLDivElement>(null);
   const [percent, setPercent] = useState(50);
   const [dragging, setDragging] = useState(false);
@@ -85,30 +94,34 @@ export default function BeforeAfterSlider({
       <img
         src={beforeSrc}
         alt={`${alt} — ${beforeLabel.toLowerCase()}`}
-        className="block w-full h-auto pointer-events-none"
+        className={`${imgClass} pointer-events-none`}
         draggable={false}
       />
 
       {/* Top: AFTER, clipped from the right based on percent */}
       <div
         className="absolute inset-0 overflow-hidden pointer-events-none"
-        style={{ clipPath: `inset(0 ${100 - percent}% 0 0)` }}
+        style={{
+          clipPath: beforeOnLeft
+            ? `inset(0 0 0 ${percent}%)`
+            : `inset(0 ${100 - percent}% 0 0)`,
+        }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={afterSrc}
           alt={`${alt} — ${afterLabel.toLowerCase()}`}
-          className="block w-full h-auto"
+          className={imgClass}
           draggable={false}
         />
       </div>
 
       {/* Labels */}
       <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 text-white text-xs font-medium backdrop-blur-sm pointer-events-none">
-        {afterLabel}
+        {beforeOnLeft ? beforeLabel : afterLabel}
       </div>
       <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 text-white text-xs font-medium backdrop-blur-sm pointer-events-none">
-        {beforeLabel}
+        {beforeOnLeft ? afterLabel : beforeLabel}
       </div>
 
       {/* Divider line + handle */}
@@ -116,7 +129,7 @@ export default function BeforeAfterSlider({
         className="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.1)] pointer-events-none"
         style={{ left: `${percent}%`, transform: "translateX(-50%)" }}
       >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-slate-700 text-sm font-bold">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-slate-700 text-sm font-bold">
           <svg
             width="18"
             height="18"

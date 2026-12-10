@@ -1,28 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-200: #ddd6fe;
-  --color-brand-300: #c4b5fd;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #7c3aed;
-  --color-brand-600: #6d28d9;
-  --color-brand-700: #5b21b6;
-  --color-brand-800: #4c1d95;
-  --color-brand-900: #2e1065;
+  /* Accent: deep green (redesign 2026-12). One accent for primary actions,
+     links and focus. Kept under the `brand-*` name so every existing page
+     picks it up without class changes. */
+  --color-brand-50: #eef6f1;
+  --color-brand-100: #d8ebe0;
+  --color-brand-200: #b2d7c1;
+  --color-brand-300: #80bb98;
+  --color-brand-400: #4f9b70;
+  --color-brand-500: #2f8056;
+  --color-brand-600: #1f6b45;
+  --color-brand-700: #195839;
+  --color-brand-800: #15462f;
+  --color-brand-900: #0f3322;
+
+  /* Warm neutrals: page background and the pet "gift" tone */
+  --color-paper: #faf8f4;
+  --color-pet-50: #f7f0e6;
+  --color-pet-100: #efe3d1;
+  --color-pet-200: #e2cfb2;
 
   --color-ink-700: #1d1d2b;
   --color-ink-800: #15151f;
   --color-ink-900: #0b0b14;
 
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #faf8f4;
+  --foreground: #1c1917;
+}
+
+/* Horizontal scroll rows (mobile carousels) without a visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 body {

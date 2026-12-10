@@ -20,28 +20,27 @@ export default function Logo({
   iconOnly?: boolean;
   asLink?: boolean;
 }) {
-  const boxClass = size === "sm" ? "w-8 h-8 rounded-lg" : "w-9 h-9 rounded-xl";
-  const svgSize = size === "sm" ? 22 : 26;
-  const wordClass = size === "sm" ? "font-bold text-sm" : "font-bold text-lg";
+  const boxClass = size === "sm" ? "w-7 h-7 text-[15px]" : "w-8 h-8 text-[17px]";
+  const wordClass =
+    size === "sm"
+      ? "font-display font-bold text-[15px]"
+      : "font-display font-bold text-[17px]";
 
   const content = (
-    <span className="flex items-center gap-2">
+    <span className="flex items-center gap-2 text-stone-900">
       <span
-        className={`${boxClass} bg-gradient-to-br from-brand-500 to-pink-500 flex items-center justify-center shadow-sm`}
+        className={`${boxClass} rounded-md border-2 border-stone-900 bg-white flex items-center justify-center font-display font-bold leading-none`}
+        aria-hidden="true"
       >
-        <PolaroidT size={svgSize} />
+        T
       </span>
-      {!iconOnly && (
-        <span className={wordClass}>
-          textphoto<span className="text-brand-600">.app</span>
-        </span>
-      )}
+      {!iconOnly && <span className={wordClass}>textphoto.app</span>}
     </span>
   );
 
   if (!asLink) return content;
   return (
-    <Link href="/" aria-label="textphoto.app — home" className="inline-flex">
+    <Link href="/" aria-label="textphoto.app home" className="inline-flex">
       {content}
     </Link>
   );
