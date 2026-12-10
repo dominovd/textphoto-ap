@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { publicErrorResponse } from "@/lib/api-error";
 import {
   visionPrompt,
   extractJsonArray,
@@ -72,7 +73,6 @@ Return ONLY a JSON array of 5 strings. Example: ["caption 1", "caption 2", ...]`
   } catch (err) {
     if (err instanceof Response) return err;
     console.error("/api/meme error:", err);
-    const msg = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return publicErrorResponse(err);
   }
 }

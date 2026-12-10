@@ -80,8 +80,8 @@ function AiTextEffectInner({
       setProvider(data.provider);
       setMs(data.ms);
       setShareUrl(""); // reset previous share
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Network error");
+    } catch {
+      setError("Couldn't reach the server or it didn't respond. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -108,8 +108,8 @@ function AiTextEffectInner({
       }
       setShareUrl(data.shareUrl);
       return data.shareUrl as string;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Share failed");
+    } catch {
+      setError("Share failed. Please try again.");
       return null;
     } finally {
       setSharing(false);

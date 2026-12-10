@@ -5,7 +5,8 @@ Third worker on the RTX A4000 box next to **mictoo-worker** (Whisper) and
 the site falls back to fal/Replicate and the mictoo workers never notice.
 
 Ops: `bg-remove` (BiRefNet), `upscale` (Real-ESRGAN x2/x4, tiled), `colorize`
-(DDColor, enabled only if its startup probe passes).
+(DDColor) and `cartoon` (AnimeGANv2 Face Portrait v2, MIT) — the last two are
+enabled only if their startup probe passes.
 
 ## Architecture
 

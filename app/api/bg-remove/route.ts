@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { publicErrorResponse } from "@/lib/api-error";
 import { validateImage } from "@/lib/ai";
 import { removeBackground } from "@/lib/fal";
 import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
@@ -37,7 +38,6 @@ export async function POST(req: Request) {
   } catch (err) {
     if (err instanceof Response) return err;
     console.error("/api/bg-remove error:", err);
-    const msg = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return publicErrorResponse(err);
   }
 }

@@ -54,6 +54,9 @@ dl RealESRGAN_x2plus.pth https://github.com/xinntao/Real-ESRGAN/releases/downloa
 # DDColor is optional: if this URL fails, colorize simply stays off (site keeps its fallback).
 dl ddcolor_paper_tiny.pth https://huggingface.co/piddnad/DDColor-models/resolve/main/ddcolor_paper_tiny.pth \
   || { rm -f "$MODELS/ddcolor_paper_tiny.pth.part"; echo "WARN: DDColor weights not downloaded — colorize disabled"; }
+# AnimeGANv2 Face Portrait v2 (bryandlee/animegan2-pytorch, MIT), ~8 MB. Optional like DDColor.
+dl animegan2_face_paint_512_v2.pt https://github.com/bryandlee/animegan2-pytorch/raw/main/weights/face_paint_512_v2.pt \
+  || { rm -f "$MODELS/animegan2_face_paint_512_v2.pt.part"; echo "WARN: AnimeGAN weights not downloaded — cartoon disabled"; }
 
 # BiRefNet into our own HF cache (first job would otherwise download ~900 MB)
 HF_HOME=$MODELS/hf "$VENV/bin/python" - <<'EOF'

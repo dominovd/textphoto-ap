@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { publicErrorResponse } from "@/lib/api-error";
 import { put } from "@vercel/blob";
 import { newShareId, saveShare } from "@/lib/share-store";
 import { getStyle } from "@/lib/text-effect-styles";
@@ -95,7 +96,6 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("/api/share error:", err);
-    const msg = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return publicErrorResponse(err);
   }
 }

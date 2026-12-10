@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { publicErrorResponse } from "@/lib/api-error";
 import { textPrompt, extractJsonArray, TOOL_MODELS } from "@/lib/ai";
 import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
 
@@ -80,7 +81,6 @@ Return ONLY a JSON array of 10 strings. Example: ["bio 1", "bio 2", ...]`;
   } catch (err) {
     if (err instanceof Response) return err;
     console.error("/api/instagram-bio error:", err);
-    const msg = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return publicErrorResponse(err);
   }
 }

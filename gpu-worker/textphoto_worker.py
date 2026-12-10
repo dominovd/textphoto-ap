@@ -22,7 +22,8 @@ Safety rules agreed for the shared GPU (see README.md):
 Supported ops (advertised in the heartbeat; the site only routes ops listed):
   bg-remove   BiRefNet (MIT)                       → RGBA PNG
   upscale     Real-ESRGAN x2/x4 (BSD) via spandrel → PNG (tiled)
-  colorize    DDColor (Apache-2.0) via spandrel    → PNG   [only if weights present]
+  colorize    DDColor (Apache-2.0) via spandrel    → PNG   [only if probe passes]
+  cartoon     AnimeGANv2 FacePortraitV2 (MIT, bryandlee port) → PNG [only if probe passes]
 """
 
 from __future__ import annotations
@@ -222,35 +223,118 @@ def get_spandrel(name: str, filename: str):
 
 UPSCALE_WEIGHTS = {2: "RealESRGAN_x2plus.pth", 4: "RealESRGAN_x4plus.pth"}
 COLORIZE_WEIGHTS = "ddcolor_paper_tiny.pth"
+CARTOON_WEIGHTS = "animegan2_face_paint_512_v2.pt"
+CARTOON_MAX_SIDE = 1024
 
 
-_colorize_ok = False  # set by probe_colorize() at startup
+# --- AnimeGANv2 generator (verbatim architecture from bryandlee/animegan2-pytorch,
+# MIT). Vendored so nothing is fetched/executed from the network at runtime.
+from torch import nn  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
+
+
+class _ConvNormLReLU(nn.Sequential):
+    def __init__(self, in_ch, out_ch, kernel_size=3, stride=1, padding=1, groups=1, bias=False):
+        super().__init__(
+            nn.ReflectionPad2d(padding),
+            nn.Conv2d(in_ch, out_ch, kernel_size=kernel_size, stride=stride, padding=0, groups=groups, bias=bias),
+            nn.GroupNorm(num_groups=1, num_channels=out_ch, affine=True),
+            nn.LeakyReLU(0.2, inplace=True),
+        )
+
+
+class _InvertedResBlock(nn.Module):
+    def __init__(self, in_ch, out_ch, expansion_ratio=2):
+        super().__init__()
+        self.use_res_connect = in_ch == out_ch
+        bottleneck = int(round(in_ch * expansion_ratio))
+        layers = []
+        if expansion_ratio != 1:
+            layers.append(_ConvNormLReLU(in_ch, bottleneck, kernel_size=1, padding=0))
+        layers.append(_ConvNormLReLU(bottleneck, bottleneck, groups=bottleneck, bias=True))
+        layers.append(nn.Conv2d(bottleneck, out_ch, kernel_size=1, padding=0, bias=False))
+        layers.append(nn.GroupNorm(num_groups=1, num_channels=out_ch, affine=True))
+        self.layers = nn.Sequential(*layers)
+
+    def forward(self, x):
+        out = self.layers(x)
+        return x + out if self.use_res_connect else out
+
+
+class AnimeGANGenerator(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.block_a = nn.Sequential(
+            _ConvNormLReLU(3, 32, kernel_size=7, padding=3),
+            _ConvNormLReLU(32, 64, stride=2, padding=(0, 1, 0, 1)),
+            _ConvNormLReLU(64, 64),
+        )
+        self.block_b = nn.Sequential(
+            _ConvNormLReLU(64, 128, stride=2, padding=(0, 1, 0, 1)),
+            _ConvNormLReLU(128, 128),
+        )
+        self.block_c = nn.Sequential(
+            _ConvNormLReLU(128, 128),
+            _InvertedResBlock(128, 256, 2),
+            _InvertedResBlock(256, 256, 2),
+            _InvertedResBlock(256, 256, 2),
+            _InvertedResBlock(256, 256, 2),
+            _ConvNormLReLU(256, 128),
+        )
+        self.block_d = nn.Sequential(_ConvNormLReLU(128, 128), _ConvNormLReLU(128, 128))
+        self.block_e = nn.Sequential(
+            _ConvNormLReLU(128, 64),
+            _ConvNormLReLU(64, 64),
+            _ConvNormLReLU(64, 32, kernel_size=7, padding=3),
+        )
+        self.out_layer = nn.Sequential(nn.Conv2d(32, 3, kernel_size=1, stride=1, padding=0, bias=False), nn.Tanh())
+
+    def forward(self, x):
+        out = self.block_a(x)
+        half_size = out.size()[-2:]
+        out = self.block_c(self.block_b(out))
+        out = F.interpolate(out, half_size, mode="bilinear", align_corners=True)
+        out = self.block_d(out)
+        out = F.interpolate(out, x.size()[-2:], mode="bilinear", align_corners=True)
+        return self.out_layer(self.block_e(out))
+
+
+def get_animegan():
+    if "animegan" not in _models:
+        model = AnimeGANGenerator()
+        state = torch.load(str(MODELS_DIR / CARTOON_WEIGHTS), map_location="cpu", weights_only=True)
+        model.load_state_dict(state, strict=True)
+        _models["animegan"] = model.to(DEVICE).eval()
+        log(f"loaded animegan ({CARTOON_WEIGHTS})")
+    _touch("animegan")
+    return _models["animegan"]
+
+
+# Optional ops are advertised only after a real load + tiny inference works.
+_probed_ok: set[str] = set()
 
 
 def supported_ops() -> list[str]:
     ops = ["bg-remove"]
     if all((MODELS_DIR / f).exists() for f in UPSCALE_WEIGHTS.values()):
         ops.append("upscale")
-    if _colorize_ok:
-        ops.append("colorize")
+    ops += [op for op in ("colorize", "cartoon") if op in _probed_ok]
     return ops
 
 
-def probe_colorize() -> None:
-    """DDColor support in spandrel is the least battle-tested piece, so
-    colorize is advertised only after a real load + tiny inference works."""
-    global _colorize_ok
-    if not (MODELS_DIR / COLORIZE_WEIGHTS).exists():
-        log("colorize disabled: weights not found")
-        return
-    try:
-        op_colorize(Image.new("RGB", (64, 64), (128, 128, 128)), {})
-        _colorize_ok = True
-        log("colorize probe OK")
-    except Exception as e:
-        log(f"colorize disabled: probe failed: {type(e).__name__}: {e}")
-    finally:
-        unload_idle_models(force=True)
+def probe_optional_ops() -> None:
+    for op, weights in (("colorize", COLORIZE_WEIGHTS), ("cartoon", CARTOON_WEIGHTS)):
+        if not (MODELS_DIR / weights).exists():
+            log(f"{op} disabled: weights not found")
+            continue
+        try:
+            OPS[op](Image.new("RGB", (64, 64), (128, 128, 128)), {})
+            _probed_ok.add(op)
+            log(f"{op} probe OK")
+        except Exception as e:
+            log(f"{op} disabled: probe failed: {type(e).__name__}: {e}")
+        finally:
+            unload_idle_models(force=True)
 
 
 # -----------------------------------------------------------------------------
@@ -359,7 +443,28 @@ def op_colorize(img: Image.Image, _params: dict) -> Image.Image:
     return Image.merge("YCbCr", (y_orig, cb, cr)).convert("RGB")
 
 
-OPS = {"bg-remove": op_bg_remove, "upscale": op_upscale, "colorize": op_colorize}
+@torch.inference_mode()
+def op_cartoon(img: Image.Image, _params: dict) -> Image.Image:
+    # AnimeGANv2 runs fully convolutional; cap the long side and keep dims
+    # divisible by 4 (two stride-2 stages) so the up-sampling lines up.
+    model = get_animegan()
+    rgb = img.convert("RGB")
+    scale = min(1.0, CARTOON_MAX_SIDE / max(rgb.size))
+    w = max(4, int(rgb.width * scale) // 4 * 4)
+    h = max(4, int(rgb.height * scale) // 4 * 4)
+    if (w, h) != rgb.size:
+        rgb = rgb.resize((w, h), Image.LANCZOS)
+    x = pil_to_tensor(rgb, half=False) * 2 - 1  # model expects [-1, 1]
+    out = model(x)
+    return tensor_to_pil(out * 0.5 + 0.5)
+
+
+OPS = {
+    "bg-remove": op_bg_remove,
+    "upscale": op_upscale,
+    "colorize": op_colorize,
+    "cartoon": op_cartoon,
+}
 
 
 # -----------------------------------------------------------------------------
@@ -440,7 +545,7 @@ def process(job_id: str) -> None:
 
 def main() -> None:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    probe_colorize()
+    probe_optional_ops()
     log(f"starting; ops={supported_ops()} block={BLOCK_SECONDS}s")
     threading.Thread(target=heartbeat_loop, daemon=True).start()
 

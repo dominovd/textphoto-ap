@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { publicErrorResponse } from "@/lib/api-error";
 import { visionPrompt, validateImage, TOOL_MODELS } from "@/lib/ai";
 import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
 
@@ -46,7 +47,6 @@ ${language !== "auto-detect" ? `The text is in: ${language}.` : ""}`;
   } catch (err) {
     if (err instanceof Response) return err;
     console.error("/api/ocr error:", err);
-    const msg = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return publicErrorResponse(err);
   }
 }

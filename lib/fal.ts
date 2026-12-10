@@ -570,12 +570,15 @@ export async function colorize(
 }
 
 // -----------------------------------------------------------------------------
-// Cartoonify photos — Replicate only (catacolabs/cartoonify)
+// Cartoonify photos — own GPU (AnimeGANv2), Replicate fallback (catacolabs/cartoonify)
 // -----------------------------------------------------------------------------
 
 export async function cartoonize(
   file: File,
-): Promise<{ resultUrl: string; provider: "replicate" }> {
+): Promise<{ resultUrl: string; provider: "gpu" | "replicate" }> {
+  const gpuUrl = await tryGpu("cartoon", file);
+  if (gpuUrl) return { resultUrl: gpuUrl, provider: "gpu" };
+
   const dataUrl = await fileToDataUrl(file);
   const url = await runReplicate(
     "catacolabs/cartoonify",

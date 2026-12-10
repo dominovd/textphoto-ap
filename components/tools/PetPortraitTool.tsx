@@ -86,8 +86,8 @@ function PetPortraitInner({
       setResultUrl(data.url);
       setProvider(data.provider);
       setMs(data.ms);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Network error");
+    } catch {
+      setError("Couldn't reach the server or it didn't respond. Please try again.");
     } finally {
       setLoading(false);
     }

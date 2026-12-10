@@ -24,7 +24,7 @@ import { presignR2, r2Configured } from "./r2";
 const QUEUE_REDIS_URL = () => process.env.GPU_QUEUE_REDIS_REST_URL;
 const QUEUE_REDIS_TOKEN = () => process.env.GPU_QUEUE_REDIS_REST_TOKEN;
 
-export type GpuOp = "bg-remove" | "upscale" | "colorize";
+export type GpuOp = "bg-remove" | "upscale" | "colorize" | "cartoon";
 
 // Keys must match gpu-worker/textphoto_worker.py
 const QUEUE_KEY = "tp:gpu:queue";

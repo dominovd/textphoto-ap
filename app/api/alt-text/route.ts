@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { publicErrorResponse } from "@/lib/api-error";
 import {
   visionPrompt,
   extractJsonObject,
@@ -89,7 +90,6 @@ Output JSON only, no other text.`;
   } catch (err) {
     if (err instanceof Response) return err;
     console.error("/api/alt-text error:", err);
-    const msg = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return publicErrorResponse(err);
   }
 }

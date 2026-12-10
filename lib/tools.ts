@@ -470,7 +470,7 @@ export const tools: Tool[] = [
     ],
   },
 
-  // === ENHANCE — Colorize + Cartoon (Replicate-only) ===
+  // === ENHANCE — Colorize + Cartoon (own GPU, Replicate fallback) ===
   {
     slug: "photo-colorizer",
     category: "enhance",

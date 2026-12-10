@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { publicErrorResponse } from "@/lib/api-error";
 import { visionPrompt, validateImage, TOOL_MODELS } from "@/lib/ai";
 import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
 
@@ -52,7 +53,6 @@ Output: just the extracted text, nothing else.`;
   } catch (err) {
     if (err instanceof Response) return err;
     console.error("/api/handwriting error:", err);
-    const msg = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return publicErrorResponse(err);
   }
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { publicErrorResponse } from "@/lib/api-error";
 import {
   visionPrompt,
   extractJsonArray,
@@ -101,7 +102,6 @@ Each caption on one line.`;
   } catch (err) {
     if (err instanceof Response) return err;
     console.error("/api/caption error:", err);
-    const msg = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return publicErrorResponse(err);
   }
 }
