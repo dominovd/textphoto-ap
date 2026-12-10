@@ -434,9 +434,62 @@ async function falNanoBananaEdit(
   return url;
 }
 
+// -----------------------------------------------------------------------------
+// Seedream v4 Edit (ByteDance) — $0.03/image vs $0.0398 for Nano Banana.
+// `auto_2K` keeps the source aspect ratio at ~2K resolution.
+// -----------------------------------------------------------------------------
+
+async function falSeedreamEdit(
+  prompt: string,
+  imageUrl: string,
+  aspectRatio?: AspectRatio,
+): Promise<string> {
+  ensureFal();
+  const result = await fal.subscribe("fal-ai/bytedance/seedream/v4/edit", {
+    input: {
+      prompt,
+      image_urls: [imageUrl],
+      num_images: 1,
+      image_size: aspectRatio ? aspectToIdeogramSize(aspectRatio) : "auto_2K",
+    },
+    logs: false,
+  });
+  const data = result.data as
+    | { images?: Array<{ url: string }>; image?: { url: string } }
+    | undefined;
+  const url = data?.images?.[0]?.url || data?.image?.url;
+  if (!url) throw new Error("Seedream Edit returned no image");
+  return url;
+}
+
+export type EditProvider = "nano-banana-edit" | "seedream-edit";
+
+/**
+ * Primary edit model is chosen by env IMAGE_EDIT_MODEL ("nano-banana" default,
+ * or "seedream"). The other model is the automatic fallback, so switching
+ * or rolling back needs only an env change + redeploy, no code edit.
+ */
+function editModelOrder(): EditProvider[] {
+  return process.env.IMAGE_EDIT_MODEL === "seedream"
+    ? ["seedream-edit", "nano-banana-edit"]
+    : ["nano-banana-edit", "seedream-edit"];
+}
+
+function runEditModel(
+  provider: EditProvider,
+  prompt: string,
+  imageUrl: string,
+  aspectRatio?: AspectRatio,
+): Promise<string> {
+  return provider === "seedream-edit"
+    ? falSeedreamEdit(prompt, imageUrl, aspectRatio)
+    : falNanoBananaEdit(prompt, imageUrl, aspectRatio);
+}
+
 /**
  * Generic image-to-image edit: take any user photo + free-form prompt,
- * return transformed image URL. Powered by Nano Banana Edit.
+ * return transformed image URL. Primary model per IMAGE_EDIT_MODEL,
+ * with the other fal model as fallback.
  *
  * Used by:
  *   - /api/pet-portrait (pet style preset + photo)
@@ -446,12 +499,26 @@ export async function editImageWithPrompt(
   file: File,
   prompt: string,
   aspectRatio?: AspectRatio,
-): Promise<{ resultUrl: string; provider: "nano-banana-edit" }> {
+): Promise<{ resultUrl: string; provider: EditProvider }> {
   ensureFal();
   // Upload the user's photo to fal.storage (temporary CDN)
   const imageUrl = await fal.storage.upload(file);
-  const resultUrl = await falNanoBananaEdit(prompt, imageUrl, aspectRatio);
-  return { resultUrl, provider: "nano-banana-edit" };
+
+  const [primary, fallback] = editModelOrder();
+  try {
+    const resultUrl = await runEditModel(primary, prompt, imageUrl, aspectRatio);
+    return { resultUrl, provider: primary };
+  } catch (err1) {
+    const msg1 = err1 instanceof Error ? err1.message : String(err1);
+    console.warn(`[fal] ${primary} failed: ${msg1} → retry ${fallback}`);
+    try {
+      const resultUrl = await runEditModel(fallback, prompt, imageUrl, aspectRatio);
+      return { resultUrl, provider: fallback };
+    } catch (err2) {
+      console.error(`[fal] edit all tiers failed:`, err2);
+      throw err1;
+    }
+  }
 }
 
 /** Backwards-compatible alias kept so /api/pet-portrait keeps working. */
