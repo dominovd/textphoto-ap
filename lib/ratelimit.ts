@@ -151,7 +151,18 @@ export async function checkImageGenRateLimit(
     };
   }
 
-  // 3. Per-IP daily (3/day for image gen)
+  // 3. Per-IP daily (3/day for image gen): peek, then consume
+  const dPeek = await lim.imagegenIpDaily.getRemaining(ip);
+  if (dPeek.remaining <= 0) {
+    const hours = Math.max(1, Math.ceil((dPeek.reset - Date.now()) / (60 * 60 * 1000)));
+    return {
+      ok: false,
+      status: 429,
+      reason: "ip_daily",
+      error: `You've used your daily limit for image generation (${IMAGEGEN_PER_IP_DAILY} per day). Resets in ${hours}h. Try our other tools in the meantime.`,
+      retryAfter: Math.max(1, Math.ceil((dPeek.reset - Date.now()) / 1000)),
+    };
+  }
   const d = await lim.imagegenIpDaily.limit(ip);
   if (!d.success) {
     const hours = Math.ceil((d.reset - Date.now()) / (60 * 60 * 1000));
@@ -234,7 +245,46 @@ export async function checkRateLimit(
     };
   }
 
-  // 2. Per-endpoint hourly (most specific — fails first when spamming one tool)
+  // 2. Peek at the per-user counters WITHOUT consuming. A refused request
+  // must not burn credits, otherwise retries lock the user out for longer.
+  const [epPeek, ipHPeek, ipDPeek] = await Promise.all([
+    lim.perEndpointHourly.getRemaining(`${ip}:${endpoint}`),
+    lim.ipHourly.getRemaining(ip),
+    lim.ipDaily.getRemaining(ip),
+  ]);
+  if (epPeek.remaining <= 0) {
+    const mins = Math.max(1, Math.ceil((epPeek.reset - Date.now()) / 60000));
+    return {
+      ok: false,
+      status: 429,
+      reason: "endpoint_hourly",
+      error: `You've used your hourly limit for this tool (${PER_ENDPOINT_HOURLY} per hour). Try a different tool or come back in ${mins} min.`,
+      retryAfter: Math.max(1, Math.ceil((epPeek.reset - Date.now()) / 1000)),
+    };
+  }
+  if (ipHPeek.remaining <= 0) {
+    const mins = Math.max(1, Math.ceil((ipHPeek.reset - Date.now()) / 60000));
+    return {
+      ok: false,
+      status: 429,
+      reason: "ip_hourly",
+      error: `You've used your hourly limit across all AI tools (${PER_IP_HOURLY} per hour). Try again in ${mins} min.`,
+      retryAfter: Math.max(1, Math.ceil((ipHPeek.reset - Date.now()) / 1000)),
+    };
+  }
+  if (ipDPeek.remaining <= 0) {
+    const hours = Math.max(1, Math.ceil((ipDPeek.reset - Date.now()) / (60 * 60 * 1000)));
+    return {
+      ok: false,
+      status: 429,
+      reason: "ip_daily",
+      error: `You've used your daily limit across all AI tools (${PER_IP_DAILY} per day). Resets in ${hours}h.`,
+      retryAfter: Math.max(1, Math.ceil((ipDPeek.reset - Date.now()) / 1000)),
+    };
+  }
+
+  // 3. Consume. The limits below can still fail under a race (two requests
+  // at once); then the result is the same refusal as before.
   const epH = await lim.perEndpointHourly.limit(`${ip}:${endpoint}`);
   if (!epH.success) {
     const mins = Math.ceil((epH.reset - Date.now()) / 60000);
@@ -247,7 +297,6 @@ export async function checkRateLimit(
     };
   }
 
-  // 3. Per-IP hourly aggregate (across all AI tools)
   const ipH = await lim.ipHourly.limit(ip);
   if (!ipH.success) {
     const mins = Math.ceil((ipH.reset - Date.now()) / 60000);

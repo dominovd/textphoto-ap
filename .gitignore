@@ -49,3 +49,5 @@ __pycache__/
 
 # DeepSeek copy drafts
 /outputs/
+# generated example candidates (scripts/generate-examples.mjs)
+/review/
