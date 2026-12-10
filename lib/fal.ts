@@ -1,4 +1,23 @@
 import { fal } from "@fal-ai/client";
+import { gpuEnabled, runOnGpu, type GpuOp } from "./gpu-queue";
+
+/**
+ * Tier 0: our own GPU worker (Vast.ai). Returns null when it's off/offline/
+ * failed so the caller continues with the paid providers as before.
+ */
+async function tryGpu(
+  op: GpuOp,
+  file: File,
+  params: Record<string, unknown> = {},
+): Promise<string | null> {
+  if (!gpuEnabled()) return null;
+  try {
+    return await runOnGpu(op, file, params);
+  } catch (e) {
+    console.warn(`[gpu] ${op} skipped: ${e instanceof Error ? e.message : e}`);
+    return null;
+  }
+}
 
 // =============================================================================
 // Image-to-image AI provider — fal.ai primary, Replicate fallback
@@ -192,8 +211,12 @@ async function replicateUpscale(file: File, scale: 2 | 4): Promise<string> {
 
 export async function removeBackground(file: File): Promise<{
   resultUrl: string;
-  provider: "fal" | "replicate";
+  provider: "gpu" | "fal" | "replicate";
 }> {
+  // Tier 0: own GPU worker
+  const gpuUrl = await tryGpu("bg-remove", file);
+  if (gpuUrl) return { resultUrl: gpuUrl, provider: "gpu" };
+
   // Tier 1: fal.ai
   try {
     const url = await falRemoveBackground(file);
@@ -217,7 +240,10 @@ export async function removeBackground(file: File): Promise<{
 export async function upscale(
   file: File,
   scale: 2 | 4 = 2,
-): Promise<{ resultUrl: string; provider: "fal" | "replicate" }> {
+): Promise<{ resultUrl: string; provider: "gpu" | "fal" | "replicate" }> {
+  const gpuUrl = await tryGpu("upscale", file, { scale });
+  if (gpuUrl) return { resultUrl: gpuUrl, provider: "gpu" };
+
   try {
     const url = await falUpscale(file, scale);
     return { resultUrl: url, provider: "fal" };
@@ -530,7 +556,10 @@ export const petPortrait = editImageWithPrompt;
 
 export async function colorize(
   file: File,
-): Promise<{ resultUrl: string; provider: "replicate" }> {
+): Promise<{ resultUrl: string; provider: "gpu" | "replicate" }> {
+  const gpuUrl = await tryGpu("colorize", file);
+  if (gpuUrl) return { resultUrl: gpuUrl, provider: "gpu" };
+
   const dataUrl = await fileToDataUrl(file);
   const url = await runReplicate(
     "arielreplicate/deoldify_image",

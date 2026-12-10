@@ -1,0 +1,11 @@
+# torch / torchvision come from the base image (venv created with
+# --system-site-packages) — setup-textphoto.sh installs them only if missing.
+transformers>=4.44,<5
+timm
+kornia
+einops
+spandrel>=0.4
+pillow
+numpy
+requests
+huggingface_hub
