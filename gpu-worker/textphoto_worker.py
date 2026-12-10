@@ -341,7 +341,17 @@ def op_colorize(img: Image.Image, _params: dict) -> Image.Image:
     model = get_spandrel("ddcolor", COLORIZE_WEIGHTS)
     rgb = img.convert("RGB")
     small = rgb.resize((512, 512), Image.BICUBIC)
-    pred = tensor_to_pil(model(pil_to_tensor(small, model.supports_half)))
+    # spandrel's DDColor takes a 1-channel grayscale tensor (1,1,H,W) and returns RGB.
+    import numpy as np
+
+    gray = np.asarray(small.convert("L"), dtype=np.float32) / 255.0
+    x = torch.from_numpy(gray)[None, None].to(DEVICE)
+    if model.supports_half:
+        x = x.half()
+    out = model(x)
+    if out.shape[1] != 3:
+        raise RuntimeError(f"unexpected DDColor output shape {tuple(out.shape)}")
+    pred = tensor_to_pil(out)
     pred = pred.resize(rgb.size, Image.BICUBIC)
 
     y_orig = rgb.convert("YCbCr").split()[0]

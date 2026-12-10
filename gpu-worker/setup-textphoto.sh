@@ -70,7 +70,12 @@ rm -f "$MODELS"/*.part 2>/dev/null || true
 # 5. Supervisor — add ONLY our program
 install -m 644 "$SRC/textphoto-worker.conf" /etc/supervisor/conf.d/textphoto-worker.conf
 supervisorctl reread
-supervisorctl add textphoto-worker 2>/dev/null || supervisorctl restart textphoto-worker
+# `supervisorctl add` exits 0 even when the program already exists, so branch explicitly.
+if supervisorctl avail | grep -q '^textphoto-worker .*in use'; then
+  supervisorctl restart textphoto-worker
+else
+  supervisorctl add textphoto-worker
+fi
 
 echo "== sizes =="; du -sh "$VENV" "$MODELS"
 echo "== disk after =="; df -h / | tail -1
