@@ -1,0 +1,5 @@
+TEXTPHOTO → public/tools/fire-text-generator/after.webp
+Style ID: realistic-fire
+Status: actual tool output exported
+Provider: nano-banana via /api/ai-text-image, text TEXTPHOTO, candidate v1
+Retouching: none

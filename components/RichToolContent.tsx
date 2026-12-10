@@ -78,10 +78,9 @@ function HowItWorksSection({
             key={i}
             className="relative bg-white rounded-2xl border border-slate-200 p-6"
           >
-            <div className="absolute -top-3 left-6 px-2.5 py-0.5 rounded-full bg-brand-600 text-white text-xs font-bold">
-              Step {i + 1}
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 font-display text-[15px] font-bold text-brand-700">
+              {String(i + 1).padStart(2, "0")}
             </div>
-            <div className="text-4xl mb-3">{step.emoji}</div>
             <h3 className="font-semibold text-lg mb-2">{step.title}</h3>
             <p className="text-sm text-slate-600 leading-relaxed">
               {step.description}
@@ -105,7 +104,9 @@ function WhyUseSection({ data }: { data: RichContent["whyUse"] }) {
             key={i}
             className="bg-white rounded-2xl border border-slate-200 p-6 hover:border-brand-300 transition"
           >
-            <div className="text-3xl mb-3">{f.emoji}</div>
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" className="mb-3 text-brand-600" aria-hidden="true">
+              <path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0ZM232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88 88.1 88.1 0 0 0 88-88Z" />
+            </svg>
             <h3 className="font-semibold mb-1.5">{f.title}</h3>
             <p className="text-sm text-slate-600 leading-relaxed">
               {f.description}

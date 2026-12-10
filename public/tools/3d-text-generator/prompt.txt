@@ -1,0 +1,5 @@
+TEXTPHOTO → public/tools/3d-text-generator/after.webp
+Style ID: 3d-gold
+Status: actual tool output exported
+Provider: nano-banana via /api/ai-text-image, style 3d-gold
+Retouching: none

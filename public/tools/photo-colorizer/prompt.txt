@@ -1,0 +1,23 @@
+public/tools/photo-colorizer/case-1-before.webp → public/tools/photo-colorizer/case-1-after.webp
+Prompt / operation: colorize
+Status: actual tool output exported
+Provider: resized main output for identical input
+Retouching: none
+
+public/tools/photo-colorizer/case-2-before.webp → public/tools/photo-colorizer/case-2-after.webp
+Prompt / operation: colorize
+Status: actual tool output exported
+Provider: gpu via textphoto.app/api/colorize
+Retouching: none
+
+public/tools/photo-colorizer/case-3-before.webp → public/tools/photo-colorizer/case-3-after.webp
+Prompt / operation: colorize
+Status: actual tool output exported
+Provider: gpu via textphoto.app/api/colorize
+Retouching: none
+
+public/tools/photo-colorizer/before.webp → public/tools/photo-colorizer/after.webp
+Prompt / operation: colorize
+Status: actual tool output exported
+Provider: gpu
+Retouching: none

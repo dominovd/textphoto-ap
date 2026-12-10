@@ -1,0 +1,27 @@
+public/tools/photo-upscaler/case-1-before.webp → public/tools/photo-upscaler/case-1-after.webp
+Prompt / operation: upscale
+Status: actual tool output exported
+Provider: resized main output for identical input
+Retouching: none
+Input sent to tool: 300×225, scale: 4
+
+public/tools/photo-upscaler/case-2-before.webp → public/tools/photo-upscaler/case-2-after.webp
+Prompt / operation: upscale
+Status: actual tool output exported
+Provider: gpu via textphoto.app/api/upscale (4x)
+Retouching: none
+Input sent to tool: 300×225, scale: 4
+
+public/tools/photo-upscaler/case-3-before.webp → public/tools/photo-upscaler/case-3-after.webp
+Prompt / operation: upscale
+Status: actual tool output exported
+Provider: gpu via textphoto.app/api/upscale (4x)
+Retouching: none
+Input sent to tool: 300×225, scale: 4
+
+public/tools/photo-upscaler/before.webp → public/tools/photo-upscaler/after.webp
+Prompt / operation: upscale
+Status: actual tool output exported
+Provider: gpu
+Retouching: none
+Input sent to tool: 300×225, scale: 4

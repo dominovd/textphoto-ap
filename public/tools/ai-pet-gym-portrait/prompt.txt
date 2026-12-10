@@ -1,0 +1,23 @@
+public/tools/ai-pet-gym-portrait/case-1-before.webp → public/tools/ai-pet-gym-portrait/case-1-after.webp
+Style ID: gym-athlete
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style gym-athlete, candidate v1
+Retouching: none
+
+public/tools/ai-pet-gym-portrait/case-2-before.webp → public/tools/ai-pet-gym-portrait/case-2-after.webp
+Style ID: gym-athlete
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+public/tools/ai-pet-gym-portrait/case-3-before.webp → public/tools/ai-pet-gym-portrait/case-3-after.webp
+Style ID: gym-athlete
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+public/tools/ai-pet-gym-portrait/before.webp → public/tools/ai-pet-gym-portrait/after.webp
+Style ID: gym-athlete
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none

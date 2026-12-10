@@ -1,3 +1,5 @@
+import TOOL_COPY from "@/content/tool-copy.json";
+
 export type Tool = {
   slug: string;
   category: string;
@@ -25,6 +27,10 @@ export type Tool = {
     | "ai-image-edit"
     | null;
   faq: { q: string; a: string }[];
+  /** 45-60 word answer paragraph under the tool (content/tool-copy.json). */
+  answer?: string;
+  /** Subtitle under H1 (content/tool-copy.json). */
+  heroSubtitle?: string;
   featured?: boolean;
   // Optional preview image (Vercel Blob URL). Used in FeaturedToolCard's hero
   // area instead of the gradient + emoji. Set for premium tools where we have
@@ -32,7 +38,7 @@ export type Tool = {
   previewImage?: string;
 };
 
-export const tools: Tool[] = [
+const RAW_TOOLS: Tool[] = [
   // === CAPTIONS ===
   {
     slug: "instagram-caption-generator",
@@ -449,7 +455,7 @@ export const tools: Tool[] = [
     component: "ai-image-edit",
     featured: true,
     previewImage:
-      "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com/editor-demo/bg-after.webp",
+      "/tools/ai-image-editor/after.webp",
     faq: [
       {
         q: "How is this different from Photoshop?",
@@ -546,7 +552,7 @@ export const tools: Tool[] = [
     component: "ai-text-effect",
     featured: true,
     previewImage:
-      "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com/showcase/3d-gold.webp",
+      "/tools/3d-text-generator/after.webp",
     faq: [
       {
         q: "How is this different from your Fire / Neon / Gold CSS tools?",
@@ -761,7 +767,7 @@ export const tools: Tool[] = [
     component: "pet-portrait",
     featured: true,
     previewImage:
-      "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com/pet-showcase/renaissance-painting.webp",
+      "/tools/ai-pet-portrait-generator/style-renaissance-painting.webp",
     faq: [
       {
         q: "Will it actually look like my pet?",
@@ -909,6 +915,35 @@ export const tools: Tool[] = [
     ],
   },
 ];
+
+/**
+ * Page copy lives in content/tool-copy.json (rewrite 2026-12-10: DeepSeek
+ * drafts edited by hand, rules in docs/content/tool-copy-rules.md). It
+ * overrides the registry's name, descriptions and FAQ for every tool it has.
+ */
+type ToolCopy = {
+  name: string;
+  shortDescription: string;
+  longDescription: string;
+  heroSubtitle?: string;
+  answer?: string;
+  faq: { q: string; a: string }[];
+};
+const COPY = TOOL_COPY as unknown as Record<string, ToolCopy>;
+
+export const tools: Tool[] = RAW_TOOLS.map((t) => {
+  const c = COPY[t.slug];
+  if (!c) return t;
+  return {
+    ...t,
+    name: c.name,
+    shortDescription: c.shortDescription,
+    longDescription: c.longDescription,
+    heroSubtitle: c.heroSubtitle,
+    answer: c.answer,
+    faq: c.faq,
+  };
+});
 
 export function getTool(category: string, slug: string): Tool | undefined {
   return tools.find((t) => t.category === category && t.slug === slug);

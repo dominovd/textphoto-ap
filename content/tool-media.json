@@ -1,0 +1,346 @@
+{
+  "3d-text-generator": {
+    "main": {
+      "src": "/tools/3d-text-generator/after.webp",
+      "styleId": "3d-gold"
+    }
+  },
+  "ai-image-editor": {
+    "main": {
+      "before": "/tools/ai-image-editor/before.webp",
+      "after": "/tools/ai-image-editor/after.webp",
+      "prompt": "Give it a sunlit studio background. Keep the vase, branch, table, camera, scale, position and framing identical."
+    },
+    "cases": [
+      {
+        "before": "/tools/ai-image-editor/case-2-before.webp",
+        "after": "/tools/ai-image-editor/case-2-after.webp",
+        "prompt": "Change the sweater to forest green. Preserve the person, face, pose and background."
+      },
+      {
+        "before": "/tools/ai-image-editor/case-3-before.webp",
+        "after": "/tools/ai-image-editor/case-3-after.webp",
+        "prompt": "Remove the trash bin on the left. Keep the bench, park and exact composition unchanged."
+      }
+    ],
+    "examples": [
+      "/tools/ai-image-editor/example-1.webp",
+      "/tools/ai-image-editor/example-2.webp",
+      "/tools/ai-image-editor/example-3.webp"
+    ]
+  },
+  "ai-meme-generator": {
+    "examples": [
+      "/tools/ai-meme-generator/example-1.webp",
+      "/tools/ai-meme-generator/example-2.webp",
+      "/tools/ai-meme-generator/example-3.webp"
+    ]
+  },
+  "ai-pet-gym-portrait": {
+    "main": {
+      "before": "/tools/ai-pet-gym-portrait/before.webp",
+      "after": "/tools/ai-pet-gym-portrait/after.webp",
+      "styleId": "gym-athlete"
+    },
+    "cases": [
+      {
+        "before": "/tools/ai-pet-gym-portrait/case-2-before.webp",
+        "after": "/tools/ai-pet-gym-portrait/case-2-after.webp",
+        "styleId": "gym-athlete"
+      },
+      {
+        "before": "/tools/ai-pet-gym-portrait/case-3-before.webp",
+        "after": "/tools/ai-pet-gym-portrait/case-3-after.webp",
+        "styleId": "gym-athlete"
+      }
+    ],
+    "examples": [
+      "/tools/ai-pet-gym-portrait/example-1.webp",
+      "/tools/ai-pet-gym-portrait/example-2.webp",
+      "/tools/ai-pet-gym-portrait/example-3.webp"
+    ]
+  },
+  "ai-pet-portrait-generator": {
+    "main": {
+      "before": "/tools/ai-pet-portrait-generator/before.webp",
+      "after": "/tools/ai-pet-portrait-generator/after.webp",
+      "styleId": "renaissance-painting"
+    },
+    "cases": [
+      {
+        "before": "/tools/ai-pet-portrait-generator/case-2-before.webp",
+        "after": "/tools/ai-pet-portrait-generator/case-2-after.webp",
+        "styleId": "renaissance-painting"
+      },
+      {
+        "before": "/tools/ai-pet-portrait-generator/case-3-before.webp",
+        "after": "/tools/ai-pet-portrait-generator/case-3-after.webp",
+        "styleId": "renaissance-painting"
+      }
+    ],
+    "examples": [
+      "/tools/ai-pet-portrait-generator/example-1.webp",
+      "/tools/ai-pet-portrait-generator/example-2.webp",
+      "/tools/ai-pet-portrait-generator/example-3.webp"
+    ]
+  },
+  "ai-photo-caption-generator": {
+    "examples": [
+      "/tools/ai-photo-caption-generator/example-1.webp",
+      "/tools/ai-photo-caption-generator/example-2.webp",
+      "/tools/ai-photo-caption-generator/example-3.webp"
+    ]
+  },
+  "ai-text-effect": {
+    "main": {
+      "src": "/tools/ai-text-effect/after.webp",
+      "styleId": "realistic-fire"
+    }
+  },
+  "alt-text-generator": {
+    "examples": [
+      "/tools/alt-text-generator/example-1.webp",
+      "/tools/alt-text-generator/example-2.webp",
+      "/tools/alt-text-generator/example-3.webp"
+    ]
+  },
+  "background-remover": {
+    "main": {
+      "before": "/tools/background-remover/before.webp",
+      "after": "/tools/background-remover/after.png",
+      "prompt": "bg-remove"
+    },
+    "cases": [
+      {
+        "before": "/tools/background-remover/case-2-before.webp",
+        "after": "/tools/background-remover/case-2-after.png",
+        "prompt": "bg-remove"
+      },
+      {
+        "before": "/tools/background-remover/case-3-before.webp",
+        "after": "/tools/background-remover/case-3-after.png",
+        "prompt": "bg-remove"
+      }
+    ],
+    "examples": [
+      "/tools/background-remover/example-1.webp",
+      "/tools/background-remover/example-2.webp",
+      "/tools/background-remover/example-3.webp"
+    ]
+  },
+  "cat-mafia-portrait": {
+    "main": {
+      "before": "/tools/cat-mafia-portrait/before.webp",
+      "after": "/tools/cat-mafia-portrait/after.webp",
+      "styleId": "mafia-boss"
+    },
+    "cases": [
+      {
+        "before": "/tools/cat-mafia-portrait/case-2-before.webp",
+        "after": "/tools/cat-mafia-portrait/case-2-after.webp",
+        "styleId": "mafia-boss"
+      },
+      {
+        "before": "/tools/cat-mafia-portrait/case-3-before.webp",
+        "after": "/tools/cat-mafia-portrait/case-3-after.webp",
+        "styleId": "mafia-boss"
+      }
+    ],
+    "examples": [
+      "/tools/cat-mafia-portrait/example-1.webp",
+      "/tools/cat-mafia-portrait/example-2.webp",
+      "/tools/cat-mafia-portrait/example-3.webp"
+    ]
+  },
+  "discord-banner-text": {
+    "main": {
+      "src": "/tools/discord-banner-text/after.webp",
+      "styleId": "gaming-banner"
+    }
+  },
+  "dog-astronaut-portrait": {
+    "main": {
+      "before": "/tools/dog-astronaut-portrait/before.webp",
+      "after": "/tools/dog-astronaut-portrait/after.webp",
+      "styleId": "astronaut"
+    },
+    "cases": [
+      {
+        "before": "/tools/dog-astronaut-portrait/case-2-before.webp",
+        "after": "/tools/dog-astronaut-portrait/case-2-after.webp",
+        "styleId": "astronaut"
+      },
+      {
+        "before": "/tools/dog-astronaut-portrait/case-3-before.webp",
+        "after": "/tools/dog-astronaut-portrait/case-3-after.webp",
+        "styleId": "astronaut"
+      }
+    ],
+    "examples": [
+      "/tools/dog-astronaut-portrait/example-1.webp",
+      "/tools/dog-astronaut-portrait/example-2.webp",
+      "/tools/dog-astronaut-portrait/example-3.webp"
+    ]
+  },
+  "fire-text-generator": {
+    "main": {
+      "src": "/tools/fire-text-generator/after.webp",
+      "styleId": "realistic-fire"
+    }
+  },
+  "handwriting-to-text": {
+    "examples": [
+      "/tools/handwriting-to-text/example-1.webp",
+      "/tools/handwriting-to-text/example-2.webp"
+    ]
+  },
+  "image-to-text": {
+    "examples": [
+      "/tools/image-to-text/example-1.webp",
+      "/tools/image-to-text/example-2.webp",
+      "/tools/image-to-text/example-3.webp"
+    ]
+  },
+  "instagram-bio-generator": {
+    "examples": [
+      "/tools/instagram-bio-generator/example-1.webp",
+      "/tools/instagram-bio-generator/example-2.webp",
+      "/tools/instagram-bio-generator/example-3.webp"
+    ]
+  },
+  "instagram-caption-generator": {
+    "examples": [
+      "/tools/instagram-caption-generator/example-1.webp",
+      "/tools/instagram-caption-generator/example-2.webp",
+      "/tools/instagram-caption-generator/example-3.webp"
+    ]
+  },
+  "logo-text-generator": {
+    "main": {
+      "src": "/tools/logo-text-generator/after.webp",
+      "styleId": "minimalist-logo"
+    }
+  },
+  "neon-sign-generator": {
+    "main": {
+      "src": "/tools/neon-sign-generator/after.webp",
+      "styleId": "neon-sign"
+    }
+  },
+  "photo-colorizer": {
+    "main": {
+      "before": "/tools/photo-colorizer/before.webp",
+      "after": "/tools/photo-colorizer/after.webp",
+      "prompt": "colorize"
+    },
+    "cases": [
+      {
+        "before": "/tools/photo-colorizer/case-2-before.webp",
+        "after": "/tools/photo-colorizer/case-2-after.webp",
+        "prompt": "colorize"
+      },
+      {
+        "before": "/tools/photo-colorizer/case-3-before.webp",
+        "after": "/tools/photo-colorizer/case-3-after.webp",
+        "prompt": "colorize"
+      }
+    ],
+    "examples": [
+      "/tools/photo-colorizer/example-1.webp",
+      "/tools/photo-colorizer/example-2.webp",
+      "/tools/photo-colorizer/example-3.webp"
+    ]
+  },
+  "photo-to-cartoon": {
+    "main": {
+      "before": "/tools/photo-to-cartoon/before.webp",
+      "after": "/tools/photo-to-cartoon/after.webp",
+      "prompt": "cartoon"
+    },
+    "cases": [
+      {
+        "before": "/tools/photo-to-cartoon/case-2-before.webp",
+        "after": "/tools/photo-to-cartoon/case-2-after.webp",
+        "prompt": "cartoon"
+      }
+    ],
+    "examples": [
+      "/tools/photo-to-cartoon/example-1.webp",
+      "/tools/photo-to-cartoon/example-2.webp"
+    ]
+  },
+  "photo-upscaler": {
+    "main": {
+      "before": "/tools/photo-upscaler/before.webp",
+      "after": "/tools/photo-upscaler/after.webp",
+      "prompt": "upscale"
+    },
+    "cases": [
+      {
+        "before": "/tools/photo-upscaler/case-2-before.webp",
+        "after": "/tools/photo-upscaler/case-2-after.webp",
+        "prompt": "upscale"
+      },
+      {
+        "before": "/tools/photo-upscaler/case-3-before.webp",
+        "after": "/tools/photo-upscaler/case-3-after.webp",
+        "prompt": "upscale"
+      }
+    ],
+    "examples": [
+      "/tools/photo-upscaler/example-1.webp",
+      "/tools/photo-upscaler/example-2.webp",
+      "/tools/photo-upscaler/example-3.webp"
+    ]
+  },
+  "renaissance-pet-portrait": {
+    "main": {
+      "before": "/tools/renaissance-pet-portrait/before.webp",
+      "after": "/tools/renaissance-pet-portrait/after.webp",
+      "styleId": "renaissance-painting"
+    },
+    "cases": [
+      {
+        "before": "/tools/renaissance-pet-portrait/case-2-before.webp",
+        "after": "/tools/renaissance-pet-portrait/case-2-after.webp",
+        "styleId": "renaissance-painting"
+      },
+      {
+        "before": "/tools/renaissance-pet-portrait/case-3-before.webp",
+        "after": "/tools/renaissance-pet-portrait/case-3-after.webp",
+        "styleId": "renaissance-painting"
+      }
+    ],
+    "examples": [
+      "/tools/renaissance-pet-portrait/example-1.webp",
+      "/tools/renaissance-pet-portrait/example-2.webp",
+      "/tools/renaissance-pet-portrait/example-3.webp"
+    ]
+  },
+  "tiktok-caption-generator": {
+    "examples": [
+      "/tools/tiktok-caption-generator/example-1.webp",
+      "/tools/tiktok-caption-generator/example-2.webp",
+      "/tools/tiktok-caption-generator/example-3.webp"
+    ]
+  },
+  "translate-from-photo": {
+    "examples": [
+      "/tools/translate-from-photo/example-1.webp",
+      "/tools/translate-from-photo/example-2.webp",
+      "/tools/translate-from-photo/example-3.webp"
+    ]
+  },
+  "twitch-panel-text": {
+    "main": {
+      "src": "/tools/twitch-panel-text/after.webp",
+      "styleId": "twitch-panel"
+    }
+  },
+  "youtube-thumbnail-text": {
+    "main": {
+      "src": "/tools/youtube-thumbnail-text/after.webp",
+      "styleId": "youtube-thumbnail"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+TEXTPHOTO → public/tools/discord-banner-text/after.webp
+Style ID: gaming-banner
+Status: actual tool output exported
+Provider: nano-banana via /api/ai-text-image, text TEXTPHOTO, candidate v1
+Retouching: none

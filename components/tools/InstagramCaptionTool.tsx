@@ -1,15 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { UploadAffordance } from "@/lib/tool-icons";
+import { UploadAffordance, VibeIcon } from "@/lib/tool-icons";
 
 const VIBES = [
-  { id: "aesthetic", label: "✨ Aesthetic" },
-  { id: "funny", label: "😂 Funny" },
-  { id: "romantic", label: "💕 Romantic" },
-  { id: "savage", label: "🔥 Savage" },
-  { id: "professional", label: "💼 Professional" },
-  { id: "inspirational", label: "🎓 Inspirational" },
+  { id: "aesthetic", label: "Aesthetic" },
+  { id: "funny", label: "Funny" },
+  { id: "romantic", label: "Romantic" },
+  { id: "savage", label: "Savage" },
+  { id: "professional", label: "Professional" },
+  { id: "inspirational", label: "Inspirational" },
 ];
 
 type Caption = { text: string; chars: number; hashtags: number };
@@ -118,12 +118,13 @@ export default function InstagramCaptionTool() {
             <button
               key={v.id}
               onClick={() => setVibe(v.id)}
-              className={`px-3 py-2 rounded-lg border text-sm ${
+              className={`px-3 py-2 rounded-lg border text-sm inline-flex items-center justify-center gap-1.5 ${
                 vibe === v.id
                   ? "border-brand-500 bg-brand-50 text-brand-700 font-medium"
                   : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
               }`}
             >
+              <VibeIcon id={v.id} />
               {v.label}
             </button>
           ))}

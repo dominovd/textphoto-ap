@@ -46,3 +46,8 @@ next-env.d.ts
 # python
 __pycache__/
 *.pyc
+
+# DeepSeek copy drafts
+/outputs/
+# generated example candidates (scripts/generate-examples.mjs)
+/review/

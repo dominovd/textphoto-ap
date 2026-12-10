@@ -1,0 +1,11 @@
+TEXTPHOTO → public/tools/ai-text-effect/after.webp
+Style ID: realistic-fire
+Status: actual tool output exported
+Provider: nano-banana via /api/ai-text-image, text TEXTPHOTO, candidate v1
+Retouching: none
+
+TEXTPHOTO → public/tools/ai-text-effect/style-twitch-panel.webp
+Style ID: twitch-panel
+Status: actual tool output exported
+Provider: nano-banana via /api/ai-text-image, text TEXTPHOTO, candidate v1
+Retouching: none

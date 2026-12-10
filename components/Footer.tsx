@@ -1,97 +1,87 @@
 import Link from "next/link";
 import Logo from "./Logo";
 
+const COLUMNS = [
+  {
+    title: "Photo tools",
+    links: [
+      { href: "/enhance/ai-image-editor", label: "AI Photo Editor" },
+      { href: "/enhance/background-remover", label: "Background Remover" },
+      { href: "/enhance/photo-upscaler", label: "Photo Upscaler" },
+      { href: "/enhance/photo-colorizer", label: "Photo Colorizer" },
+      { href: "/pet/ai-pet-portrait-generator", label: "Pet Portraits" },
+    ],
+  },
+  {
+    title: "Text tools",
+    links: [
+      { href: "/captions/instagram-caption-generator", label: "Instagram Caption Generator" },
+      { href: "/ocr/image-to-text", label: "Image to Text (OCR)" },
+      { href: "/text-art/ai-text-effect", label: "AI Text Effect Generator" },
+      { href: "/alt-text/alt-text-generator", label: "Alt Text Generator" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/contact", label: "Contact" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+    ],
+  },
+];
+
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white mt-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid md:grid-cols-4 gap-8 text-sm">
+    <footer className="mt-12 border-t border-stone-200 bg-white">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4">
         <div>
-          <div className="mb-3">
-            <Logo size="sm" />
-          </div>
-          <p className="text-slate-500 text-xs">
-            Free AI tools for photo + text. No sign up.
-          </p>
+          <Logo size="sm" />
+          <p className="mt-2 text-[14px] text-stone-500">Your everyday photo studio.</p>
         </div>
-        <div>
-          <div className="font-semibold mb-3 text-xs uppercase text-slate-400">
-            Categories
+
+        {/* Desktop: columns */}
+        {COLUMNS.map((col) => (
+          <div key={col.title} className="hidden md:block">
+            <p className="mb-3 text-[14px] font-semibold text-stone-900">{col.title}</p>
+            <ul className="space-y-2">
+              {col.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="text-[14px] text-stone-600 hover:text-brand-700">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="space-y-1.5 text-slate-600">
-            <li>
-              <Link href="/captions" className="hover:text-brand-600">
-                Captions
-              </Link>
-            </li>
-            <li>
-              <Link href="/ocr" className="hover:text-brand-600">
-                OCR / Photo to Text
-              </Link>
-            </li>
-            <li>
-              <Link href="/effects" className="hover:text-brand-600">
-                Text effects
-              </Link>
-            </li>
-            <li>
-              <Link href="/memes" className="hover:text-brand-600">
-                Meme makers
-              </Link>
-            </li>
-            <li>
-              <Link href="/enhance" className="hover:text-brand-600">
-                Photo enhancement
-              </Link>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <div className="font-semibold mb-3 text-xs uppercase text-slate-400">
-            Resources
-          </div>
-          <ul className="space-y-1.5 text-slate-600">
-            <li>Blog (coming soon)</li>
-            <li>API (coming soon)</li>
-            <li>
-              <a
-                href="mailto:info@textphoto.app?subject=Tool%20idea"
-                className="hover:text-brand-600"
-              >
-                Submit a tool idea
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <div className="font-semibold mb-3 text-xs uppercase text-slate-400">
-            Company
-          </div>
-          <ul className="space-y-1.5 text-slate-600">
-            <li>
-              <Link href="/about" className="hover:text-brand-600">
-                About
-              </Link>
-            </li>
-            <li>
-              <Link href="/contact" className="hover:text-brand-600">
-                Contact
-              </Link>
-            </li>
-            <li>
-              <Link href="/privacy" className="hover:text-brand-600">
-                Privacy
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className="hover:text-brand-600">
-                Terms
-              </Link>
-            </li>
-          </ul>
+        ))}
+
+        {/* Mobile: accordions */}
+        <div className="divide-y divide-stone-200 border-y border-stone-200 md:hidden">
+          {COLUMNS.map((col) => (
+            <details key={col.title} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-[15px] font-semibold text-stone-900 [&::-webkit-details-marker]:hidden">
+                {col.title}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="transition group-open:rotate-180" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <ul className="space-y-1 pb-3">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="block py-1.5 text-[15px] text-stone-600">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
         </div>
       </div>
-      <div className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} textphoto.app · Free forever
+      <div className="border-t border-stone-200 py-5 text-center text-[13px] text-stone-500">
+        © {new Date().getFullYear()} textphoto.app
       </div>
     </footer>
   );

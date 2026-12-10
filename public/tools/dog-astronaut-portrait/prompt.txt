@@ -1,0 +1,23 @@
+public/tools/dog-astronaut-portrait/case-1-before.webp → public/tools/dog-astronaut-portrait/case-1-after.webp
+Style ID: astronaut
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+public/tools/dog-astronaut-portrait/case-2-before.webp → public/tools/dog-astronaut-portrait/case-2-after.webp
+Style ID: astronaut
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v2
+Retouching: none
+
+public/tools/dog-astronaut-portrait/case-3-before.webp → public/tools/dog-astronaut-portrait/case-3-after.webp
+Style ID: astronaut
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+public/tools/dog-astronaut-portrait/before.webp → public/tools/dog-astronaut-portrait/after.webp
+Style ID: astronaut
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none

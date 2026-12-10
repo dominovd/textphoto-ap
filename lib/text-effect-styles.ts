@@ -25,7 +25,9 @@ export type TextEffectStyle = {
 const BLOB_BASE = "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com";
 
 export function getStylePreviewUrl(styleId: string): string | null {
-  // All seeded styles except twitch-panel (which can be seeded later).
+  // twitch-panel preview is a real tool output in public/ (2026-12-10).
+  if (styleId === "twitch-panel") return "/tools/ai-text-effect/style-twitch-panel.webp";
+  // The rest are seeded in Vercel Blob.
   const seeded = new Set([
     "realistic-fire",
     "blue-flame",
