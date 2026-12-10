@@ -20,7 +20,7 @@ const EDITOR = "/enhance/ai-image-editor";
 
 /** Card titles: the registry names start with "Free AI", which reads badly in a grid. */
 const CARD_NAMES: Record<string, string> = {
-  "ai-image-editor": "AI Image Editor",
+  "ai-image-editor": "AI Photo Editor",
   "instagram-caption-generator": "Instagram Caption Generator",
   "image-to-text": "Image to Text (OCR)",
   "ai-text-effect": "AI Text Effect Generator",

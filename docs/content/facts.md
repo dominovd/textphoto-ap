@@ -16,10 +16,15 @@ Other tools (captions, Instagram bio, OCR, handwriting, photo translator, alt te
 - Background remover, upscaler, colorizer and photo to cartoon run on our own GPU server.
 - CSS text effects (neon, fire, bubble, cursive, glitch, gold) run in the browser with no limit.
 
+Text tools and photos
+- Caption, Instagram bio, OCR, handwriting, photo translator, alt text and meme tools send the photo or text to an AI model through OpenRouter (Claude Haiku, Gemini Flash or GPT-4o mini depending on the tool) and return text you can copy.
+- CSS text effects download as PNG from the browser.
+
 Sharing
 - "Share" creates a public link /s/<id> with a small textphoto.app watermark on the image. Shared links live 90 days.
 
 Files
-- Photos for AI image tools are sent to the model provider (fal.ai) for processing. GPU tools use temporary storage deleted after 1 day. Do not promise "files deleted in 24 hours" for every tool.
+- Photos for AI image tools are sent to the model provider (fal.ai) for processing. GPU tools use temporary storage deleted after 1 day.
+- Do not promise "deleted within 24 hours" for every tool, "never used for training", "we auto-compress" or "unlimited": the code does not support these claims.
 
 Not available (never imply): accounts, saved history, paid credits or plans, batch processing, API, mobile app (the site works in a phone browser), printing or shipping of portraits, video editing, real reviews or user counts.

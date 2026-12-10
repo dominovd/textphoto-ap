@@ -137,7 +137,21 @@ export async function checkImageGenRateLimit(
     };
   }
 
-  // 2. Per-IP daily (3/day for image gen)
+  // 2. Per-IP hourly, checked WITHOUT consuming first: otherwise a request
+  // blocked by the hourly limit would still burn one of the daily credits.
+  const hPeek = await lim.imagegenIpHourly.getRemaining(ip);
+  if (hPeek.remaining <= 0) {
+    const mins = Math.max(1, Math.ceil((hPeek.reset - Date.now()) / 60000));
+    return {
+      ok: false,
+      status: 429,
+      reason: "ip_hourly",
+      error: `Image generation is limited to ${IMAGEGEN_PER_IP_HOURLY} per hour to keep this tool free. Try again in ${mins} min.`,
+      retryAfter: Math.max(1, Math.ceil((hPeek.reset - Date.now()) / 1000)),
+    };
+  }
+
+  // 3. Per-IP daily (3/day for image gen)
   const d = await lim.imagegenIpDaily.limit(ip);
   if (!d.success) {
     const hours = Math.ceil((d.reset - Date.now()) / (60 * 60 * 1000));
@@ -150,7 +164,7 @@ export async function checkImageGenRateLimit(
     };
   }
 
-  // 3. Per-IP hourly (1/hour for image gen)
+  // 4. Per-IP hourly (1/hour for image gen): consume
   const h = await lim.imagegenIpHourly.limit(ip);
   if (!h.success) {
     const mins = Math.ceil((h.reset - Date.now()) / 60000);
@@ -275,4 +289,35 @@ export function getClientIp(req: Request): string {
   const realIp = req.headers.get("x-real-ip");
   if (realIp) return realIp;
   return "anonymous";
+}
+
+/**
+ * Free image generations left for this IP, without consuming anything.
+ * Used by the credits line in image tools. null = rate limiting is off
+ * (no Upstash env), so the UI shows the nominal limits.
+ */
+export async function getImageGenRemaining(ip: string): Promise<{
+  daily: number;
+  hourly: number;
+  dailyMax: number;
+  hourlyMax: number;
+  /** ms timestamp when the next generation becomes possible (0 = now) */
+  nextAt: number;
+} | null> {
+  const lim = getLimiters();
+  if (!lim) return null;
+  const [d, h] = await Promise.all([
+    lim.imagegenIpDaily.getRemaining(ip),
+    lim.imagegenIpHourly.getRemaining(ip),
+  ]);
+  const daily = Math.max(0, d.remaining);
+  const hourly = Math.max(0, h.remaining);
+  const nextAt = daily <= 0 ? d.reset : hourly <= 0 ? h.reset : 0;
+  return {
+    daily,
+    hourly,
+    dailyMax: IMAGEGEN_PER_IP_DAILY,
+    hourlyMax: IMAGEGEN_PER_IP_HOURLY,
+    nextAt,
+  };
 }

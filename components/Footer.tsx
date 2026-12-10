@@ -5,7 +5,7 @@ const COLUMNS = [
   {
     title: "Photo tools",
     links: [
-      { href: "/enhance/ai-image-editor", label: "AI Image Editor" },
+      { href: "/enhance/ai-image-editor", label: "AI Photo Editor" },
       { href: "/enhance/background-remover", label: "Background Remover" },
       { href: "/enhance/photo-upscaler", label: "Photo Upscaler" },
       { href: "/enhance/photo-colorizer", label: "Photo Colorizer" },

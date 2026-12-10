@@ -6,7 +6,7 @@ import Logo from "./Logo";
 import { NAV_CATEGORIES } from "@/lib/nav";
 
 const MAIN_LINKS = [
-  { href: "/enhance/ai-image-editor", label: "Image Editor" },
+  { href: "/enhance/ai-image-editor", label: "Photo Editor" },
   { href: "/pet/ai-pet-portrait-generator", label: "Pet Portraits" },
   { href: "/text-art/ai-text-effect", label: "Text Effects" },
 ];

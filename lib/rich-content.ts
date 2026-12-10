@@ -1,3 +1,5 @@
+import TOOL_COPY from "@/content/tool-copy.json";
+
 /**
  * Long-form SEO content for premium tool landing pages — mirrors the structure
  * that high-performing competitor pages (Pixelbin, Canva tools, etc.) use.
@@ -22,13 +24,15 @@ export type GalleryItem = {
 export type Step = {
   title: string;
   description: string;
-  emoji: string;
+  /** Legacy, not rendered since the 2026-12 redesign (icons instead of emoji). */
+  emoji?: string;
 };
 
 export type Feature = {
   title: string;
   description: string;
-  emoji: string;
+  /** Legacy, not rendered since the 2026-12 redesign. */
+  emoji?: string;
 };
 
 export type UseCase = {
@@ -568,6 +572,27 @@ export const RICH_CONTENT: Record<string, RichContent> = {
   "ai-pet-portrait-generator": aiPetPortrait,
 };
 
+type CopyRich = Pick<RichContent, "howItWorks" | "whyUse" | "useCases" | "proTips" | "cta"> & {
+  heroSubtitle?: string;
+};
+const COPY = TOOL_COPY as unknown as Record<string, Partial<CopyRich>>;
+
+/**
+ * Rich content for a tool page. Text comes from content/tool-copy.json
+ * (rewrite 2026-12-10); galleries still come from the hand-made entries above.
+ * CSS effect tools have no rich blocks in the copy file and get undefined.
+ */
 export function getRichContent(slug: string): RichContent | undefined {
-  return RICH_CONTENT[slug];
+  const c = COPY[slug];
+  const legacy = RICH_CONTENT[slug];
+  if (!c?.howItWorks || !c.whyUse || !c.useCases || !c.proTips || !c.cta) return legacy;
+  return {
+    heroSubtitle: c.heroSubtitle,
+    gallery: legacy?.gallery,
+    howItWorks: c.howItWorks,
+    whyUse: c.whyUse,
+    useCases: c.useCases,
+    proTips: c.proTips,
+    cta: c.cta,
+  };
 }
