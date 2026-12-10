@@ -10,6 +10,7 @@ export default function TextEffectTool({ slug }: { slug: string }) {
   const [presetIdx, setPresetIdx] = useState(0);
   const [bgIdx, setBgIdx] = useState(config?.defaultBg ?? 0);
   const [size, setSize] = useState(config?.defaultSize || 80);
+  const [fontIdx, setFontIdx] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string>("");
   const previewRef = useRef<HTMLDivElement>(null);
@@ -17,21 +18,22 @@ export default function TextEffectTool({ slug }: { slug: string }) {
   const preview = useMemo(() => {
     if (!config) return null;
     const preset = config.presets[presetIdx];
+    const font = config.fonts?.[fontIdx];
     return {
       style: {
         ...preset.style,
         display: "inline-block" as const,
-        fontSize: `${size}px`,
+        fontSize: `${Math.round(size * (font?.sizeScale ?? 1))}px`,
         lineHeight: 1.1,
-        fontWeight: config.fontWeight,
-        fontFamily: config.fontFamily,
+        fontWeight: font ? font.weight : config.fontWeight,
+        fontFamily: font ? font.family : config.fontFamily,
         textTransform: config.textTransform,
-        letterSpacing: config.letterSpacing,
+        letterSpacing: font?.letterSpacing ?? config.letterSpacing,
         wordBreak: "break-word" as const,
         padding: "0.1em 0.05em",
       },
     };
-  }, [config, presetIdx, size]);
+  }, [config, presetIdx, size, fontIdx]);
 
   if (!config || !preview) {
     return (
@@ -49,6 +51,8 @@ export default function TextEffectTool({ slug }: { slug: string }) {
     setDownloading(true);
     setDownloadError("");
     try {
+      // Make sure the picked web font is loaded before rasterising.
+      await document.fonts.ready;
       const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(previewRef.current, {
         cacheBust: true,
@@ -87,7 +91,37 @@ export default function TextEffectTool({ slug }: { slug: string }) {
           {text.length}/32 characters
         </p>
 
-        <label className="text-sm font-semibold mb-2 block">Style</label>
+        {config.fonts && (
+          <>
+            <label className="text-sm font-semibold mb-2 block">Font</label>
+            <div className="grid grid-cols-2 gap-2 mb-5">
+              {config.fonts.map((f, i) => (
+                <button
+                  key={f.name}
+                  onClick={() => setFontIdx(i)}
+                  aria-pressed={fontIdx === i}
+                  className={`px-2 py-2 rounded-lg border text-left ${
+                    fontIdx === i ? "border-brand-500" : "border-slate-200"
+                  }`}
+                >
+                  <span
+                    className="block text-lg leading-tight truncate"
+                    style={{ fontFamily: f.family, fontWeight: f.weight }}
+                  >
+                    {(text || config.defaultText).slice(0, 10) || "Neon"}
+                  </span>
+                  <span className="block text-[11px] text-slate-500">
+                    {f.name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        <label className="text-sm font-semibold mb-2 block">
+          {config.fonts ? "Color" : "Style"}
+        </label>
         <div className="grid grid-cols-2 gap-2 mb-5">
           {config.presets.map((pr, i) => (
             <button
@@ -158,7 +192,7 @@ export default function TextEffectTool({ slug }: { slug: string }) {
         >
           {/* key forces full re-mount on preset change — avoids stale style state from previous preset */}
           <span
-            key={`${slug}-${presetIdx}`}
+            key={`${slug}-${presetIdx}-${fontIdx}`}
             style={preview.style}
             className="text-center"
           >

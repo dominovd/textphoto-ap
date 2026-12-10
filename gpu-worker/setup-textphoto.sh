@@ -59,11 +59,16 @@ dl animegan2_face_paint_512_v2.pt https://github.com/bryandlee/animegan2-pytorch
   || { rm -f "$MODELS/animegan2_face_paint_512_v2.pt.part"; echo "WARN: AnimeGAN weights not downloaded — cartoon disabled"; }
 
 # BiRefNet into our own HF cache (first job would otherwise download ~900 MB)
-HF_HOME=$MODELS/hf "$VENV/bin/python" - <<'EOF'
+# Same cache_dir as textphoto_worker.py, otherwise the weights get stored twice.
+HF_HOME=$MODELS/hf MODELS_HF=$MODELS/hf "$VENV/bin/python" - <<'EOF'
+import os
 from transformers import AutoModelForImageSegmentation
-AutoModelForImageSegmentation.from_pretrained("ZhengPeng7/BiRefNet", trust_remote_code=True)
+AutoModelForImageSegmentation.from_pretrained(
+    "ZhengPeng7/BiRefNet", trust_remote_code=True, cache_dir=os.environ["MODELS_HF"]
+)
 print("BiRefNet cached")
 EOF
+rm -rf "$MODELS/hf/hub/models--ZhengPeng7--BiRefNet"  # old duplicate location
 
 # 4. Clean only OUR leftovers. No `pip cache purge` / /tmp/pip-* cleanup:
 # those are root's shared caches used by the mictoo venvs too (rule 6).

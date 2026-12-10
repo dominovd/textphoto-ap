@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { NEON_FONTS, type EffectFont } from "./neon-fonts";
 
 export type EffectPreset = {
   name: string;
@@ -24,6 +25,8 @@ export type EffectConfig = {
   letterSpacing?: string;
   presets: EffectPreset[];
   backgrounds: EffectBackground[];
+  /** Optional font picker. When set, overrides fontFamily/fontWeight. */
+  fonts?: EffectFont[];
 };
 
 const BG_DARK: EffectBackground = { name: "Dark", className: "bg-slate-900" };
@@ -57,6 +60,7 @@ export const effects: Record<string, EffectConfig> = {
     defaultBg: 0,
     fontWeight: 800,
     letterSpacing: "0.04em",
+    fonts: NEON_FONTS,
     presets: [
       {
         name: "Cyan",

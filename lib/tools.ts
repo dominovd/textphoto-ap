@@ -221,23 +221,35 @@ export const tools: Tool[] = [
   {
     slug: "neon",
     category: "effects",
-    name: "Neon Text Generator",
+    name: "Neon Font Generator",
     shortDescription:
-      "Glowing neon letters for posters, social media, Twitch overlays.",
+      "Free neon font generator — pick from 8 neon fonts and 6 glow colors, download glowing neon text as PNG. No signup.",
     longDescription:
-      "Type your text, pick a color, get a glowing neon image — perfect for posters, Twitch overlays, video thumbnails. Export as transparent PNG.",
+      "Type your text, choose a neon font — tube letters, neon script, retro 80s lines, futuristic — pick a glow color and download a glowing neon text image. Perfect for posters, Twitch overlays, YouTube thumbnails and social posts. Export as transparent PNG.",
     icon: "💡",
     searchVolume: 9900,
     component: "text-effect",
     featured: true,
     faq: [
       {
-        q: "Can I change the color?",
-        a: "Yes — 6 preset colors.",
+        q: "What neon fonts are available?",
+        a: "8 fonts: Classic Bold, Tilt Neon, Neon Tube, Neon Script, Signature, Retro Script, 80s Lines and Futuristic. Each one previews your own text before you pick it.",
       },
       {
-        q: "How do I save it?",
-        a: "Click Download as PNG — exports at 2x resolution. Use 'Transparent' background for overlays.",
+        q: "Can I change the neon color?",
+        a: "Yes — 6 glow colors: cyan, pink, purple, lime, orange and white. Any font works with any color.",
+      },
+      {
+        q: "How do I save my neon text?",
+        a: "Click Download as PNG — it exports at 2x resolution. Pick the 'Transparent' background to use the neon text as an overlay in OBS, Canva or video editors.",
+      },
+      {
+        q: "Can I use the neon fonts commercially?",
+        a: "Yes. All fonts are free Google Fonts under the SIL Open Font License, and the PNG you download is yours to use in posters, thumbnails, streams and social posts.",
+      },
+      {
+        q: "Is the neon font generator free?",
+        a: "Yes — completely free, no signup and no watermark. Everything renders right in your browser.",
       },
     ],
   },
