@@ -455,7 +455,7 @@ const RAW_TOOLS: Tool[] = [
     component: "ai-image-edit",
     featured: true,
     previewImage:
-      "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com/editor-demo/bg-after.webp",
+      "/tools/ai-image-editor/after.webp",
     faq: [
       {
         q: "How is this different from Photoshop?",
@@ -552,7 +552,7 @@ const RAW_TOOLS: Tool[] = [
     component: "ai-text-effect",
     featured: true,
     previewImage:
-      "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com/showcase/3d-gold.webp",
+      "/tools/3d-text-generator/after.webp",
     faq: [
       {
         q: "How is this different from your Fire / Neon / Gold CSS tools?",
@@ -767,7 +767,7 @@ const RAW_TOOLS: Tool[] = [
     component: "pet-portrait",
     featured: true,
     previewImage:
-      "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com/pet-showcase/renaissance-painting.webp",
+      "/tools/ai-pet-portrait-generator/style-renaissance-painting.webp",
     faq: [
       {
         q: "Will it actually look like my pet?",

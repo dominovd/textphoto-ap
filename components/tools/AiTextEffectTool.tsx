@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -231,14 +232,13 @@ function AiTextEffectInner({
                       className="object-cover w-full h-full"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-3xl">
-                      {s.emoji}
+                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                      <Icon name="Image" size="2em" />
                     </div>
                   )}
                 </div>
                 <div className={`p-2 ${isActive ? "bg-brand-50" : ""}`}>
                   <div className="text-xs font-semibold text-slate-900 flex items-center gap-1">
-                    <span className="text-base leading-none">{s.emoji}</span>
                     <span className="truncate">{s.name}</span>
                   </div>
                   <div className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
@@ -315,14 +315,14 @@ function AiTextEffectInner({
                 className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-brand-300 text-sm text-slate-700 disabled:opacity-50"
                 title="Share to Reddit"
               >
-                🤖 Reddit
+                Reddit
               </button>
               <button
                 onClick={onCopyLink}
                 disabled={sharing}
                 className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-brand-300 text-sm text-slate-700 disabled:opacity-50"
               >
-                {copied ? "✓ Copied!" : sharing ? "Uploading…" : "🔗 Copy link"}
+                {copied ? "Copied" : sharing ? "Uploading…" : "Copy link"}
               </button>
               <button
                 onClick={onNativeShare}

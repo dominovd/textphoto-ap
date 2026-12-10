@@ -25,7 +25,7 @@ export default function PetShowcaseCarousel() {
         <div className="flex items-end justify-between mb-6">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold">
-              Turn your pet into anything 🐾
+              Turn your pet into anything
             </h2>
             <p className="text-slate-500 text-sm mt-1">
               Upload one photo of your pet → pick a style. Free, no signup.
@@ -80,9 +80,6 @@ export default function PetShowcaseCarousel() {
                       // Fallback while showcase isn't seeded yet — big emoji on
                       // gradient background. Cards still look polished.
                       <div className="w-full h-full flex flex-col items-center justify-center">
-                        <div className="text-6xl mb-1 group-hover:scale-110 transition-transform duration-300">
-                          {style.emoji}
-                        </div>
                         <div className="text-xs text-slate-500 font-medium">
                           Upload your pet
                         </div>

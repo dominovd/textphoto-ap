@@ -1,0 +1,5 @@
+TEXTPHOTO → public/tools/twitch-panel-text/after.webp
+Style ID: twitch-panel
+Status: actual tool output exported
+Provider: nano-banana via /api/ai-text-image, text TEXTPHOTO, candidate v1
+Retouching: none

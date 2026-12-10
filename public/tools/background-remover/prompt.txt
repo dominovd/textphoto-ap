@@ -1,0 +1,23 @@
+public/tools/background-remover/case-1-before.webp → public/tools/background-remover/case-1-after.png
+Prompt / operation: bg-remove
+Status: actual tool output exported
+Provider: resized main output for identical input
+Retouching: none
+
+public/tools/background-remover/case-2-before.webp → public/tools/background-remover/case-2-after.png
+Prompt / operation: bg-remove
+Status: actual tool output exported
+Provider: gpu
+Retouching: none
+
+public/tools/background-remover/case-3-before.webp → public/tools/background-remover/case-3-after.png
+Prompt / operation: bg-remove
+Status: actual tool output exported
+Provider: gpu
+Retouching: none
+
+public/tools/background-remover/before.webp → public/tools/background-remover/after.png
+Prompt / operation: bg-remove
+Status: actual tool output exported
+Provider: gpu
+Retouching: none

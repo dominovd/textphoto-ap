@@ -27,6 +27,9 @@ import { PET_PORTRAIT_STYLES } from "@/lib/pet-portrait-styles";
 import AiImageEditorTool from "@/components/tools/AiImageEditorTool";
 import RichToolContent from "@/components/RichToolContent";
 import { getRichContent } from "@/lib/rich-content";
+import ToolShowcase from "@/components/ToolShowcase";
+import ToolExamples from "@/components/ToolExamples";
+import { getToolMedia } from "@/lib/tool-media";
 import { NAV_CATEGORIES } from "@/lib/nav";
 import { ToolIcon, getToolIconColors } from "@/lib/tool-icons";
 
@@ -129,7 +132,12 @@ export default async function ToolPage({
   const related = getToolsInCategory(category)
     .filter((x) => x.slug !== t.slug)
     .slice(0, 5);
-  const richContent = getRichContent(t.slug);
+  const media = getToolMedia(t.slug);
+  // Our own example images replace the old Blob gallery.
+  const rich = getRichContent(t.slug);
+  const richContent = rich && media?.main ? { ...rich, gallery: undefined } : rich;
+  // Tools that take a photo through a file input (examples load into it).
+  const takesPhoto = ![null, "text-effect", "instagram-bio", "ai-text-effect", "ai-image-edit"].includes(t.component);
 
   // JSON-LD: BreadcrumbList + SoftwareApplication + FAQPage
   const jsonLd = {
@@ -204,11 +212,16 @@ export default async function ToolPage({
       {/* Actual tool — id is the anchor target for the CTA button at the bottom */}
       <div id="tool-top" className="mb-12 scroll-mt-20">
         {renderTool(t.component, t.slug)}
+        {takesPhoto && media?.examples?.length ? <ToolExamples examples={media.examples} /> : null}
       </div>
 
       {/* Answer paragraph: what the tool does, limits, account, file (45-60 words) */}
       {t.answer && (
         <p className="-mt-6 mb-12 max-w-3xl text-[15px] leading-relaxed text-stone-600">{t.answer}</p>
+      )}
+
+      {media && (
+        <ToolShowcase media={media} toolName={t.name} hideMain={t.component === "ai-image-edit"} />
       )}
 
       {/* Premium rich content sections (only for tools registered in lib/rich-content.ts) */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -215,7 +216,7 @@ function PetPortraitInner({
                     : "border-slate-200 bg-white hover:border-slate-300"
                 }`}
               >
-                <div className="aspect-[16/9] bg-slate-100 relative overflow-hidden">
+                <div className="aspect-[4/3] bg-slate-100 relative overflow-hidden">
                   {preview ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -225,14 +226,13 @@ function PetPortraitInner({
                       className="object-cover w-full h-full"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-3xl">
-                      {s.emoji}
+                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                      <Icon name="Image" size="2em" />
                     </div>
                   )}
                 </div>
                 <div className={`p-2 ${isActive ? "bg-brand-50" : ""}`}>
                   <div className="text-xs font-semibold text-slate-900 flex items-center gap-1">
-                    <span className="text-base leading-none">{s.emoji}</span>
                     <span className="truncate">{s.name}</span>
                   </div>
                   <div className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
@@ -315,7 +315,7 @@ function PetPortraitInner({
                 className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-brand-300 text-sm text-slate-700"
                 title="Copy a link to this tool so friends can try it with their pet"
               >
-                {copied ? "✓ Copied!" : "🔗 Copy tool link"}
+                {copied ? "Copied" : "Copy tool link"}
               </button>
               <button
                 onClick={onNativeShare}

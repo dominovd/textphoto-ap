@@ -1,0 +1,23 @@
+public/tools/ai-image-editor/case-1-before.webp → public/tools/ai-image-editor/case-1-after.webp
+Prompt / operation: Give it a sunlit studio background. Keep the vase and branch unchanged.
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/ai-image-edit, candidate v2; aligned (crop + resize, scale 1.027)
+Retouching: none
+
+public/tools/ai-image-editor/case-2-before.webp → public/tools/ai-image-editor/case-2-after.webp
+Prompt / operation: Change the sweater to forest green. Preserve the person, face, pose and background.
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/ai-image-edit, candidate v1; aligned (crop + resize, scale 1.028)
+Retouching: none
+
+public/tools/ai-image-editor/case-3-before.webp → public/tools/ai-image-editor/case-3-after.webp
+Prompt / operation: Remove the trash bin on the left. Keep the bench, park and exact composition unchanged.
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/ai-image-edit, candidate v2; aligned (crop + resize, scale 1.027)
+Retouching: none
+
+public/tools/ai-image-editor/before.webp → public/tools/ai-image-editor/after.webp
+Prompt / operation: Give it a sunlit studio background. Keep the vase, branch, table, camera, scale, position and framing identical.
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/ai-image-edit, candidate v1; aligned (crop + resize, scale 1.028)
+Retouching: none

@@ -1,0 +1,95 @@
+public/tools/ai-pet-portrait-generator/case-1-before.webp → public/tools/ai-pet-portrait-generator/case-1-after.webp
+Style ID: renaissance-painting
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v2
+Retouching: none
+
+public/tools/ai-pet-portrait-generator/case-2-before.webp → public/tools/ai-pet-portrait-generator/case-2-after.webp
+Style ID: renaissance-painting
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+public/tools/ai-pet-portrait-generator/case-3-before.webp → public/tools/ai-pet-portrait-generator/case-3-after.webp
+Style ID: renaissance-painting
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+public/tools/ai-pet-portrait-generator/before.webp → public/tools/ai-pet-portrait-generator/after.webp
+Style ID: renaissance-painting
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-gym-athlete.webp
+Style ID: gym-athlete
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style gym-athlete, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-mafia-boss.webp
+Style ID: mafia-boss
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style mafia-boss, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-chef.webp
+Style ID: chef
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style chef, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-astronaut.webp
+Style ID: astronaut
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style astronaut, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-doctor.webp
+Style ID: doctor
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style doctor, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-medieval-knight.webp
+Style ID: medieval-knight
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style medieval-knight, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-renaissance-painting.webp
+Style ID: renaissance-painting
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style renaissance-painting, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-superhero.webp
+Style ID: superhero
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style superhero, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-samurai.webp
+Style ID: samurai
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style samurai, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-business-ceo.webp
+Style ID: business-ceo
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style business-ceo, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-rockstar.webp
+Style ID: rockstar
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style rockstar, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none
+
+sources/dog.webp → public/tools/ai-pet-portrait-generator/style-wizard.webp
+Style ID: wizard
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, style wizard, source public/tools/ai-pet-portrait-generator/before.webp (sources/dog.webp missing), candidate v1
+Retouching: none

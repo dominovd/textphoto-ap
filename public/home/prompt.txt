@@ -1,0 +1,46 @@
+public/home/bg-before.webp -> public/home/bg-after.webp
+Give it a sunlit studio background. Keep the vase, branch, table, camera angle, scale and exact position unchanged.
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/ai-image-edit, candidate v2; aligned (crop + resize, scale 1.027)
+Retouching: none
+
+public/home/remove-before.webp -> public/home/remove-after.webp
+Remove the trash bin on the left. Keep the bench, trees, path, lighting, crop and camera completely unchanged. Fill the removed area naturally.
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/ai-image-edit, candidate v2; aligned (crop + resize, scale 1.028)
+Retouching: none
+
+public/home/restyle-before.webp -> public/home/restyle-after.webp
+Change the sweater to deep forest green. Preserve the person, face, hair, pose, background, fabric texture, lighting and exact composition.
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/ai-image-edit with the editor case-2 prompt (same source image): 'Change the sweater to forest green. Preserve the person, face, pose and background.' candidate v1; aligned (crop + resize, scale 1.028)
+Retouching: none
+
+public/home/hero-before.webp -> public/home/hero-after.webp
+Give it a sunlit studio background. Keep the dog completely unchanged, with the exact same size, pixel position, pose, fur, face, ears, paws, and tail. Preserve the exact camera framing and floor perspective. Change only the background wall.
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/ai-image-edit, candidate v1; aligned to the source (crop + resize, scale 1.022)
+Retouching: none
+
+public/tools/ai-pet-portrait-generator/style-renaissance-painting.webp -> public/home/pet-main.webp
+Frame the SAME pet Renaissance result; do not change the actual portrait.
+Status: actual tool output exported
+Provider: copy of public/tools/ai-pet-portrait-generator/style-renaissance-painting.webp (tool output, 800x800, no changes)
+Retouching: none
+
+public/tools/ai-pet-portrait-generator/style-astronaut.webp -> public/home/pet-side-1.webp
+Same dog, astronaut; resize only.
+Status: actual tool output exported
+Provider: copy of public/tools/ai-pet-portrait-generator/style-astronaut.webp (tool output, 800x800, no changes)
+Retouching: none
+
+public/tools/ai-pet-portrait-generator/style-medieval-knight.webp -> public/home/pet-side-2.webp
+Same dog, medieval knight; resize only.
+Status: actual tool output exported
+Provider: copy of public/tools/ai-pet-portrait-generator/style-medieval-knight.webp (tool output, 800x800, no changes)
+Retouching: none
+
+Review-only rejected hero result: review-only/home/hero-after.webp
+Actual prompt: Give it a sunlit studio background
+Provider: nano-banana-edit via textphoto.app/api/ai-image-edit
+Rejected for aligned slider because dog scale and position drifted. No retouching.

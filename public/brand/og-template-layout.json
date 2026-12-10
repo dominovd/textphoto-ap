@@ -1,0 +1,47 @@
+{
+  "width": 1200,
+  "height": 630,
+  "background": "#F7F6F2",
+  "accent": "#1f6b45",
+  "foreground": "#202923",
+  "safeMargin": 64,
+  "logo": {
+    "x": 64,
+    "y": 54,
+    "width": 238,
+    "height": 40
+  },
+  "title": {
+    "x": 64,
+    "y": 182,
+    "width": 500,
+    "height": 156,
+    "font": "Plus Jakarta Sans",
+    "weight": 700,
+    "size": 58,
+    "lineHeight": 70,
+    "maxLines": 2
+  },
+  "subtitle": {
+    "x": 64,
+    "y": 394,
+    "width": 470,
+    "font": "Plus Jakarta Sans",
+    "size": 22,
+    "lineHeight": 32
+  },
+  "image": {
+    "x": 624,
+    "y": 80,
+    "width": 512,
+    "height": 470,
+    "fit": "cover",
+    "radius": 20
+  },
+  "footer": {
+    "x": 64,
+    "y": 554,
+    "fontSize": 18
+  },
+  "note": "Import SVG into Figma. Title outlines are supplied for preview; editable text uses bundled font. No .fig file is fabricated."
+}

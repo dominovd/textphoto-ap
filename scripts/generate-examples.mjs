@@ -183,16 +183,17 @@ async function save(e, p, buf, n) {
 
 // ---------------------------------------------------------------------------
 
-// Preflight: the server must answer, otherwise every call fails.
+// Preflight: warn early when nothing answers. For a local dev server this is
+// fatal (it is simply not running); for a remote site only a warning.
 try {
-  await fetch(BASE + "/", { signal: AbortSignal.timeout(90000) });
-} catch {
-  console.error(
-    `Nothing answers at ${BASE}.\n` +
-      "Start the dev server in another terminal first (npm run dev),\n" +
-      "or point BASE_URL at the site, e.g. BASE_URL=https://textphoto.app",
-  );
-  process.exit(1);
+  await fetch(BASE + "/api/imagegen-remaining", { signal: AbortSignal.timeout(30000) });
+} catch (err) {
+  const why = err?.cause?.code || err?.cause?.message || err?.message || String(err);
+  if (/localhost|127\.0\.0\.1/.test(BASE)) {
+    console.error(`Nothing answers at ${BASE} (${why}). Start the dev server first: npm run dev`);
+    process.exit(1);
+  }
+  console.warn(`warning: ${BASE} did not answer the check (${why}), trying anyway`);
 }
 
 const entries = promptFiles()
@@ -233,8 +234,9 @@ for (const e of entries) {
       row.candidates.push({ file: rel, provider: r.provider, ms: r.ms });
       console.log(`ok    ${rel}  ${r.provider} ${(r.ms / 1000).toFixed(1)}s`);
     } catch (err) {
-      row.candidates.push({ error: String(err.message || err) });
-      console.log(`FAIL  ${e.target} #${n}: ${err.message || err}`);
+      const why = err?.cause?.code ? `${err.message} (${err.cause.code})` : err.message || String(err);
+      row.candidates.push({ error: why });
+      console.log(`FAIL  ${e.target} #${n}: ${why}`);
     }
   }
   manifest.push(row);

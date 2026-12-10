@@ -1,48 +1,40 @@
 /**
  * Images used on the homepage (redesign 2026-12-10).
  *
- * Files under /home/ live in public/home/. The ones marked PLACEHOLDER are
- * grey stand-ins: overwrite them with real images of the same name and size.
- * Before/after pairs must share the same size and crop.
+ * All files live in public/home/. Every "after" is a real tool output
+ * (see public/home/prompt.txt). Before/after pairs share size and crop.
  */
-
-const DEMO_BLOB =
-  "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com/editor-demo";
-const PET_BLOB =
-  "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com/pet-showcase";
 
 export type BeforeAfter = { before: string; after: string; alt: string };
 
-/** Hero before/after (16:9). Seeded editor demo, replace with /home/hero-*.webp when ready. */
+/** Hero before/after (4:3, 1600×1200). */
 export const HERO_PAIR: BeforeAfter = {
-  before: `${DEMO_BLOB}/bg-before.webp`,
-  after: `${DEMO_BLOB}/bg-after.webp`,
-  alt: "Photo before and after a background change",
+  before: "/home/hero-before.webp",
+  after: "/home/hero-after.webp",
+  alt: "Dog photo before and after an AI background change",
 };
 
 /** "One photo, many edits" cards (4:3, 1200×900). */
 export const POSSIBILITY_PAIRS: BeforeAfter[] = [
   {
-    before: `${DEMO_BLOB}/bg-before.webp`,
-    after: `${DEMO_BLOB}/bg-after.webp`,
+    before: "/home/bg-before.webp",
+    after: "/home/bg-after.webp",
     alt: "Background change",
   },
   {
-    // PLACEHOLDER 1200×900
     before: "/home/remove-before.webp",
     after: "/home/remove-after.webp",
     alt: "Object removal",
   },
   {
-    // PLACEHOLDER 1200×900
     before: "/home/restyle-before.webp",
     after: "/home/restyle-after.webp",
-    alt: "Photo restyle",
+    alt: "Clothing color change",
   },
 ];
 
 /**
- * "Or try an example" photos (square, 600×600). PLACEHOLDER files.
+ * "Or try an example" photos (square, 600×600).
  * Must be same-origin: the editor fetches them into the upload field.
  * The prompt is pre-filled in the editor.
  */
@@ -66,17 +58,17 @@ export const EDITOR_EXAMPLES = [
     src: "/home/example-3.webp",
     alt: "Example photo of a house",
     prompt:
-      "Remove the most distracting object in the background, filling the space naturally.",
+      "Remove the trash bin next to the door, filling the space naturally.",
   },
 ] as const;
 
 export type EditorExampleId = (typeof EDITOR_EXAMPLES)[number]["id"];
 
-/** Pet block: one framed portrait + two small ones (seeded showcase). */
+/** Pet block: one framed portrait + two small ones (real pet-portrait outputs, 800×800). */
 export const PET_IMAGES = {
-  main: { src: `${PET_BLOB}/renaissance-painting.webp`, alt: "Dog as a Renaissance painting" },
+  main: { src: "/home/pet-main.webp", alt: "Dog as a Renaissance painting" },
   side: [
-    { src: `${PET_BLOB}/astronaut.webp`, alt: "Dog as an astronaut" },
-    { src: `${PET_BLOB}/medieval-knight.webp`, alt: "Dog as a medieval knight" },
+    { src: "/home/pet-side-1.webp", alt: "Dog as an astronaut" },
+    { src: "/home/pet-side-2.webp", alt: "Dog as a medieval knight" },
   ],
 };

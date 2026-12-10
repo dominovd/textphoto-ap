@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import { Icon as PhIcon } from "@/components/Icon";
 import { takePhotoForTool } from "@/lib/photo-handoff";
 import { EDITOR_EXAMPLES } from "@/lib/home-media";
 
@@ -67,12 +68,11 @@ const ASPECTS: { value: AspectRatio; w: number; h: number }[] = [
   { value: "3:4", w: 10.5, h: 14 },
 ];
 
-// Right-panel example until the user picks a photo. Seeded May 2026,
-// replace with /tools/ai-image-editor/before.webp + after.webp when ready.
-const DEMO_BLOB = "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com/editor-demo";
+// Right-panel example until the user picks a photo. Real tool output,
+// see public/tools/ai-image-editor/prompt.txt.
 const DEMO = {
-  before: `${DEMO_BLOB}/bg-before.webp`,
-  after: `${DEMO_BLOB}/bg-after.webp`,
+  before: "/tools/ai-image-editor/before.webp",
+  after: "/tools/ai-image-editor/after.webp",
   prompt: "Give it a sunlit studio background",
 };
 
@@ -463,9 +463,8 @@ function LimitPanel({ limit, credits }: { limit: Limit | null; credits: Credits 
   const when = !mins ? "" : mins < 60 ? `in ${mins} min` : `in about ${Math.ceil(mins / 60)} h`;
   return (
     <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-stone-200 bg-white px-6 py-10 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-        <Icon name="clock" size={28} />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/state-limit.svg" alt="" width={160} height={120} className="opacity-80" />
       <p className="mt-4 font-display text-[20px] font-bold">You have used your free edits for now</p>
       <p className="mt-2 max-w-sm text-[15px] text-stone-600">
         {limit?.message ?? "AI image tools give 1 free edit per hour and 3 per day."}
@@ -481,66 +480,26 @@ function LimitPanel({ limit, credits }: { limit: Limit | null; credits: Credits 
   );
 }
 
-// ---------------------------------------------------------------------------
-// Icons: Phosphor-style line icons (see the image & icon brief), inlined so the
-// tool has no icon-font dependency. Will move to @phosphor-icons/react.
+// Icons: Phosphor regular from public/brand/icons (see components/Icon.tsx).
 // ---------------------------------------------------------------------------
 
 type IconName = "upload" | "image" | "camera" | "square" | "palette" | "eraser" | "glasses" | "pencil" | "lightning" | "warning" | "download" | "clock";
 
-const PATHS: Record<IconName, React.ReactNode> = {
-  upload: <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14" />,
-  image: (
-    <>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <circle cx="9" cy="10" r="1.6" />
-      <path d="m21 16-5-5-8 8" />
-    </>
-  ),
-  camera: (
-    <>
-      <path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
-      <circle cx="12" cy="13" r="3.5" />
-    </>
-  ),
-  square: <rect x="4.5" y="4.5" width="15" height="15" rx="2" />,
-  palette: (
-    <>
-      <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-.8-1.5-.8-2.5c0-1.2 1-2 2.3-2H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z" />
-      <circle cx="7.5" cy="11" r="1" />
-      <circle cx="10" cy="7.5" r="1" />
-      <circle cx="14.5" cy="7.5" r="1" />
-    </>
-  ),
-  eraser: <path d="m8.5 20-5-5a1.5 1.5 0 0 1 0-2.1l8.4-8.4a1.5 1.5 0 0 1 2.1 0l5 5a1.5 1.5 0 0 1 0 2.1L11 20H8.5ZM20 20h-9M7 10.5l6.5 6.5" />,
-  glasses: (
-    <>
-      <circle cx="6.5" cy="14.5" r="3.5" />
-      <circle cx="17.5" cy="14.5" r="3.5" />
-      <path d="M10 14.5h4M3 14 5 6.5h2M21 14l-2-7.5h-2" />
-    </>
-  ),
-  pencil: <path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3ZM14.5 7.5l3 3" />,
-  lightning: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z" />,
-  warning: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v5.5M12 16.2v.3" />
-    </>
-  ),
-  download: <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14" />,
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </>
-  ),
+const PH: Record<IconName, string> = {
+  upload: "UploadSimple",
+  image: "Image",
+  camera: "Camera",
+  square: "Square",
+  palette: "Palette",
+  eraser: "Eraser",
+  glasses: "Eyeglasses",
+  pencil: "PencilSimpleLine",
+  lightning: "Lightning",
+  warning: "WarningCircle",
+  download: "DownloadSimple",
+  clock: "Clock",
 };
 
 function Icon({ name, size = 20, className = "" }: { name: IconName; size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      {PATHS[name]}
-    </svg>
-  );
+  return <PhIcon name={PH[name]} size={size} className={className} />;
 }

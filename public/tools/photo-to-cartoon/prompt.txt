@@ -1,0 +1,23 @@
+public/tools/photo-to-cartoon/case-1-before.webp → public/tools/photo-to-cartoon/case-1-after.webp
+Prompt / operation: cartoon
+Status: actual tool output exported
+Provider: gpu via textphoto.app/api/cartoon
+Retouching: none
+
+public/tools/photo-to-cartoon/case-2-before.webp → public/tools/photo-to-cartoon/case-2-after.webp
+Prompt / operation: cartoon
+Status: actual tool output exported
+Provider: gpu via textphoto.app/api/cartoon
+Retouching: none
+
+public/tools/photo-to-cartoon/case-3-before.webp → public/tools/photo-to-cartoon/case-3-after.webp
+Prompt / operation: cartoon
+Status: actual tool output exported
+Provider: gpu via textphoto.app/api/cartoon
+Retouching: none
+
+public/tools/photo-to-cartoon/before.webp → public/tools/photo-to-cartoon/after.webp
+Prompt / operation: cartoon
+Status: actual tool output exported
+Provider: gpu via textphoto.app/api/cartoon
+Retouching: none

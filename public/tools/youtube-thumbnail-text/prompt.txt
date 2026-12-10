@@ -1,0 +1,5 @@
+TEXTPHOTO → public/tools/youtube-thumbnail-text/after.webp
+Style ID: youtube-thumbnail
+Status: actual tool output exported
+Provider: nano-banana via /api/ai-text-image, text TEXTPHOTO, candidate v1
+Retouching: none

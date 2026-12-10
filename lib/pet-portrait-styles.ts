@@ -22,30 +22,25 @@ export type PetPortraitStyle = {
   seoVolume?: number;
 };
 
-// Showcase preview thumbnails live in Vercel Blob. To seed: generate sample
-// images via /api/showcase-upload script (account-specific Blob domain).
-const BLOB_BASE = "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com";
+// Style previews are real outputs of /api/pet-portrait on one sample dog,
+// stored in public/tools/ai-pet-portrait-generator/style-<id>.webp (2026-12-10).
+const PREVIEW_IDS = new Set<string>([
+  "gym-athlete",
+  "mafia-boss",
+  "chef",
+  "astronaut",
+  "doctor",
+  "medieval-knight",
+  "renaissance-painting",
+  "superhero",
+  "samurai",
+  "business-ceo",
+  "rockstar",
+  "wizard",
+]);
 
 export function getPetStylePreviewUrl(styleId: string): string | null {
-  // Pre-seeded styles. All 12 seeded May 2026 via scripts/seed-pet-from-files.mjs
-  // using a single sample pet photo. To re-seed: bump image-gen limits,
-  // regenerate via /pet/ai-pet-portrait-generator, drop pngs in ~/Downloads/pet,
-  // run the script, restore limits.
-  const seeded = new Set<string>([
-    "gym-athlete",
-    "mafia-boss",
-    "chef",
-    "astronaut",
-    "doctor",
-    "medieval-knight",
-    "renaissance-painting",
-    "superhero",
-    "samurai",
-    "business-ceo",
-    "rockstar",
-    "wizard",
-  ]);
-  return seeded.has(styleId) ? `${BLOB_BASE}/pet-showcase/${styleId}.webp` : null;
+  return PREVIEW_IDS.has(styleId) ? `/tools/ai-pet-portrait-generator/style-${styleId}.webp` : null;
 }
 
 export const PET_PORTRAIT_STYLES: PetPortraitStyle[] = [

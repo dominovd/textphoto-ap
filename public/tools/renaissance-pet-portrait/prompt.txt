@@ -1,0 +1,23 @@
+public/tools/renaissance-pet-portrait/case-1-before.webp → public/tools/renaissance-pet-portrait/case-1-after.webp
+Style ID: renaissance-painting
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+public/tools/renaissance-pet-portrait/case-2-before.webp → public/tools/renaissance-pet-portrait/case-2-after.webp
+Style ID: renaissance-painting
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+public/tools/renaissance-pet-portrait/case-3-before.webp → public/tools/renaissance-pet-portrait/case-3-after.webp
+Style ID: renaissance-painting
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v1
+Retouching: none
+
+public/tools/renaissance-pet-portrait/before.webp → public/tools/renaissance-pet-portrait/after.webp
+Style ID: renaissance-painting
+Status: actual tool output exported
+Provider: nano-banana-edit via /api/pet-portrait, candidate v2
+Retouching: none
