@@ -5,6 +5,8 @@ timm
 kornia
 einops
 spandrel>=0.4
+# DDColor lives in the extra-arches package, not in spandrel core
+spandrel_extra_arches
 pillow
 numpy
 requests

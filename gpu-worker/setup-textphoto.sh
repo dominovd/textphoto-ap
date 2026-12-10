@@ -62,9 +62,10 @@ AutoModelForImageSegmentation.from_pretrained("ZhengPeng7/BiRefNet", trust_remot
 print("BiRefNet cached")
 EOF
 
-# 4. Clean caches we created
-"$VENV/bin/pip" cache purge >/dev/null 2>&1 || true
-rm -rf "$MODELS"/*.part /tmp/pip-* 2>/dev/null || true
+# 4. Clean only OUR leftovers. No `pip cache purge` / /tmp/pip-* cleanup:
+# those are root's shared caches used by the mictoo venvs too (rule 6).
+# Our installs already use --no-cache-dir, so they add nothing there.
+rm -f "$MODELS"/*.part 2>/dev/null || true
 
 # 5. Supervisor — add ONLY our program
 install -m 644 "$SRC/textphoto-worker.conf" /etc/supervisor/conf.d/textphoto-worker.conf

@@ -192,9 +192,22 @@ def get_birefnet():
     return _models["birefnet"]
 
 
+_extra_arches_installed = False
+
+
 def get_spandrel(name: str, filename: str):
+    global _extra_arches_installed
     if name not in _models:
         from spandrel import ModelLoader
+
+        if not _extra_arches_installed:
+            try:  # registers DDColor and other non-core architectures
+                import spandrel_extra_arches
+
+                spandrel_extra_arches.install()
+            except ImportError:
+                pass
+            _extra_arches_installed = True
 
         path = MODELS_DIR / filename
         descriptor = ModelLoader().load_from_file(str(path))
@@ -235,7 +248,7 @@ def probe_colorize() -> None:
         _colorize_ok = True
         log("colorize probe OK")
     except Exception as e:
-        log(f"colorize disabled: probe failed: {e}")
+        log(f"colorize disabled: probe failed: {type(e).__name__}: {e}")
     finally:
         unload_idle_models(force=True)
 
