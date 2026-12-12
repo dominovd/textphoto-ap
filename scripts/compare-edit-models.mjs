@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * Side-by-side quality test: Nano Banana Edit vs Seedream v4 Edit (fal.ai).
+ * Side-by-side quality test of fal.ai edit models used by lib/fal.ts:
+ * Nano Banana Edit, Seedream v4 Edit, Qwen-Image-Edit-2511.
  *
  * Same input photos + same prompts → both models → HTML report with
- * original | nano-banana | seedream, generation time and cost per image.
+ * original | each model, generation time and cost per image.
  *
- * No dependencies (Node 18+, uses global fetch).
+ * Node 18+ (global fetch). Uses the project's `sharp` to cap the Qwen input
+ * at 1 MP, exactly like the site does (Qwen is billed per megapixel).
  *
  * USAGE (from the project root):
  *   FAL_KEY=... node scripts/compare-edit-models.mjs                # default photos from ~/Downloads/bg
@@ -18,6 +20,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
+import sharp from "sharp";
 
 const FAL_KEY = process.env.FAL_KEY;
 if (!FAL_KEY) {
@@ -29,6 +32,8 @@ const MODELS = [
   { id: "fal-ai/nano-banana/edit", label: "Nano Banana", price: 0.0398 },
   // auto_2K keeps the source aspect ratio — same setting as lib/fal.ts uses.
   { id: "fal-ai/bytedance/seedream/v4/edit", label: "Seedream v4", price: 0.03, extra: { image_size: "auto_2K" } },
+  // $0.03 per megapixel; input capped at 1 MP like lib/fal.ts → ≤ $0.03.
+  { id: "fal-ai/qwen-image-edit-2511", label: "Qwen Edit 2511", price: 0.03, capMp: true, extra: { output_format: "jpeg" } },
 ];
 
 // Prompts mirror the real presets used on textphoto.app (AI Image Editor).
@@ -98,12 +103,23 @@ function mimeFor(file) {
 }
 
 const dataUriCache = new Map();
-async function toDataUri(file) {
-  if (!dataUriCache.has(file)) {
-    const buf = await fs.readFile(file);
-    dataUriCache.set(file, `data:${mimeFor(file)};base64,${buf.toString("base64")}`);
+async function toDataUri(file, capMp = false) {
+  const key = `${file}|${capMp}`;
+  if (!dataUriCache.has(key)) {
+    let buf = await fs.readFile(file);
+    let mime = mimeFor(file);
+    if (capMp) {
+      const { width: w = 0, height: h = 0 } = await sharp(buf).metadata();
+      const max = 1_048_576;
+      if (w * h > max) {
+        const k = Math.sqrt(max / (w * h));
+        buf = await sharp(buf).rotate().resize(Math.floor(w * k), Math.floor(h * k)).jpeg({ quality: 92 }).toBuffer();
+        mime = "image/jpeg";
+      }
+    }
+    dataUriCache.set(key, `data:${mime};base64,${buf.toString("base64")}`);
   }
-  return dataUriCache.get(file);
+  return dataUriCache.get(key);
 }
 
 async function runModel(modelId, prompt, imageDataUri, extra = {}) {
@@ -140,7 +156,6 @@ for (const c of cases) {
   const base = `${String(n).padStart(2, "0")}-${c.key}`;
   const origName = `${base}-original${path.extname(c.photo) || ".png"}`;
   await fs.copyFile(c.photo, path.join(OUT, origName));
-  const dataUri = await toDataUri(c.photo);
 
   console.log(`[${n}/${cases.length}] ${c.label} — ${path.basename(c.photo)}`);
 
@@ -148,6 +163,7 @@ for (const c of cases) {
   const results = await Promise.all(
     MODELS.map(async (m) => {
       try {
+        const dataUri = await toDataUri(c.photo, Boolean(m.capMp));
         const { url, ms } = await runModel(m.id, c.prompt, dataUri, m.extra);
         const file = `${base}-${m.label.toLowerCase().replace(/\s+/g, "-")}.png`;
         await download(url, path.join(OUT, file));
@@ -174,7 +190,7 @@ const totals = MODELS.map((m) => {
 });
 
 const html = `<!doctype html><html><head><meta charset="utf-8">
-<title>Nano Banana vs Seedream v4 — edit comparison</title>
+<title>${MODELS.map((m) => m.label).join(" vs ")} — edit comparison</title>
 <style>
 body{font-family:system-ui,sans-serif;margin:24px;color:#0f172a;background:#f8fafc}
 h1{font-size:22px;margin:0 0 6px} .sub{color:#64748b;font-size:13px;margin-bottom:20px}
@@ -182,11 +198,11 @@ h1{font-size:22px;margin:0 0 6px} .sub{color:#64748b;font-size:13px;margin-botto
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;font-size:13px}
 .row{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:18px}
 .row h2{font-size:15px;margin:0 0 4px} .prompt{font-size:12px;color:#64748b;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid{display:grid;grid-template-columns:repeat(${MODELS.length + 1},1fr);gap:10px}
 figure{margin:0} img{width:100%;border-radius:10px;border:1px solid #e2e8f0;cursor:zoom-in}
 figcaption{font-size:12px;color:#475569;margin-top:4px} .err{color:#b91c1c;font-size:12px}
 </style></head><body>
-<h1>Nano Banana Edit vs Seedream v4 Edit</h1>
+<h1>${MODELS.map((m) => m.label).join(" vs ")}</h1>
 <div class="sub">Same photos, same prompts. Click an image to open it full size.</div>
 <div class="summary">
 ${totals.map((t) => `<div class="card"><b>${t.m.label}</b><br>$${t.m.price}/image · avg ${t.avg.toFixed(1)}s · ${t.ok}/${rows.length} OK</div>`).join("")}

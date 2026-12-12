@@ -1,4 +1,5 @@
 import { fal } from "@fal-ai/client";
+import sharp from "sharp";
 import { gpuEnabled, runOnGpu, type GpuOp } from "./gpu-queue";
 
 /**
@@ -488,7 +489,103 @@ async function falSeedreamEdit(
   return url;
 }
 
-export type EditProvider = "nano-banana-edit" | "seedream-edit";
+// -----------------------------------------------------------------------------
+// Qwen-Image-Edit-2511 (Alibaba, Apache-2.0) — $0.03 per megapixel on fal.
+// Output keeps the input size, so the input is capped at ~1 MP first:
+// cost ≤ $0.03 per edit, usually ~$0.02–0.03 (vs flat $0.0398 Nano Banana).
+// Same open weights can later move to our own GPU without changing the API.
+// -----------------------------------------------------------------------------
+
+const QWEN_MAX_PIXELS = 1_048_576; // 1 MP
+
+/** Downscale to ≤1 MP (keeps aspect, applies EXIF rotation). Small images pass through. */
+async function capToOneMegapixel(file: File): Promise<Blob> {
+  const input = Buffer.from(await file.arrayBuffer());
+  const meta = await sharp(input).metadata();
+  const w = meta.width ?? 0;
+  const h = meta.height ?? 0;
+  if (!w || !h || w * h <= QWEN_MAX_PIXELS) return file;
+  const k = Math.sqrt(QWEN_MAX_PIXELS / (w * h));
+  const out = await sharp(input)
+    .rotate()
+    .resize(Math.floor(w * k), Math.floor(h * k))
+    .jpeg({ quality: 92 })
+    .toBuffer();
+  return new Blob([new Uint8Array(out)], { type: "image/jpeg" });
+}
+
+async function falQwenEdit(
+  prompt: string,
+  imageUrl: string,
+  aspectRatio?: AspectRatio,
+): Promise<string> {
+  ensureFal();
+  const result = await fal.subscribe("fal-ai/qwen-image-edit-2511", {
+    input: {
+      prompt,
+      image_urls: [imageUrl],
+      num_images: 1,
+      output_format: "jpeg",
+      ...(aspectRatio ? { image_size: aspectToIdeogramSize(aspectRatio) } : {}),
+    },
+    logs: false,
+  });
+  const data = result.data as
+    | { images?: Array<{ url: string }>; image?: { url: string } }
+    | undefined;
+  const url = data?.images?.[0]?.url || data?.image?.url;
+  if (!url) throw new Error("Qwen Edit returned no image");
+  return url;
+}
+
+// -----------------------------------------------------------------------------
+// fal 422 details. fal puts the reason in err.body.detail[] ({type, loc, msg,
+// categories}); err.message is only "Unprocessable Entity", which hid the cause
+// in logs and made users see "service unavailable" for blocked or broken input.
+// -----------------------------------------------------------------------------
+
+type FalDetail = { type?: string; msg?: string; loc?: unknown; categories?: unknown };
+
+function falDetails(err: unknown): FalDetail[] {
+  const detail = (err as { body?: { detail?: unknown } } | null)?.body?.detail;
+  return Array.isArray(detail) ? (detail as FalDetail[]) : [];
+}
+
+function describeFalError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  const details = falDetails(err).map((d) => ({
+    type: d.type,
+    loc: d.loc,
+    msg: typeof d.msg === "string" ? d.msg.slice(0, 160) : undefined,
+    categories: d.categories,
+  }));
+  return details.length ? `${msg} ${JSON.stringify(details)}` : msg;
+}
+
+/** Same input fails on every model, so the fallback would only add latency. */
+const INPUT_ERROR_TYPES = new Set([
+  "content_policy_violation",
+  "image_load_error",
+  "unsupported_image_format",
+  "image_too_large",
+  "image_too_small",
+  "file_too_large",
+]);
+
+/**
+ * Re-throw a non-retryable input error with a message that
+ * publicErrorResponse() maps to a clear user-facing 422.
+ */
+function inputErrorFrom(err: unknown): Error | null {
+  const types = falDetails(err).map((d) => d.type ?? "");
+  if (types.includes("content_policy_violation")) {
+    return new Error("content policy: blocked by provider safety filter");
+  }
+  const t = types.find((x) => INPUT_ERROR_TYPES.has(x));
+  return t ? new Error(`unsupported image: ${t}`) : null;
+}
+
+export type EditProvider = "nano-banana-edit" | "seedream-edit" | "qwen-edit";
 
 /**
  * Primary edit model is chosen by env IMAGE_EDIT_MODEL ("nano-banana" default,
@@ -496,9 +593,14 @@ export type EditProvider = "nano-banana-edit" | "seedream-edit";
  * or rolling back needs only an env change + redeploy, no code edit.
  */
 function editModelOrder(): EditProvider[] {
-  return process.env.IMAGE_EDIT_MODEL === "seedream"
-    ? ["seedream-edit", "nano-banana-edit"]
-    : ["nano-banana-edit", "seedream-edit"];
+  switch (process.env.IMAGE_EDIT_MODEL) {
+    case "seedream":
+      return ["seedream-edit", "nano-banana-edit"];
+    case "qwen":
+      return ["qwen-edit", "nano-banana-edit"];
+    default:
+      return ["nano-banana-edit", "seedream-edit"];
+  }
 }
 
 function runEditModel(
@@ -507,9 +609,14 @@ function runEditModel(
   imageUrl: string,
   aspectRatio?: AspectRatio,
 ): Promise<string> {
-  return provider === "seedream-edit"
-    ? falSeedreamEdit(prompt, imageUrl, aspectRatio)
-    : falNanoBananaEdit(prompt, imageUrl, aspectRatio);
+  switch (provider) {
+    case "seedream-edit":
+      return falSeedreamEdit(prompt, imageUrl, aspectRatio);
+    case "qwen-edit":
+      return falQwenEdit(prompt, imageUrl, aspectRatio);
+    default:
+      return falNanoBananaEdit(prompt, imageUrl, aspectRatio);
+  }
 }
 
 /**
@@ -527,22 +634,28 @@ export async function editImageWithPrompt(
   aspectRatio?: AspectRatio,
 ): Promise<{ resultUrl: string; provider: EditProvider }> {
   ensureFal();
-  // Upload the user's photo to fal.storage (temporary CDN)
-  const imageUrl = await fal.storage.upload(file);
-
   const [primary, fallback] = editModelOrder();
+  // Qwen bills per megapixel, so cap the input at 1 MP when it is primary.
+  const upload = primary === "qwen-edit" ? await capToOneMegapixel(file) : file;
+  // Upload the user's photo to fal.storage (temporary CDN)
+  const imageUrl = await fal.storage.upload(upload);
+
   try {
     const resultUrl = await runEditModel(primary, prompt, imageUrl, aspectRatio);
     return { resultUrl, provider: primary };
   } catch (err1) {
-    const msg1 = err1 instanceof Error ? err1.message : String(err1);
-    console.warn(`[fal] ${primary} failed: ${msg1} → retry ${fallback}`);
+    const inputErr = inputErrorFrom(err1);
+    if (inputErr) {
+      console.warn(`[fal] ${primary} rejected input, no fallback: ${describeFalError(err1)}`);
+      throw inputErr;
+    }
+    console.warn(`[fal] ${primary} failed: ${describeFalError(err1)} → retry ${fallback}`);
     try {
       const resultUrl = await runEditModel(fallback, prompt, imageUrl, aspectRatio);
       return { resultUrl, provider: fallback };
     } catch (err2) {
-      console.error(`[fal] edit all tiers failed:`, err2);
-      throw err1;
+      console.error(`[fal] edit all tiers failed: ${describeFalError(err2)}`);
+      throw inputErrorFrom(err2) ?? err1;
     }
   }
 }

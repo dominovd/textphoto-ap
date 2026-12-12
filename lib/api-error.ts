@@ -19,6 +19,17 @@ export function publicErrorResponse(err: unknown): NextResponse {
     );
   }
 
+  if (/unsupported image/i.test(raw)) {
+    return NextResponse.json(
+      {
+        error:
+          "We couldn't read this image. Please upload a JPG, PNG or WebP photo (up to 10 MB).",
+        code: "image_unsupported",
+      },
+      { status: 422 },
+    );
+  }
+
   if (/time.?out|timed out|ETIMEDOUT|aborted/i.test(raw)) {
     return NextResponse.json(
       {
