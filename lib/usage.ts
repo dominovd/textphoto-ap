@@ -9,9 +9,11 @@ import { Redis } from "@upstash/redis";
  * response is sent (next/server `after`), one daily Redis hash is updated:
  *
  *   key   tp:stats:YYYY-MM-DD   (UTC day, kept 400 days)
- *   field <tool>|<provider>|<status>  → count
- *         <tool>|<provider>|ms        → total ms of successful calls
- *         <tool>|<provider>|fb        → successful calls that needed a fallback
+ *   field <tool>|<provider>|<country>|<status>  → count
+ *         <tool>|<provider>|<country>|ms        → total ms of successful calls
+ *         <tool>|<provider>|<country>|fb        → successful calls that needed a fallback
+ *   (country = Vercel x-vercel-ip-country, "XX" if unknown; fields written
+ *   before 2026-12-13 have no country segment and are read as "XX")
  *
  * status: ok | blocked (safety filter) | limit (rate limit / budget)
  *         | region (Muse geo block) | bad_input (4xx) | error (5xx / throw)
@@ -57,6 +59,7 @@ const clean = (s: string) => s.replace(/[|\s]/g, "_").slice(0, 80) || "unknown";
 async function record(
   tool: string,
   provider: string,
+  country: string,
   status: UsageStatus,
   ms: number,
   usedFallback: boolean,
@@ -65,7 +68,8 @@ async function record(
   if (!r) return;
   try {
     const key = dayKey(new Date());
-    const base = `${clean(tool)}|${clean(provider)}`;
+    const cc = /^[A-Z]{2}$/.test(country) ? country : "XX";
+    const base = `${clean(tool)}|${clean(provider)}|${cc}`;
     const p = r.pipeline();
     p.hincrby(key, `${base}|${status}`, 1);
     if (status === "ok") {
@@ -114,18 +118,19 @@ export function withUsage(
   return async (req: Request) => {
     const ctx: Ctx = { attempts: 0 };
     const t0 = Date.now();
+    const country = (req.headers.get("x-vercel-ip-country") || "").toUpperCase();
     try {
       const res = await als.run(ctx, () => handler(req));
       const ms = Date.now() - t0;
       after(async () => {
         const c = await classify(res);
         const provider = ctx.provider ?? c.provider ?? "none";
-        await record(tool, provider, c.status, ms, ctx.attempts > 1);
+        await record(tool, provider, country, c.status, ms, ctx.attempts > 1);
       });
       return res;
     } catch (err) {
       const ms = Date.now() - t0;
-      after(() => record(tool, ctx.provider ?? "none", "error", ms, false));
+      after(() => record(tool, ctx.provider ?? "none", country, "error", ms, false));
       throw err;
     }
   };

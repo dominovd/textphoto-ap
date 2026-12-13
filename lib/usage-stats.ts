@@ -46,24 +46,58 @@ export function costPerCall(tool: string, provider: string): number | null {
   return v === undefined ? null : v;
 }
 
+/** Which company/infra a provider belongs to (for the service filter). */
+export function serviceOf(provider: string): string {
+  if (provider === "none") return "Rejected";
+  if (provider === "gpu") return "Own GPU";
+  if (provider === "replicate") return "Replicate";
+  if (provider.startsWith("anthropic-direct")) return "Anthropic";
+  if (provider.startsWith("muse")) return "Meta";
+  if (provider.includes("/")) return "OpenRouter"; // e.g. anthropic/claude-haiku-4.5
+  if (["fal", "nano-banana", "nano-banana-edit", "seedream-edit", "qwen-edit", "ideogram"].includes(provider)) return "fal";
+  return "Other";
+}
+
+export type StatsFilter = { provider?: string; service?: string; country?: string };
+
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+/** "US" → "United States"; "XX" (unknown) → "Unknown". */
+export function countryName(code: string): string {
+  if (code === "XX") return "Unknown";
+  try {
+    return regionNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 export type Agg = {
   totals: Counts;
   cost: number;
   byTool: { tool: string; c: Counts; cost: number }[];
-  byProvider: { provider: string; c: Counts; cost: number }[];
+  byProvider: { provider: string; service: string; c: Counts; cost: number }[];
+  byService: { service: string; c: Counts; cost: number }[];
+  byCountry: { country: string; c: Counts; cost: number }[];
   byDay: { date: string; c: Counts }[];
-  providers: string[]; // all providers seen in the period (for the filter)
+  providers: { provider: string; service: string }[]; // all seen in the period (for the filters)
+  services: string[];
+  countries: string[]; // by request volume, all seen in the period
 };
 
 function add(a: Counts, b: Partial<Counts>) {
   for (const k of Object.keys(b) as (keyof Counts)[]) a[k] += Number(b[k] || 0);
 }
 
-/** days must be in chronological order; provider filter is optional. */
-export function aggregate(days: DayHash[], providerFilter?: string): Agg {
+/** days must be in chronological order; filters are optional and combine (AND). */
+export function aggregate(days: DayHash[], filter: StatsFilter = {}): Agg {
   const totals = emptyCounts();
   const tools = new Map<string, Counts>();
   const provs = new Map<string, Counts>();
+  const servs = new Map<string, Counts>();
+  const servCost = new Map<string, number>();
+  const ctrs = new Map<string, Counts>();
+  const ctrCost = new Map<string, number>();
+  const ctrSeen = new Map<string, number>();
   const toolCost = new Map<string, number>();
   const provCost = new Map<string, number>();
   const seen = new Set<string>();
@@ -73,23 +107,36 @@ export function aggregate(days: DayHash[], providerFilter?: string): Agg {
   for (const { date, hash } of days) {
     const dayC = emptyCounts();
     for (const [field, raw] of Object.entries(hash ?? {})) {
-      const [tool, provider, metric] = field.split("|");
+      const parts = field.split("|");
+      // New fields: tool|provider|country|metric. Older ones had no country.
+      const [tool, provider, country, metric] =
+        parts.length === 4 ? parts : [parts[0], parts[1], "XX", parts[2]];
       if (!tool || !provider || !metric) continue;
       seen.add(provider);
-      if (providerFilter && provider !== providerFilter) continue;
+      const service = serviceOf(provider);
+      if (metric !== "ms" && metric !== "fb") ctrSeen.set(country, (ctrSeen.get(country) ?? 0) + (Number(raw) || 0));
+      if (filter.provider && provider !== filter.provider) continue;
+      if (filter.service && service !== filter.service) continue;
+      if (filter.country && country !== filter.country) continue;
       if (!(metric in dayC)) continue;
       const n = Number(raw) || 0;
       const part = { [metric]: n } as Partial<Counts>;
       add(dayC, part);
       if (!tools.has(tool)) tools.set(tool, emptyCounts());
       if (!provs.has(provider)) provs.set(provider, emptyCounts());
+      if (!servs.has(service)) servs.set(service, emptyCounts());
+      if (!ctrs.has(country)) ctrs.set(country, emptyCounts());
+      add(ctrs.get(country)!, part);
       add(tools.get(tool)!, part);
       add(provs.get(provider)!, part);
+      add(servs.get(service)!, part);
       if (metric === "ok") {
         const c = (costPerCall(tool, provider) ?? 0) * n;
         cost += c;
         toolCost.set(tool, (toolCost.get(tool) ?? 0) + c);
         provCost.set(provider, (provCost.get(provider) ?? 0) + c);
+        servCost.set(service, (servCost.get(service) ?? 0) + c);
+        ctrCost.set(country, (ctrCost.get(country) ?? 0) + c);
       }
     }
     add(totals, dayC);
@@ -101,9 +148,15 @@ export function aggregate(days: DayHash[], providerFilter?: string): Agg {
     totals,
     cost,
     byTool: sortDesc([...tools].map(([tool, c]) => ({ tool, c, cost: toolCost.get(tool) ?? 0 }))),
-    byProvider: sortDesc([...provs].map(([provider, c]) => ({ provider, c, cost: provCost.get(provider) ?? 0 }))),
+    byProvider: sortDesc(
+      [...provs].map(([provider, c]) => ({ provider, service: serviceOf(provider), c, cost: provCost.get(provider) ?? 0 })),
+    ),
+    byService: sortDesc([...servs].map(([service, c]) => ({ service, c, cost: servCost.get(service) ?? 0 }))),
+    byCountry: sortDesc([...ctrs].map(([country, c]) => ({ country, c, cost: ctrCost.get(country) ?? 0 }))),
+    countries: [...ctrSeen].sort((a, b) => b[1] - a[1]).map(([c]) => c),
     byDay,
-    providers: [...seen].sort(),
+    providers: [...seen].sort().map((provider) => ({ provider, service: serviceOf(provider) })),
+    services: [...new Set([...seen].map(serviceOf))].sort(),
   };
 }
 
