@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import {
   visionPrompt,
@@ -11,7 +12,7 @@ import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-export async function POST(req: Request) {
+export const POST = withUsage("meme", async function POST(req: Request) {
   const ip = getClientIp(req);
   const limit = await checkRateLimit(ip, "meme");
   if (!limit.ok) {
@@ -75,4 +76,4 @@ Return ONLY a JSON array of 5 strings. Example: ["caption 1", "caption 2", ...]`
     console.error("/api/meme error:", err);
     return publicErrorResponse(err);
   }
-}
+});

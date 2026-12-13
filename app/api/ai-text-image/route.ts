@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import { aiTextImage } from "@/lib/fal";
 import { checkImageGenRateLimit, getClientIp } from "@/lib/ratelimit";
@@ -8,7 +9,7 @@ import { getStyle, buildPrompt } from "@/lib/text-effect-styles";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-export async function POST(req: Request) {
+export const POST = withUsage("ai-text-image", async function POST(req: Request) {
   // Muse mode: no AI text effects for India + Meta's Restricted Territories (lib/geo.ts).
   if (textImageRegionBlocked(req)) {
     return NextResponse.json(
@@ -72,4 +73,4 @@ export async function POST(req: Request) {
     console.error("/api/ai-text-image error:", err);
     return publicErrorResponse(err);
   }
-}
+});

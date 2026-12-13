@@ -1,0 +1,132 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import { after } from "next/server";
+import { Redis } from "@upstash/redis";
+
+/**
+ * Tool usage statistics for /admin/stats.
+ *
+ * Every tool API route is wrapped with withUsage("tool", handler). After the
+ * response is sent (next/server `after`), one daily Redis hash is updated:
+ *
+ *   key   tp:stats:YYYY-MM-DD   (UTC day, kept 400 days)
+ *   field <tool>|<provider>|<status>  → count
+ *         <tool>|<provider>|ms        → total ms of successful calls
+ *         <tool>|<provider>|fb        → successful calls that needed a fallback
+ *
+ * status: ok | blocked (safety filter) | limit (rate limit / budget)
+ *         | region (Muse geo block) | bad_input (4xx) | error (5xx / throw)
+ *
+ * provider: the model or service that answered (or was tried last). Lib code
+ * reports attempts with noteProvider(); fal/GPU routes also return `provider`
+ * in their JSON, which is used when nothing was noted.
+ *
+ * Uses the site's Upstash DB (UPSTASH_REDIS_REST_*). ~4 commands per request.
+ * Stats must never break or slow down a tool: all failures are swallowed.
+ */
+
+type Ctx = { provider?: string; attempts: number };
+const als = new AsyncLocalStorage<Ctx>();
+
+/** Record that a model/service is being tried (call right before each attempt). */
+export function noteProvider(provider: string): void {
+  const ctx = als.getStore();
+  if (!ctx) return;
+  ctx.provider = provider;
+  ctx.attempts += 1;
+}
+
+export type UsageStatus = "ok" | "blocked" | "limit" | "region" | "bad_input" | "error";
+export const STATUSES: UsageStatus[] = ["ok", "blocked", "limit", "region", "bad_input", "error"];
+
+let redis: Redis | null | undefined;
+function getRedis(): Redis | null {
+  if (redis !== undefined) return redis;
+  redis =
+    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+      ? Redis.fromEnv()
+      : null;
+  return redis;
+}
+
+export function dayKey(d: Date): string {
+  return `tp:stats:${d.toISOString().slice(0, 10)}`;
+}
+
+const clean = (s: string) => s.replace(/[|\s]/g, "_").slice(0, 80) || "unknown";
+
+async function record(
+  tool: string,
+  provider: string,
+  status: UsageStatus,
+  ms: number,
+  usedFallback: boolean,
+): Promise<void> {
+  const r = getRedis();
+  if (!r) return;
+  try {
+    const key = dayKey(new Date());
+    const base = `${clean(tool)}|${clean(provider)}`;
+    const p = r.pipeline();
+    p.hincrby(key, `${base}|${status}`, 1);
+    if (status === "ok") {
+      p.hincrby(key, `${base}|ms`, Math.round(ms));
+      if (usedFallback) p.hincrby(key, `${base}|fb`, 1);
+    }
+    p.expire(key, 400 * 24 * 3600);
+    await p.exec();
+  } catch (e) {
+    console.warn(`[usage] record failed: ${e instanceof Error ? e.message : e}`);
+  }
+}
+
+async function classify(res: Response): Promise<{ status: UsageStatus; provider?: string }> {
+  const s = res.status;
+  if (s >= 200 && s < 300) {
+    let provider: string | undefined;
+    try {
+      const body = (await res.clone().json()) as { provider?: unknown };
+      if (typeof body?.provider === "string") provider = body.provider;
+    } catch {
+      // non-JSON body: provider stays unknown
+    }
+    return { status: "ok", provider };
+  }
+  if (s === 429) return { status: "limit" };
+  if (s === 451) return { status: "region" };
+  if (s === 422) {
+    try {
+      const body = (await res.clone().json()) as { code?: string };
+      if (body?.code === "content_blocked") return { status: "blocked" };
+    } catch {
+      // fall through
+    }
+    return { status: "bad_input" };
+  }
+  if (s >= 400 && s < 500) return { status: "bad_input" };
+  return { status: "error" };
+}
+
+/** Wrap a route handler so every call is counted (see file header). */
+export function withUsage(
+  tool: string,
+  handler: (req: Request) => Promise<Response>,
+): (req: Request) => Promise<Response> {
+  return async (req: Request) => {
+    const ctx: Ctx = { attempts: 0 };
+    const t0 = Date.now();
+    try {
+      const res = await als.run(ctx, () => handler(req));
+      const ms = Date.now() - t0;
+      after(async () => {
+        const c = await classify(res);
+        const provider = ctx.provider ?? c.provider ?? "none";
+        await record(tool, provider, c.status, ms, ctx.attempts > 1);
+      });
+      return res;
+    } catch (err) {
+      const ms = Date.now() - t0;
+      after(() => record(tool, ctx.provider ?? "none", "error", ms, false));
+      throw err;
+    }
+  };
+}

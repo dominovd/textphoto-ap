@@ -2,6 +2,7 @@ import { fal } from "@fal-ai/client";
 import sharp from "sharp";
 import { randomUUID } from "node:crypto";
 import { presignR2, r2Configured } from "./r2";
+import { noteProvider } from "./usage";
 import { gpuEnabled, runOnGpu, type GpuOp } from "./gpu-queue";
 
 /**
@@ -447,6 +448,7 @@ export async function aiTextImage(
 ): Promise<{ resultUrl: string; provider: TextImageProvider }> {
   if (process.env.TEXT_IMAGE_MODEL === "muse") {
     try {
+      noteProvider("muse");
       return { resultUrl: await metaMuseGenerate(prompt, aspectRatio), provider: "muse" };
     } catch (err1) {
       const inputErr = inputErrorFrom(err1);
@@ -456,6 +458,7 @@ export async function aiTextImage(
       }
       console.warn(`[muse] text image failed: ${describeFalError(err1)} → retry nano-banana`);
       try {
+        noteProvider("nano-banana");
         return { resultUrl: await falNanoBanana(prompt, aspectRatio), provider: "nano-banana" };
       } catch (err2) {
         console.error(`[fal] aiTextImage fallback failed: ${describeFalError(err2)}`);
@@ -788,6 +791,7 @@ async function runEditModel(
   falUrl: () => Promise<string>,
   aspectRatio?: AspectRatio,
 ): Promise<string> {
+  noteProvider(provider);
   switch (provider) {
     case "muse-edit":
       return metaMuseEdit(file, prompt, aspectRatio);

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import { validateImage } from "@/lib/ai";
 import { petPortrait } from "@/lib/fal";
@@ -10,7 +11,7 @@ export const runtime = "nodejs";
 // Nano Banana edit typically 5-15s but cold starts can push it past 30s
 export const maxDuration = 60;
 
-export async function POST(req: Request) {
+export const POST = withUsage("pet-portrait", async function POST(req: Request) {
   // Muse mode: no AI editing for India + Meta's Restricted Territories (lib/geo.ts).
   // Checked before the rate limit so a refused request doesn't burn a credit.
   if (editRegionBlocked(req)) {
@@ -70,4 +71,4 @@ export async function POST(req: Request) {
     console.error("/api/pet-portrait error:", err);
     return publicErrorResponse(err);
   }
-}
+});

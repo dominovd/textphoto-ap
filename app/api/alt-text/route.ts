@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import {
   visionPrompt,
@@ -17,7 +18,7 @@ type AltTextResponse = {
   detailed: string;
 };
 
-export async function POST(req: Request) {
+export const POST = withUsage("alt-text", async function POST(req: Request) {
   const ip = getClientIp(req);
   const limit = await checkRateLimit(ip, "alt-text");
   if (!limit.ok) {
@@ -92,4 +93,4 @@ Output JSON only, no other text.`;
     console.error("/api/alt-text error:", err);
     return publicErrorResponse(err);
   }
-}
+});

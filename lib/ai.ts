@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
+import { noteProvider } from "./usage";
 
 // =============================================================================
 // AI client — 3-tier resilient routing
@@ -18,15 +19,18 @@ const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 // --- Default models (override via env vars) ----------------------------------
 const DEFAULT_PRIMARY = process.env.AI_PRIMARY_MODEL || "anthropic/claude-haiku-4.5";
-const DEFAULT_FALLBACK = process.env.AI_FALLBACK_MODEL || "google/gemini-2.0-flash-001";
+// google/gemini-2.0-flash-001 was removed from OpenRouter (404 in prod 2026-12-13),
+// so every OCR call fell through to Anthropic direct. Haiku 4.5 is verified
+// working on OpenRouter (captions). When primary === fallback, tier 2 is skipped.
+const DEFAULT_FALLBACK = process.env.AI_FALLBACK_MODEL || "anthropic/claude-haiku-4.5";
 
 // Per-tool model routing — override individually via env vars without redeploy.
 // Defaults follow cost/quality strategy: factual tasks → Gemini (cheap +
 // equally good); creative tasks → Haiku / GPT-4o-mini (warmer tone).
 export const TOOL_MODELS = {
   caption: process.env.AI_MODEL_CAPTION || "anthropic/claude-haiku-4.5",
-  ocr: process.env.AI_MODEL_OCR || "google/gemini-2.0-flash-001",
-  altText: process.env.AI_MODEL_ALT_TEXT || "google/gemini-2.0-flash-001",
+  ocr: process.env.AI_MODEL_OCR || "anthropic/claude-haiku-4.5",
+  altText: process.env.AI_MODEL_ALT_TEXT || "anthropic/claude-haiku-4.5",
   meme: process.env.AI_MODEL_MEME || "openai/gpt-4o-mini",
   bio: process.env.AI_MODEL_BIO || "anthropic/claude-haiku-4.5",
 } as const;
@@ -184,6 +188,7 @@ export async function visionPrompt(
 
   // Tier 1: OpenRouter primary
   try {
+    noteProvider(primary);
     return await callOpenRouter(dataUrl, prompt, primary, maxTokens);
   } catch (err1) {
     const msg1 = err1 instanceof Error ? err1.message : String(err1);
@@ -193,6 +198,7 @@ export async function visionPrompt(
     if (primary !== fallback) {
       try {
         console.log(`[ai] tier2 retry → OpenRouter ${fallback}`);
+        noteProvider(fallback);
         return await callOpenRouter(dataUrl, prompt, fallback, maxTokens);
       } catch (err2) {
         const msg2 = err2 instanceof Error ? err2.message : String(err2);
@@ -205,6 +211,7 @@ export async function visionPrompt(
       console.log(
         `[ai] tier3 catastrophic fallback → Anthropic ${CATASTROPHIC_FALLBACK_MODEL}`,
       );
+      noteProvider("anthropic-direct/haiku-4.5");
       return await callAnthropicDirect(file, prompt, maxTokens);
     } catch (err3) {
       const msg3 = err3 instanceof Error ? err3.message : String(err3);
@@ -248,6 +255,7 @@ export async function textPrompt(
   };
 
   try {
+    noteProvider(primary);
     return await callOR(primary);
   } catch (err1) {
     const msg1 = err1 instanceof Error ? err1.message : String(err1);
@@ -255,6 +263,7 @@ export async function textPrompt(
     if (primary !== fallback) {
       try {
         console.log(`[ai-text] tier2 retry → ${fallback}`);
+        noteProvider(fallback);
         return await callOR(fallback);
       } catch (err2) {
         const msg2 = err2 instanceof Error ? err2.message : String(err2);
@@ -266,6 +275,7 @@ export async function textPrompt(
       const a = getAnthropic();
       if (!a) throw new Error("Anthropic fallback unavailable");
       console.log("[ai-text] tier3 catastrophic fallback → Anthropic direct");
+      noteProvider("anthropic-direct/haiku-4.5");
       const response = await a.messages.create({
         model: CATASTROPHIC_FALLBACK_MODEL,
         max_tokens: maxTokens,

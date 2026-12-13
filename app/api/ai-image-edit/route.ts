@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import { validateImage } from "@/lib/ai";
 import { editImageWithPrompt } from "@/lib/fal";
@@ -17,7 +18,7 @@ const ALLOWED_ASPECT: ReadonlyArray<"1:1" | "16:9" | "9:16" | "4:3" | "3:4"> = [
   "3:4",
 ];
 
-export async function POST(req: Request) {
+export const POST = withUsage("ai-image-edit", async function POST(req: Request) {
   // Muse mode: no AI editing for India + Meta's Restricted Territories (lib/geo.ts).
   // Checked before the rate limit so a refused request doesn't burn a credit.
   if (editRegionBlocked(req)) {
@@ -77,4 +78,4 @@ export async function POST(req: Request) {
     console.error("/api/ai-image-edit error:", err);
     return publicErrorResponse(err);
   }
-}
+});

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import { visionPrompt, validateImage, TOOL_MODELS } from "@/lib/ai";
 import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
@@ -6,7 +7,7 @@ import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-export async function POST(req: Request) {
+export const POST = withUsage("handwriting", async function POST(req: Request) {
   const ip = getClientIp(req);
   const limit = await checkRateLimit(ip, "handwriting");
   if (!limit.ok) {
@@ -55,4 +56,4 @@ Output: just the extracted text, nothing else.`;
     console.error("/api/handwriting error:", err);
     return publicErrorResponse(err);
   }
-}
+});

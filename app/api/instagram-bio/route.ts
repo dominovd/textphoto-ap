@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import { textPrompt, extractJsonArray, TOOL_MODELS } from "@/lib/ai";
 import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
@@ -15,7 +16,7 @@ const VIBE_INSTR: Record<string, string> = {
   cute: "Cute, warm, friendly. Hearts and pastel vibe.",
 };
 
-export async function POST(req: Request) {
+export const POST = withUsage("instagram-bio", async function POST(req: Request) {
   const ip = getClientIp(req);
   const limit = await checkRateLimit(ip, "instagram-bio");
   if (!limit.ok) {
@@ -83,4 +84,4 @@ Return ONLY a JSON array of 10 strings. Example: ["bio 1", "bio 2", ...]`;
     console.error("/api/instagram-bio error:", err);
     return publicErrorResponse(err);
   }
-}
+});

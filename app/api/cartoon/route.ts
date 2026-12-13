@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import { validateImage } from "@/lib/ai";
 import { cartoonize } from "@/lib/fal";
@@ -7,7 +8,7 @@ import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
 export const runtime = "nodejs";
 export const maxDuration = 90;
 
-export async function POST(req: Request) {
+export const POST = withUsage("cartoon", async function POST(req: Request) {
   const ip = getClientIp(req);
   const limit = await checkRateLimit(ip, "cartoon");
   if (!limit.ok) {
@@ -40,4 +41,4 @@ export async function POST(req: Request) {
     console.error("/api/cartoon error:", err);
     return publicErrorResponse(err);
   }
-}
+});

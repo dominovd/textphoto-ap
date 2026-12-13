@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import {
   visionPrompt,
@@ -39,7 +40,7 @@ const VIBE_HASHTAGS: Record<string, string[]> = {
   inspirational: ["#motivation", "#growthmindset", "#keepgoing"],
 };
 
-export async function POST(req: Request) {
+export const POST = withUsage("caption", async function POST(req: Request) {
   // Rate limit FIRST — before doing any expensive work
   const ip = getClientIp(req);
   const limit = await checkRateLimit(ip, "caption");
@@ -104,4 +105,4 @@ Each caption on one line.`;
     console.error("/api/caption error:", err);
     return publicErrorResponse(err);
   }
-}
+});
