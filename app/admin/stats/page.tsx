@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { daysLeft, fetchBalances, fmtDays } from "@/lib/balances";
 import { notFound } from "next/navigation";
 import {
   aggregate,
@@ -86,7 +87,16 @@ export default async function StatsPage({
   const country = str(sp.country);
 
   const dates = lastDays(days);
-  const [loaded, users] = await Promise.all([loadDays(dates), loadUsers(dates, Object.keys(TOOL_LABEL))]);
+  const burnDates = lastDays(7);
+  const [loaded, users, balances, burnDays] = await Promise.all([
+    loadDays(dates),
+    loadUsers(dates, Object.keys(TOOL_LABEL)),
+    fetchBalances(),
+    loadDays(burnDates),
+  ]);
+  // Spend per service per day over the last 7 days (our estimate) → "days left".
+  const burn = aggregate(burnDays);
+  const perDay = (svc: string) => (burn.byService.find((s) => s.service === svc)?.cost ?? 0) / 7;
   const agg = aggregate(loaded, { service, provider: model, country });
   // Latency histograms honour service/model, not country (kept per tool|provider).
   const lat = latencyHistograms(loaded, { service, provider: model });
@@ -164,6 +174,34 @@ export default async function StatsPage({
           ))}
         </FilterRow>
       </div>
+
+      {/* Balances */}
+      <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {balances.map((b) => {
+          const spend = b.dailyBurn ?? perDay(b.service);
+          const left = daysLeft(b.balance, spend);
+          const low = b.status === "ok" && ((b.balance ?? 0) < 5 || (left !== null && left < 7));
+          return (
+            <div key={b.service} className={`rounded-2xl border bg-white p-4 ${low ? "border-[#dc3c3d]" : "border-stone-200"}`}>
+              <p className="text-[13px] text-stone-500">{b.service} balance</p>
+              <p className="mt-1 font-display text-[22px] font-bold tabular-nums">
+                {b.status === "ok" ? `$${(b.balance ?? 0).toFixed(2)}` : "—"}
+              </p>
+              <p className="break-words text-[13px] text-stone-500">
+                {b.status === "ok"
+                  ? left !== null
+                    ? `${low ? "Low · " : ""}${fmtDays(left)} at ${money(spend)}/day`
+                    : "no spend in the last 7 days"
+                  : b.status === "not_configured"
+                    ? `not configured${b.note ? ` (${b.note})` : ""}`
+                    : b.status === "no_api"
+                      ? `${b.note}${b.service === "Meta" ? ` · ≈${money(perDay("Meta") * 30)}/30d` : ""}`
+                      : `error: ${b.note}`}
+              </p>
+            </div>
+          );
+        })}
+      </section>
 
       {/* KPI tiles */}
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
