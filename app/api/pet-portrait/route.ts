@@ -55,6 +55,8 @@ export async function POST(req: Request) {
     const start = Date.now();
     const { resultUrl, provider } = await petPortrait(file, prompt);
     const ms = Date.now() - start;
+    // One line per paid generation: count providers with a log search for "[gen]".
+    console.log(`[gen] tool=pet-portrait provider=${provider} ms=${ms}`);
 
     return NextResponse.json({
       url: resultUrl,

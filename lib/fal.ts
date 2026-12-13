@@ -405,6 +405,18 @@ async function falIdeogram(
 
 /** Meta Muse Image text-to-image ($0.01). Helpers (MetaApiError, storeGenerated) are below. */
 async function metaMuseGenerate(prompt: string, aspectRatio: AspectRatio): Promise<string> {
+  const t0 = Date.now();
+  try {
+    return await metaMuseGenerateOnce(prompt, aspectRatio);
+  } catch (err) {
+    if (!shouldRetryMuse(err, t0)) throw err;
+    console.warn(`[muse] text image retry after: ${describeFalError(err)}`);
+    await new Promise((r) => setTimeout(r, 400));
+    return metaMuseGenerateOnce(prompt, aspectRatio);
+  }
+}
+
+async function metaMuseGenerateOnce(prompt: string, aspectRatio: AspectRatio): Promise<string> {
   const key = process.env.META_MODEL_API_KEY || process.env.MODEL_API_KEY;
   if (!key) throw new Error("META_MODEL_API_KEY is not set");
   const res = await fetch("https://api.meta.ai/v1/images/generations", {
@@ -690,7 +702,37 @@ async function storeGenerated(buf: Buffer): Promise<string> {
   return presignR2("GET", key, 6 * 3600);
 }
 
+/**
+ * Prod 2026-12-13: Meta sometimes answers 404 model_not_found for a key that
+ * works a minute later (3 of ~5 edits). One quick retry is far cheaper than a
+ * $0.03 Seedream fallback. The retry also drops `size`, in case that value
+ * is what Meta rejects for edits.
+ */
+function shouldRetryMuse(err: unknown, startedAt: number): boolean {
+  return (
+    err instanceof MetaApiError &&
+    (err.status === 404 || err.status === 429 || err.status >= 500) &&
+    Date.now() - startedAt < 12_000
+  );
+}
+
 async function metaMuseEdit(
+  file: File,
+  prompt: string,
+  aspectRatio?: AspectRatio,
+): Promise<string> {
+  const t0 = Date.now();
+  try {
+    return await metaMuseEditOnce(file, prompt, aspectRatio);
+  } catch (err) {
+    if (!shouldRetryMuse(err, t0)) throw err;
+    console.warn(`[muse] edit retry after: ${describeFalError(err)}`);
+    await new Promise((r) => setTimeout(r, 400));
+    return metaMuseEditOnce(file, prompt, undefined);
+  }
+}
+
+async function metaMuseEditOnce(
   file: File,
   prompt: string,
   aspectRatio?: AspectRatio,

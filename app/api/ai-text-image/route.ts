@@ -56,6 +56,8 @@ export async function POST(req: Request) {
       style.aspectRatio || "16:9",
     );
     const ms = Date.now() - start;
+    // One line per paid generation: count providers with a log search for "[gen]".
+    console.log(`[gen] tool=ai-text-image provider=${provider} ms=${ms}`);
 
     return NextResponse.json({
       url: resultUrl,
