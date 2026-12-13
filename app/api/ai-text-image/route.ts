@@ -2,12 +2,21 @@ import { NextResponse } from "next/server";
 import { publicErrorResponse } from "@/lib/api-error";
 import { aiTextImage } from "@/lib/fal";
 import { checkImageGenRateLimit, getClientIp } from "@/lib/ratelimit";
+import { textImageRegionBlocked, TEXT_REGION_BLOCKED_MESSAGE } from "@/lib/geo";
 import { getStyle, buildPrompt } from "@/lib/text-effect-styles";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
+  // Muse mode: no AI text effects for India + Meta's Restricted Territories (lib/geo.ts).
+  if (textImageRegionBlocked(req)) {
+    return NextResponse.json(
+      { error: TEXT_REGION_BLOCKED_MESSAGE, code: "region_unavailable" },
+      { status: 451 },
+    );
+  }
+
   const ip = getClientIp(req);
   const limit = await checkImageGenRateLimit(ip);
   if (!limit.ok) {

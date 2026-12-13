@@ -36,10 +36,15 @@ export async function POST(req: Request) {
     if (!getStyle(styleId)) {
       return NextResponse.json({ error: "Unknown styleId" }, { status: 400 });
     }
-    // Only allow trusted upstream image hosts (fal.ai CDN)
+    // Only allow trusted upstream image hosts: fal.ai CDN, or our own R2 bucket
+    // (Muse Image results are stored there as presigned URLs).
+    const r2Host = process.env.R2_ACCOUNT_ID
+      ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/`
+      : null;
     if (
       !/^https:\/\/[a-z0-9-]+\.fal\.(media|run)\//i.test(imageUrl) &&
-      !/^https:\/\/fal\.media\//i.test(imageUrl)
+      !/^https:\/\/fal\.media\//i.test(imageUrl) &&
+      !(r2Host && imageUrl.startsWith(r2Host))
     ) {
       return NextResponse.json(
         { error: "imageUrl must be a fal.ai-hosted URL" },

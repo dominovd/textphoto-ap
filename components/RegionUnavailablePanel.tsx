@@ -14,13 +14,17 @@ const FREE_TOOLS = [
   { href: "/ocr/image-to-text", icon: "Scan", title: "Image to text", text: "Copy text from any photo" },
 ];
 
-export default function RegionUnavailablePanel() {
+export default function RegionUnavailablePanel({
+  title = "AI photo editing isn't available in your region yet",
+}: {
+  title?: string;
+}) {
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center sm:p-8">
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-stone-700">
         <Icon name="Info" size={24} />
       </span>
-      <p className="mt-4 font-display text-[20px] font-bold">AI photo editing isn&apos;t available in your region yet</p>
+      <p className="mt-4 font-display text-[20px] font-bold">{title}</p>
       <p className="mx-auto mt-2 max-w-md text-[15px] text-stone-600">
         These free tools work everywhere — no sign-up needed:
       </p>

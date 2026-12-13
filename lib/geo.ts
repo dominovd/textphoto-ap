@@ -41,5 +41,13 @@ export function editRegionBlocked(req: Request): boolean {
   return process.env.IMAGE_EDIT_MODEL === "muse" && !museAllowedFor(req);
 }
 
+/** Same rule for the AI text effect tools when they run on Muse (TEXT_IMAGE_MODEL=muse). */
+export function textImageRegionBlocked(req: Request): boolean {
+  return process.env.TEXT_IMAGE_MODEL === "muse" && !museAllowedFor(req);
+}
+
+export const TEXT_REGION_BLOCKED_MESSAGE =
+  "AI text effects aren't available in your region yet. Try our free neon and fire text instead.";
+
 export const REGION_BLOCKED_MESSAGE =
   "AI photo editing isn't available in your region yet. Try our free text effects and photo tools instead.";

@@ -403,10 +403,54 @@ async function falIdeogram(
   return url;
 }
 
+/** Meta Muse Image text-to-image ($0.01). Helpers (MetaApiError, storeGenerated) are below. */
+async function metaMuseGenerate(prompt: string, aspectRatio: AspectRatio): Promise<string> {
+  const key = process.env.META_MODEL_API_KEY || process.env.MODEL_API_KEY;
+  if (!key) throw new Error("META_MODEL_API_KEY is not set");
+  const res = await fetch("https://api.meta.ai/v1/images/generations", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "muse-image-1.0", prompt, n: 1, size: MUSE_SIZE[aspectRatio] }),
+    signal: AbortSignal.timeout(MUSE_TIMEOUT_MS),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new MetaApiError(res.status, text);
+  const data = JSON.parse(text) as { data?: Array<{ b64_json?: string; url?: string }> };
+  const item = data.data?.[0];
+  if (item?.b64_json) return storeGenerated(Buffer.from(item.b64_json, "base64"));
+  if (item?.url) return item.url;
+  throw new Error("Muse Image returned no image");
+}
+
+export type TextImageProvider = "muse" | "nano-banana" | "ideogram";
+
+/**
+ * AI text effects. TEXT_IMAGE_MODEL=muse → Muse Image ($0.01) with Nano Banana
+ * as fallback; otherwise Nano Banana → Ideogram v3 as before.
+ * Geo limits for Muse → lib/geo.ts (textImageRegionBlocked).
+ */
 export async function aiTextImage(
   prompt: string,
   aspectRatio: AspectRatio = "16:9",
-): Promise<{ resultUrl: string; provider: "nano-banana" | "ideogram" }> {
+): Promise<{ resultUrl: string; provider: TextImageProvider }> {
+  if (process.env.TEXT_IMAGE_MODEL === "muse") {
+    try {
+      return { resultUrl: await metaMuseGenerate(prompt, aspectRatio), provider: "muse" };
+    } catch (err1) {
+      const inputErr = inputErrorFrom(err1);
+      if (inputErr) {
+        console.warn(`[muse] text image rejected, no fallback: ${describeFalError(err1)}`);
+        throw inputErr;
+      }
+      console.warn(`[muse] text image failed: ${describeFalError(err1)} → retry nano-banana`);
+      try {
+        return { resultUrl: await falNanoBanana(prompt, aspectRatio), provider: "nano-banana" };
+      } catch (err2) {
+        console.error(`[fal] aiTextImage fallback failed: ${describeFalError(err2)}`);
+        throw err1;
+      }
+    }
+  }
   // Tier 1: Nano Banana (best text rendering, ~$0.039/img)
   try {
     const url = await falNanoBanana(prompt, aspectRatio);

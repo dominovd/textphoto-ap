@@ -203,5 +203,11 @@ export function getStylesWithSeoSlug(): TextEffectStyle[] {
 /** Build the final prompt for the AI model. */
 export function buildPrompt(style: TextEffectStyle, userText: string): string {
   const cleaned = userText.trim().slice(0, 32);
-  return style.promptTemplate.replaceAll("{TEXT}", cleaned);
+  // Test 2026-12-13: both models spelled the word right in 13/13 styles, but
+  // busy scenes (cyberpunk, gaming, horror) got extra signs/captions
+  // ("HOTEL", "FINALS 2024", "REC"). Users want only their own word.
+  return (
+    style.promptTemplate.replaceAll("{TEXT}", cleaned) +
+    ` The only readable text anywhere in the image is '${cleaned}': no other words, letters, numbers, captions, signs or logos.`
+  );
 }

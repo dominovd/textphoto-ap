@@ -8,6 +8,7 @@ import {
   getStyle,
   getStylePreviewUrl,
 } from "@/lib/text-effect-styles";
+import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
 
 // Outer wrapper — required so useSearchParams() (inside Inner) is wrapped
 // in a Suspense boundary for static prerendering.
@@ -45,6 +46,15 @@ function AiTextEffectInner({
   const [shareUrl, setShareUrl] = useState<string>("");
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [regionBlocked, setRegionBlocked] = useState(false);
+
+  // Muse mode: visitors from Muse-restricted regions get the free-tools panel.
+  useEffect(() => {
+    fetch("/api/imagegen-remaining", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { textRegionBlocked?: boolean } | null) => j?.textRegionBlocked && setRegionBlocked(true))
+      .catch(() => {});
+  }, []);
 
   const style = getStyle(styleId) || TEXT_EFFECT_STYLES[0];
 
@@ -74,7 +84,8 @@ function AiTextEffectInner({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Something went wrong");
+        if (res.status === 451) setRegionBlocked(true);
+        else setError(data.error || "Something went wrong");
         return;
       }
       setResultUrl(data.url);
@@ -187,6 +198,8 @@ function AiTextEffectInner({
       window.open(resultUrl, "_blank");
     }
   }
+
+  if (regionBlocked) return <RegionUnavailablePanel title="AI text effects aren't available in your region yet" />;
 
   return (
     <div className="grid lg:grid-cols-2 gap-6">
