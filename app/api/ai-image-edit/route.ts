@@ -3,6 +3,7 @@ import { publicErrorResponse } from "@/lib/api-error";
 import { validateImage } from "@/lib/ai";
 import { editImageWithPrompt } from "@/lib/fal";
 import { checkImageGenRateLimit, getClientIp } from "@/lib/ratelimit";
+import { editRegionBlocked, REGION_BLOCKED_MESSAGE } from "@/lib/geo";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -17,6 +18,15 @@ const ALLOWED_ASPECT: ReadonlyArray<"1:1" | "16:9" | "9:16" | "4:3" | "3:4"> = [
 ];
 
 export async function POST(req: Request) {
+  // Muse mode: no AI editing for India + Meta's Restricted Territories (lib/geo.ts).
+  // Checked before the rate limit so a refused request doesn't burn a credit.
+  if (editRegionBlocked(req)) {
+    return NextResponse.json(
+      { error: REGION_BLOCKED_MESSAGE, code: "region_unavailable" },
+      { status: 451 },
+    );
+  }
+
   const ip = getClientIp(req);
   const limit = await checkImageGenRateLimit(ip);
   if (!limit.ok) {

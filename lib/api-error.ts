@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { REGION_BLOCKED_MESSAGE } from "./geo";
 
 /**
  * Turn an internal error (provider message, stack, "Forbidden", "User is locked",
@@ -16,6 +17,13 @@ export function publicErrorResponse(err: unknown): NextResponse {
         code: "content_blocked",
       },
       { status: 422 },
+    );
+  }
+
+  if (/region unavailable/i.test(raw)) {
+    return NextResponse.json(
+      { error: REGION_BLOCKED_MESSAGE, code: "region_unavailable" },
+      { status: 451 },
     );
   }
 

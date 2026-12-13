@@ -1,5 +1,7 @@
 import { fal } from "@fal-ai/client";
 import sharp from "sharp";
+import { randomUUID } from "node:crypto";
+import { presignR2, r2Configured } from "./r2";
 import { gpuEnabled, runOnGpu, type GpuOp } from "./gpu-queue";
 
 /**
@@ -552,6 +554,7 @@ function falDetails(err: unknown): FalDetail[] {
 }
 
 function describeFalError(err: unknown): string {
+  if (err instanceof MetaApiError) return err.message;
   const msg = err instanceof Error ? err.message : String(err);
   const details = falDetails(err).map((d) => ({
     type: d.type,
@@ -577,6 +580,14 @@ const INPUT_ERROR_TYPES = new Set([
  * publicErrorResponse() maps to a clear user-facing 422.
  */
 function inputErrorFrom(err: unknown): Error | null {
+  if (err instanceof MetaApiError) {
+    // Only a safety refusal skips the fallback; any other Meta error (unknown
+    // size value, outage, timeout…) falls through to the next model.
+    if (/safety|content.?policy|moderat|inappropriate/i.test(err.detail)) {
+      return new Error("content policy: blocked by provider safety filter");
+    }
+    return null;
+  }
   const types = falDetails(err).map((d) => d.type ?? "");
   if (types.includes("content_policy_violation")) {
     return new Error("content policy: blocked by provider safety filter");
@@ -585,7 +596,86 @@ function inputErrorFrom(err: unknown): Error | null {
   return t ? new Error(`unsupported image: ${t}`) : null;
 }
 
-export type EditProvider = "nano-banana-edit" | "seedream-edit" | "qwen-edit";
+// -----------------------------------------------------------------------------
+// Meta Muse Image (muse-image-1.0) — flat $0.01 per edit, Meta Model API.
+// OpenAI-compatible multipart /v1/images/edits, returns b64_json, which we put
+// into R2 tmp/ (lifecycle 1 day) and hand out as a presigned GET (6h).
+// Test 2026-12-13: 8/8 OK vs Nano Banana, face and pet identity kept, avg 16.6s
+// (max 40.5s). Geo limits (India + Restricted Territories) → lib/geo.ts.
+// Env: META_MODEL_API_KEY (or MODEL_API_KEY).
+// -----------------------------------------------------------------------------
+
+const MUSE_TIMEOUT_MS = 38_000; // leaves room for one fallback within maxDuration 60
+
+const MUSE_SIZE: Record<AspectRatio, string> = {
+  "1:1": "1024x1024",
+  "16:9": "1536x864",
+  "9:16": "864x1536",
+  "4:3": "1536x1152",
+  "3:4": "1152x1536",
+};
+
+/** Error shape for Meta failures, read by inputErrorFrom(). */
+class MetaApiError extends Error {
+  constructor(
+    public status: number,
+    public detail: string,
+  ) {
+    super(`Meta ${status}: ${detail.slice(0, 300)}`);
+  }
+}
+
+function imageExt(buf: Buffer): { ext: string; type: string } {
+  if (buf[0] === 0x89 && buf[1] === 0x50) return { ext: "png", type: "image/png" };
+  if (buf[0] === 0xff && buf[1] === 0xd8) return { ext: "jpg", type: "image/jpeg" };
+  if (buf.subarray(8, 12).toString() === "WEBP") return { ext: "webp", type: "image/webp" };
+  return { ext: "png", type: "image/png" };
+}
+
+/** Store a generated image and return a URL the browser can show and download. */
+async function storeGenerated(buf: Buffer): Promise<string> {
+  const { ext, type } = imageExt(buf);
+  if (!r2Configured()) return `data:${type};base64,${buf.toString("base64")}`;
+  const key = `tmp/edit-out/${randomUUID()}.${ext}`;
+  const put = await fetch(presignR2("PUT", key, 300), {
+    method: "PUT",
+    headers: { "content-type": type },
+    body: new Uint8Array(buf),
+  });
+  if (!put.ok) throw new Error(`R2 put failed: ${put.status}`);
+  return presignR2("GET", key, 6 * 3600);
+}
+
+async function metaMuseEdit(
+  file: File,
+  prompt: string,
+  aspectRatio?: AspectRatio,
+): Promise<string> {
+  const key = process.env.META_MODEL_API_KEY || process.env.MODEL_API_KEY;
+  if (!key) throw new Error("META_MODEL_API_KEY is not set");
+  const form = new FormData();
+  form.append("model", "muse-image-1.0");
+  form.append("prompt", prompt);
+  form.append("n", "1");
+  if (aspectRatio) form.append("size", MUSE_SIZE[aspectRatio]);
+  form.append("image", file, file.name || "input.png");
+
+  const res = await fetch("https://api.meta.ai/v1/images/edits", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}` },
+    body: form,
+    signal: AbortSignal.timeout(MUSE_TIMEOUT_MS),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new MetaApiError(res.status, text);
+  const data = JSON.parse(text) as { data?: Array<{ b64_json?: string; url?: string }> };
+  const item = data.data?.[0];
+  if (item?.b64_json) return storeGenerated(Buffer.from(item.b64_json, "base64"));
+  if (item?.url) return item.url;
+  throw new Error("Muse Image returned no image");
+}
+
+export type EditProvider = "nano-banana-edit" | "seedream-edit" | "qwen-edit" | "muse-edit";
 
 /**
  * Primary edit model is chosen by env IMAGE_EDIT_MODEL ("nano-banana" default,
@@ -598,24 +688,29 @@ function editModelOrder(): EditProvider[] {
       return ["seedream-edit", "nano-banana-edit"];
     case "qwen":
       return ["qwen-edit", "nano-banana-edit"];
+    case "muse":
+      return ["muse-edit", "seedream-edit"];
     default:
       return ["nano-banana-edit", "seedream-edit"];
   }
 }
 
-function runEditModel(
+async function runEditModel(
   provider: EditProvider,
   prompt: string,
-  imageUrl: string,
+  file: File,
+  falUrl: () => Promise<string>,
   aspectRatio?: AspectRatio,
 ): Promise<string> {
   switch (provider) {
+    case "muse-edit":
+      return metaMuseEdit(file, prompt, aspectRatio);
     case "seedream-edit":
-      return falSeedreamEdit(prompt, imageUrl, aspectRatio);
+      return falSeedreamEdit(prompt, await falUrl(), aspectRatio);
     case "qwen-edit":
-      return falQwenEdit(prompt, imageUrl, aspectRatio);
+      return falQwenEdit(prompt, await falUrl(), aspectRatio);
     default:
-      return falNanoBananaEdit(prompt, imageUrl, aspectRatio);
+      return falNanoBananaEdit(prompt, await falUrl(), aspectRatio);
   }
 }
 
@@ -633,15 +728,23 @@ export async function editImageWithPrompt(
   prompt: string,
   aspectRatio?: AspectRatio,
 ): Promise<{ resultUrl: string; provider: EditProvider }> {
-  ensureFal();
   const [primary, fallback] = editModelOrder();
-  // Qwen bills per megapixel, so cap the input at 1 MP when it is primary.
-  const upload = primary === "qwen-edit" ? await capToOneMegapixel(file) : file;
-  // Upload the user's photo to fal.storage (temporary CDN)
-  const imageUrl = await fal.storage.upload(upload);
+  // fal models need the photo on fal.storage; upload lazily (Muse takes the file directly).
+  let falUrlPromise: Promise<string> | null = null;
+  const falUrl = () => {
+    if (!falUrlPromise) {
+      ensureFal();
+      falUrlPromise = (async () => {
+        // Qwen bills per megapixel, so cap the input at 1 MP when it is primary.
+        const upload = primary === "qwen-edit" ? await capToOneMegapixel(file) : file;
+        return fal.storage.upload(upload);
+      })();
+    }
+    return falUrlPromise;
+  };
 
   try {
-    const resultUrl = await runEditModel(primary, prompt, imageUrl, aspectRatio);
+    const resultUrl = await runEditModel(primary, prompt, file, falUrl, aspectRatio);
     return { resultUrl, provider: primary };
   } catch (err1) {
     const inputErr = inputErrorFrom(err1);
@@ -651,7 +754,7 @@ export async function editImageWithPrompt(
     }
     console.warn(`[fal] ${primary} failed: ${describeFalError(err1)} → retry ${fallback}`);
     try {
-      const resultUrl = await runEditModel(fallback, prompt, imageUrl, aspectRatio);
+      const resultUrl = await runEditModel(fallback, prompt, file, falUrl, aspectRatio);
       return { resultUrl, provider: fallback };
     } catch (err2) {
       console.error(`[fal] edit all tiers failed: ${describeFalError(err2)}`);
