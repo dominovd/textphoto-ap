@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { Redis } from "@upstash/redis";
 
@@ -22,7 +23,13 @@ import { Redis } from "@upstash/redis";
  * reports attempts with noteProvider(); fal/GPU routes also return `provider`
  * in their JSON, which is used when nothing was noted.
  *
- * Uses the site's Upstash DB (UPSTASH_REDIS_REST_*). ~4 commands per request.
+ * Also per UTC day:
+ *   tp:lat:YYYY-MM-DD           hash <tool>|<provider>|b<i> → successful calls
+ *                               whose latency fell into LATENCY_BUCKETS_S[i]
+ *   tp:u:YYYY-MM-DD[:<tool>]    HyperLogLog of hashed visitor IPs (unique and
+ *                               returning users; the IP itself is never stored)
+ *
+ * Uses the site's Upstash DB (UPSTASH_REDIS_REST_*). ~7 commands per request.
  * Stats must never break or slow down a tool: all failures are swallowed.
  */
 
@@ -54,12 +61,27 @@ export function dayKey(d: Date): string {
   return `tp:stats:${d.toISOString().slice(0, 10)}`;
 }
 
+/** Upper bounds (seconds) of latency buckets; the last bucket is "≥ 60 s". */
+export const LATENCY_BUCKETS_S = [2, 5, 10, 15, 20, 30, 45, 60, Infinity];
+
+export function latencyBucket(ms: number): number {
+  const s = ms / 1000;
+  return LATENCY_BUCKETS_S.findIndex((b) => s < b);
+}
+
+/** Stable, non-reversible visitor id (HLL only needs equal ids to match across days). */
+function visitorId(ip: string): string {
+  const salt = process.env.USAGE_SALT || "textphoto-usage-v1";
+  return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 16);
+}
+
 const clean = (s: string) => s.replace(/[|\s]/g, "_").slice(0, 80) || "unknown";
 
 async function record(
   tool: string,
   provider: string,
   country: string,
+  ip: string,
   status: UsageStatus,
   ms: number,
   usedFallback: boolean,
@@ -67,6 +89,7 @@ async function record(
   const r = getRedis();
   if (!r) return;
   try {
+    const day = new Date().toISOString().slice(0, 10);
     const key = dayKey(new Date());
     const cc = /^[A-Z]{2}$/.test(country) ? country : "XX";
     const base = `${clean(tool)}|${clean(provider)}|${cc}`;
@@ -75,8 +98,18 @@ async function record(
     if (status === "ok") {
       p.hincrby(key, `${base}|ms`, Math.round(ms));
       if (usedFallback) p.hincrby(key, `${base}|fb`, 1);
+      const latKey = `tp:lat:${day}`;
+      p.hincrby(latKey, `${clean(tool)}|${clean(provider)}|b${latencyBucket(ms)}`, 1);
+      p.expire(latKey, 400 * 24 * 3600);
     }
     p.expire(key, 400 * 24 * 3600);
+    if (ip && ip !== "anonymous") {
+      const vid = visitorId(ip);
+      p.pfadd(`tp:u:${day}`, vid);
+      p.pfadd(`tp:u:${day}:${clean(tool)}`, vid);
+      p.expire(`tp:u:${day}`, 120 * 24 * 3600);
+      p.expire(`tp:u:${day}:${clean(tool)}`, 120 * 24 * 3600);
+    }
     await p.exec();
   } catch (e) {
     console.warn(`[usage] record failed: ${e instanceof Error ? e.message : e}`);
@@ -119,18 +152,19 @@ export function withUsage(
     const ctx: Ctx = { attempts: 0 };
     const t0 = Date.now();
     const country = (req.headers.get("x-vercel-ip-country") || "").toUpperCase();
+    const ip = (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "").split(",")[0].trim();
     try {
       const res = await als.run(ctx, () => handler(req));
       const ms = Date.now() - t0;
       after(async () => {
         const c = await classify(res);
         const provider = ctx.provider ?? c.provider ?? "none";
-        await record(tool, provider, country, c.status, ms, ctx.attempts > 1);
+        await record(tool, provider, country, ip, c.status, ms, ctx.attempts > 1);
       });
       return res;
     } catch (err) {
       const ms = Date.now() - t0;
-      after(() => record(tool, ctx.provider ?? "none", country, "error", ms, false));
+      after(() => record(tool, ctx.provider ?? "none", country, ip, "error", ms, false));
       throw err;
     }
   };

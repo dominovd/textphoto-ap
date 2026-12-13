@@ -4,10 +4,14 @@
  * from Redis so they can be tested without a database.
  */
 import { Redis } from "@upstash/redis";
-import { STATUSES, type UsageStatus } from "./usage";
+import { LATENCY_BUCKETS_S, STATUSES, type UsageStatus } from "./usage";
 
 export type Counts = Record<UsageStatus, number> & { ms: number; fb: number };
-export type DayHash = { date: string; hash: Record<string, number | string> | null };
+export type DayHash = {
+  date: string;
+  hash: Record<string, number | string> | null;
+  lat?: Record<string, number | string> | null; // tp:lat:<date>
+};
 
 export const emptyCounts = (): Counts => ({
   ok: 0, blocked: 0, limit: 0, region: 0, bad_input: 0, error: 0, ms: 0, fb: 0,
@@ -172,11 +176,107 @@ export function lastDays(days: number, now = new Date()): string[] {
 
 export async function loadDays(dates: string[]): Promise<DayHash[]> {
   if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    return dates.map((date) => ({ date, hash: null }));
+    return dates.map((date) => ({ date, hash: null, lat: null }));
   }
   const r = Redis.fromEnv();
   const p = r.pipeline();
-  for (const d of dates) p.hgetall(`tp:stats:${d}`);
+  for (const d of dates) {
+    p.hgetall(`tp:stats:${d}`);
+    p.hgetall(`tp:lat:${d}`);
+  }
   const res = (await p.exec()) as (Record<string, number | string> | null)[];
-  return dates.map((date, i) => ({ date, hash: res[i] ?? null }));
+  return dates.map((date, i) => ({ date, hash: res[2 * i] ?? null, lat: res[2 * i + 1] ?? null }));
+}
+
+// ---------------------------------------------------------------------------
+// Latency percentiles from the bucket histogram (tp:lat:*)
+// ---------------------------------------------------------------------------
+
+export type LatencyHist = number[]; // counts per LATENCY_BUCKETS_S index
+
+/** Upper bound (seconds) of the bucket holding the q-th quantile; null if no data. */
+export function percentile(hist: LatencyHist, q: number): number | null {
+  const n = hist.reduce((a, b) => a + b, 0);
+  if (!n) return null;
+  const target = Math.ceil(q * n);
+  let acc = 0;
+  for (let i = 0; i < hist.length; i++) {
+    acc += hist[i];
+    if (acc >= target) return LATENCY_BUCKETS_S[i];
+  }
+  return LATENCY_BUCKETS_S[LATENCY_BUCKETS_S.length - 1];
+}
+
+export const fmtP = (s: number | null) => (s === null ? "—" : s === Infinity ? "≥60 s" : `<${s} s`);
+
+/** Histograms keyed by tool, provider and service, honouring the service/model filter. */
+export function latencyHistograms(days: DayHash[], filter: StatsFilter = {}) {
+  const empty = () => LATENCY_BUCKETS_S.map(() => 0);
+  const out = { all: empty(), tool: new Map<string, LatencyHist>(), provider: new Map<string, LatencyHist>(), service: new Map<string, LatencyHist>() };
+  const bump = (m: Map<string, LatencyHist>, k: string, i: number, n: number) => {
+    if (!m.has(k)) m.set(k, empty());
+    m.get(k)![i] += n;
+  };
+  for (const { lat } of days) {
+    for (const [field, raw] of Object.entries(lat ?? {})) {
+      const [tool, provider, b] = field.split("|");
+      const i = Number(b?.slice(1));
+      if (!tool || !provider || !Number.isInteger(i) || i < 0 || i >= LATENCY_BUCKETS_S.length) continue;
+      const service = serviceOf(provider);
+      if (filter.provider && provider !== filter.provider) continue;
+      if (filter.service && service !== filter.service) continue;
+      const n = Number(raw) || 0;
+      out.all[i] += n;
+      bump(out.tool, tool, i, n);
+      bump(out.provider, provider, i, n);
+      bump(out.service, service, i, n);
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Unique / returning users (HyperLogLog, tp:u:*)
+// ---------------------------------------------------------------------------
+
+export type UserDay = { date: string; users: number; returning: number };
+export type UserStats = { periodUsers: number; byDay: UserDay[]; byTool: Map<string, number> };
+
+/**
+ * returning(day) = users seen that day who were also seen in the 7 days before:
+ * |A ∩ B| = |A| + |B| − |A ∪ B| (HLL estimates, clamped to 0…|A|).
+ */
+export function returningFrom(a: number, b: number, union: number): number {
+  return Math.max(0, Math.min(a, a + b - union));
+}
+
+export async function loadUsers(dates: string[], tools: string[]): Promise<UserStats | null> {
+  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN || !dates.length) return null;
+  const r = Redis.fromEnv();
+  const key = (d: string) => `tp:u:${d}`;
+  const prev7 = (d: string) => {
+    const base = new Date(`${d}T00:00:00Z`);
+    return [1, 2, 3, 4, 5, 6, 7].map((k) => key(new Date(base.getTime() - k * 86400000).toISOString().slice(0, 10)));
+  };
+  const p = r.pipeline();
+  p.pfcount(key(dates[0]), ...dates.slice(1).map(key));
+  for (const d of dates) {
+    const prev = prev7(d);
+    p.pfcount(key(d));
+    p.pfcount(prev[0], ...prev.slice(1));
+    p.pfcount(key(d), ...prev);
+  }
+  for (const t of tools) p.pfcount(`tp:u:${dates[0]}:${t}`, ...dates.slice(1).map((d) => `tp:u:${d}:${t}`));
+  const res = (await p.exec()) as number[];
+  let i = 0;
+  const periodUsers = Number(res[i++]) || 0;
+  const byDay: UserDay[] = dates.map((date) => {
+    const a = Number(res[i++]) || 0;
+    const b = Number(res[i++]) || 0;
+    const u = Number(res[i++]) || 0;
+    return { date, users: a, returning: returningFrom(a, b, u) };
+  });
+  const byTool = new Map<string, number>();
+  for (const t of tools) byTool.set(t, Number(res[i++]) || 0);
+  return { periodUsers, byDay, byTool };
 }

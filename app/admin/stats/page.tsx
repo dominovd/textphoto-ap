@@ -1,7 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { aggregate, countryName, lastDays, loadDays, total, type Counts } from "@/lib/usage-stats";
+import {
+  aggregate,
+  countryName,
+  fmtP,
+  lastDays,
+  latencyHistograms,
+  loadDays,
+  loadUsers,
+  percentile,
+  total,
+  type Counts,
+} from "@/lib/usage-stats";
 
 /**
  * Private usage dashboard:
@@ -74,8 +85,15 @@ export default async function StatsPage({
   const model = str(sp.model);
   const country = str(sp.country);
 
-  const loaded = await loadDays(lastDays(days));
+  const dates = lastDays(days);
+  const [loaded, users] = await Promise.all([loadDays(dates), loadUsers(dates, Object.keys(TOOL_LABEL))]);
   const agg = aggregate(loaded, { service, provider: model, country });
+  // Latency histograms honour service/model, not country (kept per tool|provider).
+  const lat = latencyHistograms(loaded, { service, provider: model });
+  const p95 = (h?: number[]) => fmtP(h ? percentile(h, 0.95) : null);
+  const userSum = users?.byDay.reduce((a, d) => a + d.users, 0) ?? 0;
+  const returningSum = users?.byDay.reduce((a, d) => a + d.returning, 0) ?? 0;
+  const maxUsers = Math.max(1, ...(users?.byDay.map((d) => d.users) ?? [0]));
   // Filter options always come from the whole period, not from the filtered view.
   const options = aggregate(loaded);
   const models = options.providers.filter((p) => !service || p.service === service);
@@ -148,14 +166,54 @@ export default async function StatsPage({
       </div>
 
       {/* KPI tiles */}
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         <Tile label="Requests" value={fmt(all)} note={filterNote || undefined} />
+        <Tile label="Unique users ≈" value={users ? fmt(users.periodUsers) : "—"} note="all tools, whole period" />
+        <Tile label="Returning ≈" value={pct(returningSum, userSum)} note="seen in the prior 7 days" />
         <Tile label="Success" value={fmt(t.ok)} note={pct(t.ok, all)} />
         <Tile label="Safety filter" value={fmt(t.blocked)} note={pct(t.blocked, all)} />
         <Tile label="Rate limit / region" value={fmt(t.limit + t.region)} note={pct(t.limit + t.region, all)} />
         <Tile label="Errors" value={fmt(t.error + t.bad_input)} note={`server: ${fmt(t.error)}`} />
+        <Tile label="Median time" value={fmtP(percentile(lat.all, 0.5))} note="successful calls" />
+        <Tile label="P95 time" value={fmtP(percentile(lat.all, 0.95))} note="route limit is 60 s" />
         <Tile label="Cost ≈" value={money(agg.cost)} note={t.ok ? `${money(agg.cost / t.ok)} per success` : undefined} />
       </div>
+
+      {/* Users by day: new vs returning (categorical slots 1–2) */}
+      <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-5">
+        <h2 className="text-[16px] font-semibold">Users by day</h2>
+        <p className="mt-1 text-[13px] text-stone-500">
+          Unique visitors who used any tool (hashed IP, HyperLogLog ≈1% error). Not affected by the service, model and country filters.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-stone-600">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#257de0" }} aria-hidden="true" />
+            New
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#f47230" }} aria-hidden="true" />
+            Returning (seen in the 7 days before)
+          </span>
+        </div>
+        {!users || userSum === 0 ? (
+          <p className="mt-6 text-[14px] text-stone-500">No user data for this period yet.</p>
+        ) : (
+          <div className="mt-4 flex h-36 items-end gap-[2px] border-b border-stone-300" role="img" aria-label="Users per day, new and returning">
+            {users.byDay.map((d) => (
+              <div
+                key={d.date}
+                className="flex h-full flex-1 flex-col justify-end"
+                title={`${d.date}: ${fmt(d.users)} users — new ${fmt(d.users - d.returning)}, returning ${fmt(d.returning)}`}
+              >
+                <div className="flex flex-col-reverse gap-[2px] overflow-hidden rounded-t-[4px]" style={{ height: `${(d.users / maxUsers) * 100}%` }}>
+                  {d.users - d.returning > 0 && <div style={{ flexGrow: d.users - d.returning, background: "#257de0", minHeight: 2 }} />}
+                  {d.returning > 0 && <div style={{ flexGrow: d.returning, background: "#f47230", minHeight: 2 }} />}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Daily stacked bars */}
       <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-5">
@@ -204,7 +262,7 @@ export default async function StatsPage({
       <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
         <h2 className="text-[16px] font-semibold">By service</h2>
         <StatusTable
-          rows={agg.byService.map((r) => ({ name: r.service, c: r.c, cost: r.cost, href: href({ service: r.service, model: null }) }))}
+          rows={agg.byService.map((r) => ({ name: r.service, c: r.c, cost: r.cost, p95: p95(lat.service.get(r.service)), href: href({ service: r.service, model: null }) }))}
           first="Service"
         />
       </section>
@@ -226,7 +284,16 @@ export default async function StatsPage({
 
       <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
         <h2 className="text-[16px] font-semibold">By tool</h2>
-        <StatusTable rows={agg.byTool.map((r) => ({ name: TOOL_LABEL[r.tool] ?? r.tool, c: r.c, cost: r.cost }))} first="Tool" />
+        <StatusTable
+          rows={agg.byTool.map((r) => ({
+            name: TOOL_LABEL[r.tool] ?? r.tool,
+            c: r.c,
+            cost: r.cost,
+            p95: p95(lat.tool.get(r.tool)),
+            users: users?.byTool.get(r.tool),
+          }))}
+          first="Tool"
+        />
       </section>
 
       <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
@@ -237,13 +304,14 @@ export default async function StatsPage({
             sub: r.service,
             c: r.c,
             cost: r.cost,
+            p95: p95(lat.provider.get(r.provider)),
             mono: true,
             href: href({ service: r.service, model: r.provider }),
           }))}
           first="Model"
         />
         <p className="mt-3 text-[13px] text-stone-500">
-          Region = visitor blocked by Muse geo rules (lib/geo.ts). “Fallback” = successful calls that needed a backup model. “none” (service Rejected) = the request was refused before any
+          P95 = 95% of successful calls finished under this time (from latency buckets; country filter not applied). Region = visitor blocked by Muse geo rules (lib/geo.ts). “Fallback” = successful calls that needed a backup model. “none” (service Rejected) = the request was refused before any
           model was called (rate limit, region, bad input).
         </p>
       </section>
@@ -275,19 +343,22 @@ function StatusTable({
   first,
   limit,
 }: {
-  rows: { name: string; sub?: string; c: Counts; cost?: number; mono?: boolean; href?: string }[];
+  rows: { name: string; sub?: string; c: Counts; cost?: number; p95?: string; users?: number; mono?: boolean; href?: string }[];
   first: string;
   limit?: number;
 }) {
   if (!allRows.length) return <p className="mt-3 text-[14px] text-stone-500">No data.</p>;
   const rows = limit ? allRows.slice(0, limit) : allRows;
   const hidden = allRows.length - rows.length;
+  const hasP95 = rows.some((r) => r.p95 !== undefined);
+  const hasUsers = rows.some((r) => r.users !== undefined);
   return (
     <div className="mt-3 overflow-x-auto">
       <table className="w-full min-w-[860px] text-left text-[14px] tabular-nums">
         <thead className="border-b border-stone-200 text-[12px] uppercase tracking-wide text-stone-500">
           <tr>
             <th className="py-2 pr-3 font-medium">{first}</th>
+            {hasUsers && <th className="py-2 pr-3 text-right font-medium">Users ≈</th>}
             <th className="py-2 pr-3 text-right font-medium">Total</th>
             <th className="py-2 pr-3 text-right font-medium">Success</th>
             <th className="py-2 pr-3 text-right font-medium">Success %</th>
@@ -298,6 +369,7 @@ function StatusTable({
             <th className="py-2 pr-3 text-right font-medium">Errors</th>
             <th className="py-2 pr-3 text-right font-medium">Fallback</th>
             <th className="py-2 pr-3 text-right font-medium">Avg time</th>
+            {hasP95 && <th className="py-2 pr-3 text-right font-medium">P95</th>}
             {rows.some((r) => r.cost !== undefined) && <th className="py-2 text-right font-medium">≈ $</th>}
           </tr>
         </thead>
@@ -316,6 +388,7 @@ function StatusTable({
                   )}
                   {r.sub && <span className="ml-2 font-sans text-[12px] text-stone-400">{r.sub}</span>}
                 </td>
+                {hasUsers && <td className="py-2 pr-3 text-right">{r.users === undefined ? "—" : fmt(r.users)}</td>}
                 <td className="py-2 pr-3 text-right">{fmt(n)}</td>
                 <td className="py-2 pr-3 text-right">{fmt(r.c.ok)}</td>
                 <td className="py-2 pr-3 text-right">{pct(r.c.ok, n)}</td>
@@ -326,6 +399,7 @@ function StatusTable({
                 <td className={`py-2 pr-3 text-right ${r.c.error ? "font-semibold text-[#b42318]" : ""}`}>{fmt(r.c.error)}</td>
                 <td className="py-2 pr-3 text-right">{fmt(r.c.fb)}</td>
                 <td className="py-2 pr-3 text-right">{r.c.ok ? `${(r.c.ms / r.c.ok / 1000).toFixed(1)} s` : "—"}</td>
+                {hasP95 && <td className="py-2 pr-3 text-right">{r.p95 ?? "—"}</td>}
                 {r.cost !== undefined && <td className="py-2 text-right">{money(r.cost)}</td>}
               </tr>
             );
