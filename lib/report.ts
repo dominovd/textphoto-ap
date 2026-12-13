@@ -148,7 +148,13 @@ export async function buildDailyReport(date: string): Promise<string> {
   lines.push("");
   lines.push(alerts.length ? `<b>Alerts</b>\n${alerts.map((a) => `• ${esc(a)}`).join("\n")}` : "No alerts.");
   lines.push("");
-  lines.push("Details: textphoto.app/admin/stats");
+  // Link with the admin key from env (never hard-coded in the repo); the chat is private.
+  const key = process.env.ADMIN_STATS_KEY;
+  lines.push(
+    key
+      ? `<a href="https://textphoto.app/admin/stats?key=${encodeURIComponent(key)}&amp;days=7">Full report (7 days)</a>`
+      : "Full report: textphoto.app/admin/stats",
+  );
   return lines.join("\n");
 }
 
