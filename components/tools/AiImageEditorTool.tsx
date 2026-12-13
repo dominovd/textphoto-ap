@@ -6,6 +6,11 @@ import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import { Icon as PhIcon } from "@/components/Icon";
 import { takePhotoForTool } from "@/lib/photo-handoff";
 import { EDITOR_EXAMPLES } from "@/lib/home-media";
+import AdSlot from "@/components/AdSlot";
+import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
+
+// Display ad unit shown in the result panel from the first edit on (see AdSlot).
+const EDITOR_AD_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT_EDITOR;
 
 /**
  * AI Photo Editor (redesign 2026-12-10, layout from the tool-page mockup).
@@ -76,7 +81,7 @@ const DEMO = {
   prompt: "Give it a sunlit studio background",
 };
 
-type Credits = { daily: number; hourly: number; dailyMax: number; hourlyMax: number; nextAt: number };
+type Credits = { daily: number; hourly: number; dailyMax: number; hourlyMax: number; nextAt: number; regionBlocked?: boolean };
 type Limit = { message: string; nextAt: number };
 
 export default function AiImageEditorTool() {
@@ -95,6 +100,9 @@ export default function AiImageEditorTool() {
   const [limit, setLimit] = useState<Limit | null>(null);
   const [credits, setCredits] = useState<Credits | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [regionBlocked, setRegionBlocked] = useState(false);
+  // The ad unit mounts with the first edit and then stays (requested once).
+  const [showAd, setShowAd] = useState(false);
 
   const refreshCredits = useCallback(async () => {
     try {
@@ -169,6 +177,7 @@ export default function AiImageEditorTool() {
     setStartedAt(Date.now());
     setError("");
     setResultUrl("");
+    setShowAd(true);
     if (window.innerWidth < 1024) panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     try {
       const form = new FormData();
@@ -178,7 +187,9 @@ export default function AiImageEditorTool() {
       const res = await fetch("/api/ai-image-edit", { method: "POST", body: form });
       const data = await res.json();
       if (!res.ok) {
-        if (res.status === 429 || data.reason === "global") {
+        if (res.status === 451) {
+          setRegionBlocked(true);
+        } else if (res.status === 429 || data.reason === "global") {
           const retry = Number(res.headers.get("Retry-After")) || 0;
           setLimit({ message: data.error, nextAt: retry ? Date.now() + retry * 1000 : 0 });
         } else {
@@ -214,6 +225,8 @@ export default function AiImageEditorTool() {
   const left = credits ? credits.daily : null;
   const outOfCredits = credits !== null && (credits.daily <= 0 || credits.hourly <= 0);
   const canEdit = !!file && !!prompt.trim() && !loading && !outOfCredits;
+
+  if (regionBlocked || credits?.regionBlocked) return <RegionUnavailablePanel />;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -416,6 +429,7 @@ export default function AiImageEditorTool() {
             <p className="mt-3 text-center text-[15px] italic text-stone-600">“{DEMO.prompt}”</p>
           </div>
         )}
+        {showAd && <AdSlot slot={EDITOR_AD_SLOT} className="mt-5" />}
       </div>
     </div>
   );

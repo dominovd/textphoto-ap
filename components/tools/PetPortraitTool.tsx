@@ -1,7 +1,8 @@
 "use client";
 
 import { Icon } from "@/components/Icon";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
 import { useSearchParams } from "next/navigation";
 import {
   PET_PORTRAIT_STYLES,
@@ -46,6 +47,15 @@ function PetPortraitInner({
   const [ms, setMs] = useState<number>(0);
   const [error, setError] = useState<string>("");
   const [copied, setCopied] = useState(false);
+  const [regionBlocked, setRegionBlocked] = useState(false);
+
+  // Muse mode: visitors from Muse-restricted regions get the free-tools panel.
+  useEffect(() => {
+    fetch("/api/imagegen-remaining", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { regionBlocked?: boolean } | null) => j?.regionBlocked && setRegionBlocked(true))
+      .catch(() => {});
+  }, []);
 
   const style = getPetStyle(styleId) || PET_PORTRAIT_STYLES[0];
 
@@ -81,7 +91,8 @@ function PetPortraitInner({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Something went wrong");
+        if (res.status === 451) setRegionBlocked(true);
+        else setError(data.error || "Something went wrong");
         return;
       }
       setResultUrl(data.url);
@@ -163,6 +174,8 @@ function PetPortraitInner({
       await onCopyToolLink();
     }
   }
+
+  if (regionBlocked) return <RegionUnavailablePanel />;
 
   return (
     <div className="grid lg:grid-cols-2 gap-6">
