@@ -1,24 +1,18 @@
-import {
-  Audiowide,
-  Monoton,
-  Neonderthaw,
-  Pacifico,
-  Sacramento,
-  Tilt_Neon,
-  Vibur,
-} from "next/font/google";
+import localFont from "next/font/local";
 
-// Neon-style Google Fonts for the Neon Font Generator. Self-hosted by
-// next/font (same origin → html-to-image can embed them in the PNG export).
+// Neon-style fonts for the Neon Font Generator (OFL, files in app/fonts —
+// see app/fonts/README.md for why they are not loaded via next/font/google).
+// Same origin → html-to-image can embed them in the PNG export.
 // preload:false — files download only when a font is actually picked.
+// Options must be literal objects (next/font is compiled statically, no spread).
 
-const tiltNeon = Tilt_Neon({ subsets: ["latin"], display: "swap", preload: false });
-const vibur = Vibur({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const neonderthaw = Neonderthaw({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const sacramento = Sacramento({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const pacifico = Pacifico({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const monoton = Monoton({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
-const audiowide = Audiowide({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
+const tiltNeon = localFont({ src: "../app/fonts/tilt-neon-latin-400-normal.woff2", weight: "400", display: "swap", preload: false });
+const vibur = localFont({ src: "../app/fonts/vibur-latin-400-normal.woff2", weight: "400", display: "swap", preload: false });
+const neonderthaw = localFont({ src: "../app/fonts/neonderthaw-latin-400-normal.woff2", weight: "400", display: "swap", preload: false });
+const sacramento = localFont({ src: "../app/fonts/sacramento-latin-400-normal.woff2", weight: "400", display: "swap", preload: false });
+const pacifico = localFont({ src: "../app/fonts/pacifico-latin-400-normal.woff2", weight: "400", display: "swap", preload: false });
+const monoton = localFont({ src: "../app/fonts/monoton-latin-400-normal.woff2", weight: "400", display: "swap", preload: false });
+const audiowide = localFont({ src: "../app/fonts/audiowide-latin-400-normal.woff2", weight: "400", display: "swap", preload: false });
 
 export type EffectFont = {
   name: string;
