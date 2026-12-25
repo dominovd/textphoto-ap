@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { categories, getCategory } from "@/lib/categories";
+import { categories, getCategory, singleToolHref } from "@/lib/categories";
 import { getToolsInCategory } from "@/lib/tools";
 import ToolCard from "@/components/ToolCard";
 import { CategoryIcon } from "@/lib/category-icons";
@@ -45,6 +45,8 @@ export default async function CategoryPage({
   const { category } = await params;
   const cat = getCategory(category);
   if (!cat) notFound();
+  const single = singleToolHref(category);
+  if (single) permanentRedirect(single);
 
   const toolsInCat = getToolsInCategory(category);
 

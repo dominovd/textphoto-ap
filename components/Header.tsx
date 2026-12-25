@@ -43,7 +43,7 @@ export default function Header() {
                 {NAV_CATEGORIES.map((c) => (
                   <li key={c.slug}>
                     <Link
-                      href={`/${c.slug}`}
+                      href={c.href}
                       className="block rounded-lg px-3 py-2 text-[14px] text-stone-700 hover:bg-stone-100"
                     >
                       {c.label}
@@ -102,7 +102,7 @@ export default function Header() {
             <ul className="mt-1 grid grid-cols-2 gap-x-4">
               {NAV_CATEGORIES.map((c) => (
                 <li key={c.slug}>
-                  <Link href={`/${c.slug}`} className="block py-2.5 text-[15px] text-stone-700">
+                  <Link href={c.href} className="block py-2.5 text-[15px] text-stone-700">
                     {c.label}
                   </Link>
                 </li>

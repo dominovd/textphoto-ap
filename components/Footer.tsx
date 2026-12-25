@@ -15,10 +15,9 @@ const COLUMNS = [
   {
     title: "Text tools",
     links: [
-      { href: "/captions/instagram-caption-generator", label: "Instagram Caption Generator" },
       { href: "/ocr/image-to-text", label: "Image to Text (OCR)" },
       { href: "/text-art/ai-text-effect", label: "AI Text Effect Generator" },
-      { href: "/alt-text/alt-text-generator", label: "Alt Text Generator" },
+      { href: "/effects/neon", label: "Neon Font Generator" },
     ],
   },
   {

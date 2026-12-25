@@ -7,7 +7,7 @@ import SearchClient from "./SearchClient";
 export const metadata: Metadata = {
   title: "Search tools",
   description:
-    "Search all free AI tools on TextPhoto — captions, OCR, text effects, alt-text, meme makers, and more.",
+    "Search all free AI tools on TextPhoto — photo editor, background remover, pet portraits, OCR and text effects.",
   alternates: { canonical: "https://textphoto.app/search" },
   robots: { index: false, follow: true },
 };

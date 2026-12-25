@@ -1,21 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getCategory } from "@/lib/categories";
+import { getCategory, singleToolHref } from "@/lib/categories";
 import {
   getTool,
   getToolsInCategory,
   tools,
-  getCaptionPlatform,
 } from "@/lib/tools";
-import PhotoCaptionTool from "@/components/tools/PhotoCaptionTool";
 import OCRTool from "@/components/tools/OCRTool";
 import TextEffectTool from "@/components/tools/TextEffectTool";
-import AltTextTool from "@/components/tools/AltTextTool";
-import MemeTool from "@/components/tools/MemeTool";
 import BgRemoveTool from "@/components/tools/BgRemoveTool";
 import UpscaleTool from "@/components/tools/UpscaleTool";
-import InstagramBioTool from "@/components/tools/InstagramBioTool";
 import ImageProcessTool, {
   COLORIZE_CONFIG,
   CARTOON_CONFIG,
@@ -68,19 +63,10 @@ export async function generateMetadata({
 
 function renderTool(componentKey: string | null, slug: string) {
   switch (componentKey) {
-    case "photo-caption":
-      return <PhotoCaptionTool platform={getCaptionPlatform(slug)} />;
     case "ocr":
-      // Slug-based routing: OCRTool handles 3 modes via mode prop
-      if (slug === "handwriting-to-text") return <OCRTool mode="handwriting" />;
-      if (slug === "translate-from-photo") return <OCRTool mode="translate" />;
-      return <OCRTool mode="default" />;
+      return <OCRTool />;
     case "text-effect":
       return <TextEffectTool slug={slug} />;
-    case "alt-text":
-      return <AltTextTool />;
-    case "meme":
-      return <MemeTool />;
     case "bg-remove":
       return <BgRemoveTool />;
     case "upscale":
@@ -89,8 +75,6 @@ function renderTool(componentKey: string | null, slug: string) {
       return <ImageProcessTool config={COLORIZE_CONFIG} />;
     case "cartoon":
       return <ImageProcessTool config={CARTOON_CONFIG} />;
-    case "instagram-bio":
-      return <InstagramBioTool />;
     case "ai-text-effect": {
       // Use-case landing pages: lookup style whose seoSlug matches the tool slug.
       // Falls back to undefined for the generic /text-art/ai-text-effect page.
@@ -129,7 +113,13 @@ export default async function ToolPage({
   if (!t) notFound();
 
   const cat = getCategory(category);
-  const related = getToolsInCategory(category)
+  const hubIsTool = singleToolHref(category) !== null;
+  // Same-category tools first, then the rest of the site, so single-tool
+  // categories still link onward.
+  const related = [
+    ...getToolsInCategory(category),
+    ...tools.filter((x) => x.category !== category),
+  ]
     .filter((x) => x.slug !== t.slug)
     .slice(0, 5);
   const media = getToolMedia(t.slug);
@@ -137,7 +127,7 @@ export default async function ToolPage({
   const rich = getRichContent(t.slug);
   const richContent = rich && media?.main ? { ...rich, gallery: undefined } : rich;
   // Tools that take a photo through a file input (examples load into it).
-  const takesPhoto = ![null, "text-effect", "instagram-bio", "ai-text-effect", "ai-image-edit"].includes(t.component);
+  const takesPhoto = ![null, "text-effect", "ai-text-effect", "ai-image-edit"].includes(t.component);
 
   // JSON-LD: BreadcrumbList + SoftwareApplication + FAQPage
   const jsonLd = {
@@ -147,15 +137,19 @@ export default async function ToolPage({
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: "https://textphoto.app/" },
+          ...(hubIsTool
+            ? []
+            : [
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: cat?.name ?? t.category,
+                  item: `https://textphoto.app/${t.category}`,
+                },
+              ]),
           {
             "@type": "ListItem",
-            position: 2,
-            name: cat?.name ?? t.category,
-            item: `https://textphoto.app/${t.category}`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
+            position: hubIsTool ? 2 : 3,
             name: t.name,
             item: `https://textphoto.app/${t.category}/${t.slug}`,
           },
@@ -192,10 +186,14 @@ export default async function ToolPage({
         <Link href="/" className="hover:text-brand-600">
           Home
         </Link>
-        <span>/</span>
-        <Link href={`/${t.category}`} className="hover:text-brand-600">
-          {NAV_CATEGORIES.find((c) => c.slug === t.category)?.label ?? cat?.name ?? t.category}
-        </Link>
+        {!hubIsTool && (
+          <>
+            <span>/</span>
+            <Link href={`/${t.category}`} className="hover:text-brand-600">
+              {NAV_CATEGORIES.find((c) => c.slug === t.category)?.label ?? cat?.name ?? t.category}
+            </Link>
+          </>
+        )}
         <span>/</span>
         <span className="text-slate-900">{t.name}</span>
       </nav>

@@ -28,11 +28,7 @@ const DEFAULT_FALLBACK = process.env.AI_FALLBACK_MODEL || "anthropic/claude-haik
 // Defaults follow cost/quality strategy: factual tasks → Gemini (cheap +
 // equally good); creative tasks → Haiku / GPT-4o-mini (warmer tone).
 export const TOOL_MODELS = {
-  caption: process.env.AI_MODEL_CAPTION || "anthropic/claude-haiku-4.5",
   ocr: process.env.AI_MODEL_OCR || "anthropic/claude-haiku-4.5",
-  altText: process.env.AI_MODEL_ALT_TEXT || "anthropic/claude-haiku-4.5",
-  meme: process.env.AI_MODEL_MEME || "openai/gpt-4o-mini",
-  bio: process.env.AI_MODEL_BIO || "anthropic/claude-haiku-4.5",
 } as const;
 
 // Tier 3 catastrophic fallback — direct to Anthropic if OpenRouter is unreachable.

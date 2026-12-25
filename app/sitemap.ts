@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { categories } from "@/lib/categories";
+import { categories, singleToolHref } from "@/lib/categories";
 import { tools } from "@/lib/tools";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -14,7 +14,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
   ];
 
-  const categoryRoutes: MetadataRoute.Sitemap = categories.map((c) => ({
+  const categoryRoutes: MetadataRoute.Sitemap = categories
+    .filter((c) => !singleToolHref(c.slug))
+    .map((c) => ({
     url: `${base}/${c.slug}`,
     lastModified: now,
     changeFrequency: "weekly",

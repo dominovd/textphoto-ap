@@ -20,7 +20,7 @@ export default function Terms() {
       <ul>
         <li>Use the free tools for personal or commercial work.</li>
         <li>
-          Use the outputs (captions, extracted text, generated images) however
+          Use the outputs (extracted text, edited and generated images) however
           you like, including in client or commercial projects.
         </li>
         <li>Link to us, share us, recommend us.</li>

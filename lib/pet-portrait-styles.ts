@@ -51,7 +51,6 @@ export const PET_PORTRAIT_STYLES: PetPortraitStyle[] = [
     emoji: "💪",
     promptTemplate:
       "Transform this pet into a fit gym athlete. Keep the pet's exact face, breed, fur color, and identifying features. Add a black athletic tank top and shorts, lifting two dumbbells in its paws, wearing red over-ear headphones. Background: well-lit modern gym with mirrors, treadmills, weight racks, gray rubber floor. Photorealistic, dramatic gym lighting, hyperdetailed fur, 4K. The pet must be clearly recognizable as the original animal.",
-    seoSlug: "ai-pet-gym-portrait",
   },
   {
     id: "mafia-boss",
@@ -60,7 +59,6 @@ export const PET_PORTRAIT_STYLES: PetPortraitStyle[] = [
     emoji: "🎩",
     promptTemplate:
       "Transform this pet into a 1920s mafia boss. Preserve the pet's exact face, breed, fur color, and identifying features. Dress it in a perfectly tailored black pinstripe three-piece suit with white shirt and black tie, place a black fedora hat tilted on its head. A small cigar between its lips. Background: blurred autumn leaves and natural light, slight depth of field. Photorealistic, cinematic lighting, hyperdetailed fur, 4K. The pet must remain clearly identifiable as the original animal.",
-    seoSlug: "cat-mafia-portrait",
   },
   {
     id: "chef",
@@ -77,7 +75,6 @@ export const PET_PORTRAIT_STYLES: PetPortraitStyle[] = [
     emoji: "🚀",
     promptTemplate:
       "Transform this pet into an astronaut. Preserve the pet's exact face, breed, fur color, and identifying features. Dress it in a white NASA spacesuit with mission patches, helmet open (visor up) showing the pet's face clearly. Background: floating in space with Earth visible behind, stars, slight lens flare. Photorealistic, cinematic sci-fi lighting, hyperdetailed fur and spacesuit fabric, 4K.",
-    seoSlug: "dog-astronaut-portrait",
     seoVolume: 320,
   },
   {
@@ -103,7 +100,6 @@ export const PET_PORTRAIT_STYLES: PetPortraitStyle[] = [
     emoji: "🎨",
     promptTemplate:
       "Reimagine this pet as the subject of a 17th-century Renaissance oil painting. Preserve the pet's exact face, breed, fur color, and identifying features. Dress it in elaborate royal attire — a dark velvet doublet with golden embroidery, a white lace ruff collar, and a small crimson cape. Pose it like a formal aristocratic portrait. Background: dark moody chiaroscuro with rich brown and ochre tones, faint suggestion of a heavy curtain. Painted in the style of Rembrandt or Van Dyck, visible oil brushstrokes, dramatic lighting on the face, ornate gold frame implied.",
-    seoSlug: "renaissance-pet-portrait",
     seoVolume: 1900,
   },
   {

@@ -55,7 +55,6 @@ export const TEXT_EFFECT_STYLES: TextEffectStyle[] = [
     promptTemplate:
       "Realistic large orange and yellow flames forming the word '{TEXT}' in capital letters, dark black background, cinematic dramatic lighting, fire embers and sparks, photorealistic, 4K detail, intense heat, the letters MUST be clearly readable and exactly spell '{TEXT}'.",
     aspectRatio: "16:9",
-    seoSlug: "fire-text-generator",
     seoVolume: 1300,
   },
   {
@@ -87,7 +86,6 @@ export const TEXT_EFFECT_STYLES: TextEffectStyle[] = [
     promptTemplate:
       "Glowing neon tube sign spelling '{TEXT}' against a dark brick wall, vibrant pink and cyan light, retro 80s diner aesthetic, the neon tubes MUST clearly form the word '{TEXT}'.",
     aspectRatio: "16:9",
-    seoSlug: "neon-sign-generator",
     seoVolume: 4400,
   },
   {
@@ -99,7 +97,6 @@ export const TEXT_EFFECT_STYLES: TextEffectStyle[] = [
     promptTemplate:
       "Luxurious 3D rendered gold metallic text spelling '{TEXT}', polished reflective surface with realistic highlights, black marble or velvet background, premium product packaging design, the gold letters MUST clearly spell '{TEXT}'.",
     aspectRatio: "16:9",
-    seoSlug: "3d-text-generator",
     seoVolume: 6600,
   },
   {
@@ -121,7 +118,6 @@ export const TEXT_EFFECT_STYLES: TextEffectStyle[] = [
     promptTemplate:
       "Bold esports gaming banner with the text '{TEXT}' in capital letters, explosive sparks and fire effects, dramatic stage lighting, dark blue and orange color scheme, tournament backdrop, the text MUST clearly read '{TEXT}'.",
     aspectRatio: "16:9",
-    seoSlug: "discord-banner-text",
     seoVolume: 1600,
   },
   {
@@ -163,7 +159,6 @@ export const TEXT_EFFECT_STYLES: TextEffectStyle[] = [
     promptTemplate:
       "Bold YouTube thumbnail style text '{TEXT}' in large capital letters with thick yellow outline and red drop shadow, exciting and click-bait aesthetic, white background highlights, the text MUST clearly read '{TEXT}' and be the focal point.",
     aspectRatio: "16:9",
-    seoSlug: "youtube-thumbnail-text",
     seoVolume: 5400,
   },
   {
@@ -175,7 +170,6 @@ export const TEXT_EFFECT_STYLES: TextEffectStyle[] = [
     promptTemplate:
       "Minimalist modern logo wordmark for '{TEXT}', clean sans-serif typography, single accent color, lots of negative space, premium brand identity design, the logotype MUST clearly spell '{TEXT}'.",
     aspectRatio: "1:1",
-    seoSlug: "logo-text-generator",
     seoVolume: 8100,
   },
   {
@@ -187,7 +181,6 @@ export const TEXT_EFFECT_STYLES: TextEffectStyle[] = [
     promptTemplate:
       "Twitch streamer panel header with the text '{TEXT}' in stylized gaming typography, purple and black color scheme, glowing accents, modern esports aesthetic, the text MUST clearly read '{TEXT}'.",
     aspectRatio: "16:9",
-    seoSlug: "twitch-panel-text",
     seoVolume: 880,
   },
 ];

@@ -38,15 +38,14 @@ export const metadata: Metadata = {
     template: "%s · TextPhoto",
   },
   description:
-    "Free AI tools for photo and text: caption generators, OCR, text effects, meme makers, alt-text. No sign up.",
+    "Free AI tools for photo and text: photo editor, background remover, upscaler, pet portraits, OCR and text effects. No sign up.",
   keywords: [
-    "ai caption generator",
+    "ai photo editor",
+    "background remover",
     "image to text",
     "photo to text",
     "ocr online",
     "text effects",
-    "alt text generator",
-    "meme generator",
   ],
   authors: [{ name: "TextPhoto" }],
   applicationName: "TextPhoto",
@@ -55,13 +54,13 @@ export const metadata: Metadata = {
     siteName: "TextPhoto",
     title: "TextPhoto — Free AI tools for photo + text",
     description:
-      "Captions, OCR, text effects, meme makers, alt-text — all free, all in one place.",
+      "Photo editor, background remover, pet portraits, OCR and text effects. All free, all in one place.",
     url: "https://textphoto.app",
   },
   twitter: {
     card: "summary_large_image",
     title: "TextPhoto — Free AI tools for photo + text",
-    description: "Captions, OCR, text effects, meme makers, alt-text.",
+    description: "Photo editor, background remover, pet portraits, OCR and text effects.",
   },
   robots: { index: true, follow: true },
   verification: {
