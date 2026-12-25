@@ -26,7 +26,7 @@ export default function RegionUnavailablePanel({
       </span>
       <p className="mt-4 font-display text-[20px] font-bold">{title}</p>
       <p className="mx-auto mt-2 max-w-md text-[15px] text-stone-600">
-        These free tools work everywhere — no sign-up needed:
+        These tools work everywhere, no signup needed:
       </p>
       <div className="mt-5 grid gap-3 text-left sm:grid-cols-2">
         {FREE_TOOLS.map((t) => (

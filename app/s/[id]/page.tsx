@@ -21,12 +21,14 @@ export async function generateMetadata({
   }
   const style = getStyle(record.styleId);
   const title = `"${record.text}" in ${style?.name || "AI"} style`;
-  const description = `AI-generated text effect on textphoto.app. Make your own — type a word, pick a style, free no signup.`;
+  const description = `AI-generated text effect on textphoto.app. Make your own: type a word and pick a style, no signup.`;
   const ogUrl = record.url;
   const pageUrl = `https://textphoto.app/s/${id}`;
   return {
     title,
     description,
+    // Visitor-made images with template text: keep them out of the index.
+    robots: { index: false, follow: true },
     alternates: { canonical: pageUrl },
     openGraph: {
       title,
@@ -71,7 +73,7 @@ export default async function SharePage({ params }: { params: Params }) {
       </h1>
       <p className="text-slate-600 mb-8">
         Generated in <strong>{style?.name || "AI"}</strong> style on
-        TextPhoto. Make your own — free, no signup.
+        TextPhoto. Make your own, no signup needed.
       </p>
 
       <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 flex items-center justify-center mb-6">
@@ -102,7 +104,7 @@ export default async function SharePage({ params }: { params: Params }) {
         <h2 className="text-xl font-bold mb-3">About this tool</h2>
         <p className="text-slate-600 text-sm leading-relaxed mb-3">
           TextPhoto&apos;s AI Text Effect Generator turns any word into a
-          cinematic image — neon signs, gold logos, fire banners, cyberpunk
+          cinematic image: neon signs, gold logos, fire banners, cyberpunk
           glitches, and more. Built on Google&apos;s Nano Banana image model,
           which is the best in class for rendering specific text inside
           generated images.

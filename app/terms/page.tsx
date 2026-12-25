@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function Terms() {
   return (
-    <PageShell title="Terms of Service" description="Last updated: May 2026">
+    <PageShell title="Terms of Service" description="Last updated: December 26, 2026">
       <p>
         By using textphoto.app (&quot;the service&quot;, &quot;we&quot;,
         &quot;us&quot;) you agree to the following terms. If you don&apos;t
@@ -21,7 +21,9 @@ export default function Terms() {
         <li>Use the free tools for personal or commercial work.</li>
         <li>
           Use the outputs (extracted text, edited and generated images) however
-          you like, including in client or commercial projects.
+          you like, including in client or commercial projects. We add no
+          restrictions of our own, but AI images are also covered by the terms
+          of the model provider (Meta or fal.ai).
         </li>
         <li>Link to us, share us, recommend us.</li>
       </ul>
@@ -29,12 +31,12 @@ export default function Terms() {
       <h2>2. What you can&apos;t do</h2>
       <ul>
         <li>
-          Upload content that violates other people&apos;s rights — copyright,
-          privacy, likeness — or that is illegal, harassing, or abusive.
+          Upload content that violates other people&apos;s rights (copyright,
+          privacy, likeness) or that is illegal, harassing, or abusive.
         </li>
         <li>
           Scrape, automate, or hammer the service in ways that degrade it for
-          other users. If you need bulk processing, email us about API access.
+          other users. There is no public API yet. For bulk processing, email us to join the API waitlist.
         </li>
         <li>
           Try to extract our prompts, reverse-engineer the AI providers, or

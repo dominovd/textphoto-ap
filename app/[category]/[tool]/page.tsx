@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { getCategory, singleToolHref } from "@/lib/categories";
 import {
   getTool,
-  getToolsInCategory,
   tools,
 } from "@/lib/tools";
 import OCRTool from "@/components/tools/OCRTool";
@@ -22,6 +21,7 @@ import { PET_PORTRAIT_STYLES } from "@/lib/pet-portrait-styles";
 import AiImageEditorTool from "@/components/tools/AiImageEditorTool";
 import RichToolContent from "@/components/RichToolContent";
 import { getRichContent } from "@/lib/rich-content";
+import { RELATED_TOOLS } from "@/lib/related-tools";
 import ToolShowcase from "@/components/ToolShowcase";
 import ToolExamples from "@/components/ToolExamples";
 import { getToolMedia } from "@/lib/tool-media";
@@ -40,13 +40,8 @@ export async function generateMetadata({
   const { category, tool } = await params;
   const t = getTool(category, tool);
   if (!t) return { title: "Not found" };
-  // For AI tools the name already starts with "Free AI …", so we just append
-  // the brand. CSS-only tools keep their original short name and get an
-  // explanatory suffix instead.
-  const isAiTool = t.name.startsWith("Free AI ");
-  const title = isAiTool
-    ? `${t.name} | TextPhoto`
-    : `${t.name} — Free, no signup`;
+  // The brand comes from the title template in app/layout.tsx.
+  const title = t.component === "text-effect" ? `${t.name}: Free, No Signup` : t.name;
   return {
     title,
     description: t.shortDescription,
@@ -114,18 +109,12 @@ export default async function ToolPage({
 
   const cat = getCategory(category);
   const hubIsTool = singleToolHref(category) !== null;
-  // Same-category tools first, then the rest of the site, so single-tool
-  // categories still link onward.
-  const related = [
-    ...getToolsInCategory(category),
-    ...tools.filter((x) => x.category !== category),
-  ]
-    .filter((x) => x.slug !== t.slug)
-    .slice(0, 5);
+  const related = (RELATED_TOOLS[t.slug] ?? []).flatMap(([slug, reason]) => {
+    const tool = tools.find((x) => x.slug === slug);
+    return tool ? [{ tool, reason }] : [];
+  });
   const media = getToolMedia(t.slug);
-  // Our own example images replace the old Blob gallery.
-  const rich = getRichContent(t.slug);
-  const richContent = rich && media?.main ? { ...rich, gallery: undefined } : rich;
+  const richContent = getRichContent(t.slug);
   // Tools that take a photo through a file input (examples load into it).
   const takesPhoto = ![null, "text-effect", "ai-text-effect", "ai-image-edit"].includes(t.component);
 
@@ -195,14 +184,14 @@ export default async function ToolPage({
           </>
         )}
         <span>/</span>
-        <span className="text-slate-900">{t.name}</span>
+        <span className="text-slate-900">{t.label}</span>
       </nav>
 
       <div className="flex flex-col lg:flex-row items-start gap-4 mb-8">
         <div className="flex-1">
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-3">{t.name}</h1>
           <p className="text-stone-600 text-[16px] sm:text-[17px] max-w-2xl">
-            {t.heroSubtitle ?? richContent?.heroSubtitle ?? t.shortDescription}
+            {t.heroSubtitle ?? t.shortDescription}
           </p>
         </div>
       </div>
@@ -222,37 +211,13 @@ export default async function ToolPage({
         <ToolShowcase media={media} toolName={t.name} hideMain={t.component === "ai-image-edit"} />
       )}
 
-      {/* Premium rich content sections (only for tools registered in lib/rich-content.ts) */}
       {richContent && <RichToolContent content={richContent} />}
 
-      {/* Intro paragraph (only for tools without rich content) */}
-      {!richContent && (
-        <div className="mt-16 max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-8">
-          <h2 className="text-xl font-bold mb-3">How the {t.name} works</h2>
-          <p className="text-slate-600 text-sm leading-relaxed">
-            {t.longDescription}
-          </p>
-        </div>
-      )}
-
-      {/* FAQ — Pixelbin-style pill accordion */}
+      {/* FAQ */}
       <section className="mt-16 max-w-3xl mx-auto">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-2">
-            Questions about the {t.name.replace(/^Free /, "")}
-          </h2>
-          <p className="text-slate-500 text-sm">
-            Everything you need to know about the {t.name}. Still stuck? Email
-            us at{" "}
-            <a
-              href="mailto:info@textphoto.app"
-              className="text-brand-600 hover:underline"
-            >
-              info@textphoto.app
-            </a>
-            .
-          </p>
-        </div>
+        <h2 className="mb-8 text-center text-2xl font-bold sm:text-3xl">
+          {richContent?.faqTitle ?? "Frequently asked questions"}
+        </h2>
         <div className="space-y-3">
           {t.faq.map((f, i) => (
             <details
@@ -282,45 +247,50 @@ export default async function ToolPage({
             </details>
           ))}
         </div>
+        <p className="mt-6 text-center text-sm text-slate-500">
+          Something else? Email{" "}
+          <a href="mailto:info@textphoto.app" className="text-brand-600 hover:underline">
+            info@textphoto.app
+          </a>
+          .
+        </p>
       </section>
 
-      {/* Related tools — full-width card grid */}
-      {related.length > 0 && (
-        <section className="mt-16">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-2">
-              More AI tools in {cat?.name ?? t.category}
-            </h2>
-            <p className="text-slate-500 text-sm">
-              Free, no signup — try a different one next.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {related.map((r) => {
-              const colors = getToolIconColors(r.category);
-              return (
-                <Link
-                  key={r.slug}
-                  href={`/${r.category}/${r.slug}`}
-                  className="group block rounded-2xl border border-slate-200 bg-white hover:border-brand-300 hover:shadow-md transition p-4"
-                >
-                  <div
-                    className={`w-11 h-11 rounded-xl ${colors.bg} ${colors.fg} flex items-center justify-center text-[20px] mb-3 group-hover:scale-105 transition-transform`}
+      {/* Next task: hand-picked in lib/related-tools.ts */}
+      <section className="mx-auto mt-16 max-w-3xl">
+        {related.length > 0 && (
+          <>
+            <h2 className="mb-6 text-center text-2xl font-bold sm:text-3xl">What to do next</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {related.map(({ tool: r, reason }) => {
+                const colors = getToolIconColors(r.category);
+                return (
+                  <Link
+                    key={r.slug}
+                    href={`/${r.category}/${r.slug}`}
+                    className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-brand-300 hover:shadow-md"
                   >
-                    <ToolIcon slug={r.slug} />
-                  </div>
-                  <h3 className="font-semibold text-sm leading-tight mb-1 group-hover:text-brand-700">
-                    {r.name}
-                  </h3>
-                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                    {r.shortDescription}
-                  </p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                    <span
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[20px] ${colors.bg} ${colors.fg}`}
+                    >
+                      <ToolIcon slug={r.slug} />
+                    </span>
+                    <span>
+                      <span className="block font-semibold group-hover:text-brand-700">{r.label}</span>
+                      <span className="block text-sm leading-relaxed text-slate-500">{reason}</span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </>
+        )}
+        <p className="mt-6 text-center">
+          <Link href="/search" className="text-sm font-semibold text-brand-700 hover:underline">
+            See all {tools.length} tools
+          </Link>
+        </p>
+      </section>
     </div>
   );
 }

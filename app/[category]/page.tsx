@@ -20,7 +20,7 @@ export async function generateMetadata({
   const cat = getCategory(category);
   if (!cat) return { title: "Not found" };
   return {
-    title: `${cat.name} — free AI tools`,
+    title: `${cat.name}: ${getToolsInCategory(cat.slug).length} AI Tools`,
     description: cat.description,
     alternates: { canonical: `https://textphoto.app/${cat.slug}` },
   };
@@ -72,7 +72,7 @@ export default async function CategoryPage({
       },
       {
         "@type": "CollectionPage",
-        name: `${cat.name} — Free AI tools`,
+        name: cat.name,
         description: cat.description,
         url: `https://textphoto.app/${cat.slug}`,
         mainEntity: {
@@ -114,28 +114,15 @@ export default async function CategoryPage({
         </div>
       </div>
 
-      {toolsInCat.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {toolsInCat.map((t) => (
-            <ToolCard key={t.slug} tool={t} />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-          <p className="text-slate-500 mb-2">More tools coming soon.</p>
-          <Link href="/" className="text-brand-600 font-medium hover:underline">
-            ← Back to all categories
-          </Link>
-        </div>
-      )}
-
-      <div className="max-w-3xl mt-16 bg-white border border-slate-200 rounded-2xl p-8">
-        <h2 className="text-xl font-bold mb-3">About {cat.name.toLowerCase()}</h2>
-        <p className="text-slate-600 text-sm leading-relaxed mb-3">
-          All tools in this category are free and require no account. Pick the
-          one that fits your task — most run instantly in your browser.
-        </p>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {toolsInCat.map((t) => (
+          <ToolCard key={t.slug} tool={t} />
+        ))}
       </div>
+
+      {cat.note && (
+        <p className="mt-10 max-w-3xl text-[15px] leading-relaxed text-slate-600">{cat.note}</p>
+      )}
     </div>
   );
 }

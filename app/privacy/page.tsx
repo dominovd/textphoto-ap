@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <PageShell
       title="Privacy Policy"
-      description="Last updated: December 25, 2026"
+      description="Last updated: December 26, 2026"
     >
       <p>
         This policy explains what information TextPhoto (&quot;we&quot;)
@@ -143,9 +143,18 @@ export default function Privacy() {
           file storage, usage limits and statistics.
         </li>
         <li>
-          <strong>AI and processing providers</strong> (such as Meta, fal.ai,
-          Replicate, OpenRouter, Anthropic and Vast.ai): processing of the
-          photos and text you submit.
+          <strong>Meta</strong> (Muse Image) and <strong>fal.ai</strong>{" "}
+          (Seedream, Nano Banana) as a backup: AI Photo Editor, Pet Portraits and
+          AI Text Effects.
+        </li>
+        <li>
+          <strong>Vast.ai</strong>: hosting of our GPU server for the background
+          remover, upscaler, colorizer and cartoon tool. <strong>fal.ai</strong>{" "}
+          and <strong>Replicate</strong> are backups.
+        </li>
+        <li>
+          <strong>OpenRouter</strong> and <strong>Anthropic</strong> (Claude
+          Haiku): Image to Text.
         </li>
       </ul>
 

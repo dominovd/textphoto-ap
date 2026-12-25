@@ -8,6 +8,7 @@ import { takePhotoForTool } from "@/lib/photo-handoff";
 import { EDITOR_EXAMPLES } from "@/lib/home-media";
 import AdSlot from "@/components/AdSlot";
 import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
+import { fetchPng } from "@/lib/download-png";
 
 // Display ad unit shown in the result panel from the first edit on (see AdSlot).
 const EDITOR_AD_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT_EDITOR;
@@ -209,8 +210,7 @@ export default function AiImageEditorTool() {
   async function onDownload() {
     if (!resultUrl) return;
     try {
-      const res = await fetch(resultUrl);
-      const blob = await res.blob();
+      const blob = await fetchPng(resultUrl);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -382,7 +382,7 @@ export default function AiImageEditorTool() {
         >
           {loading ? "Editing…" : !file ? "Add a photo to start" : !prompt.trim() ? "Describe your edit" : "Edit image"}
         </button>
-        <p className="mt-2 text-center text-[13px] text-stone-500">Usually 8–20 seconds</p>
+        <p className="mt-2 text-center text-[13px] text-stone-500">Usually 10 to 30 seconds</p>
       </div>
 
       {/* ---------------- Right: example / photo / progress / result / limit ---------------- */}

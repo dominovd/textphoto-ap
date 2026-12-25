@@ -42,7 +42,7 @@ export default function OCRTool() {
     const f = e.target.files?.[0];
     if (!f) return;
     if (f.size > 10 * 1024 * 1024) {
-      setError("Image too large — max 10 MB");
+      setError("Image is over 10 MB. Choose a smaller one.");
       return;
     }
     setError("");

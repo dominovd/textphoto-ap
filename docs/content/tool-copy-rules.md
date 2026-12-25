@@ -1,6 +1,18 @@
-# Тексты страниц тулов textphoto.app: требования (2026-12-10)
+# Тексты страниц тулов textphoto.app: требования (2026-12-26)
 
-Методика mictoo (docs/content-entities: keyword-rules.md, CHANGES.md, facts.md), перенесённая на textphoto. Факты: docs/content/facts.md, ключи: docs/content/briefs-tools.json. Структура страницы: память проекта «textphoto-tool-page-structure» (hero, тул, how it works, why use, use cases, pro tips, CTA, FAQ, related).
+Структура с 2026-12-26: hero (H1 и подзаголовок), тул, абзац-ответ 45-60 слов, примеры, шаги, ограничения, сценарии (4-5), советы (4), FAQ (7-8), связанные тулы. Блоки «Why use», финальный CTA и вводная к FAQ убраны.
+
+Источник методики: mictoo docs/content-entities (keyword-rules.md, CHANGES.md, facts.md). Абзац-ответ нужен для AI Overview и ChatGPT.
+
+- Каждый факт стоит в одном месте. «Free», «no signup», «PNG», лимиты и обработка файла: в абзаце-ответе и в одном вопросе FAQ, больше нигде.
+- Советы помогают получить результат с первой попытки. Не советовать повторный запуск.
+- Не описывать очевидный интерфейс (кнопка Copy копирует).
+- Заголовки на живом английском: «How to remove a background», а не «How to remove background from image».
+- Американская орфография: color, prioritize.
+- Модели и провайдеров (Meta, fal.ai, OpenRouter и т.д.) называть только в FAQ, Privacy и About. В hero, абзаце-ответе и шагах писать «an outside AI provider» или «our GPU server».
+- Блок ограничений обязателен: что тул делает плохо и что проверить.
+
+Методика mictoo (docs/content-entities: keyword-rules.md, CHANGES.md, facts.md), перенесённая на textphoto. Факты: docs/content/facts.md, ключи: docs/content/briefs-tools.json. Структура страницы: память проекта «textphoto-tool-page-structure» (устарела, см. выше).
 
 ## Ключ страницы
 
@@ -11,10 +23,10 @@
 - Точная фраза 8-15 раз на 1000 слов основного текста, не выше 20. Варианты ещё 5-10 на 1000.
 - Title и name: ключ целиком, name начинается с «Free AI» (у CSS-эффектов без «AI»).
 - Первые 120 слов (H1, подзаголовок, строки под ним): 2 вхождения.
-- H2/H3: 3-5 заголовков с ключом или вариантом: how it works («How to …»), why use, use cases, FAQ, CTA.
-- FAQ: 8-10 вопросов, 3-5 с ключом, формулировки как запросы («Is this … free?», «Can I … on my phone?»).
-- Не больше одного вхождения в предложении, без повтора в соседних предложениях.
+- H2/H3: 3-5 заголовков с ключом или вариантом: шаги, ограничения, сценарии, советы, FAQ.
 - Абзац-ответ 45-60 слов под тулом: что делает, бесплатно ли и с какими лимитами, нужен ли вход, что с файлом.
+- FAQ: 7-8 вопросов, 3-5 с ключом, формулировки как запросы («Is this … free?», «Can I … on my phone?»).
+- Не больше одного вхождения в предложении, без повтора в соседних предложениях.
 
 ## Что проверять по фактам (content-entities)
 

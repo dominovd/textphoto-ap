@@ -3,7 +3,6 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { tools } from "@/lib/tools";
 import { ToolIcon } from "@/lib/tool-icons";
-import { NAV_CATEGORIES } from "@/lib/nav";
 import { HOME_COPY as C } from "@/lib/home-copy";
 import { HERO_PAIR, PET_IMAGES, POSSIBILITY_PAIRS } from "@/lib/home-media";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
@@ -17,16 +16,6 @@ export const metadata: Metadata = {
 };
 
 const EDITOR = "/enhance/ai-image-editor";
-
-/** Card titles: the registry names start with "Free AI", which reads badly in a grid. */
-const CARD_NAMES: Record<string, string> = {
-  "ai-image-editor": "AI Photo Editor",
-  "photo-upscaler": "Photo Upscaler",
-  "image-to-text": "Image to Text (OCR)",
-  "ai-text-effect": "AI Text Effect Generator",
-  "photo-colorizer": "Photo Colorizer",
-  "background-remover": "Background Remover",
-};
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -67,10 +56,6 @@ const jsonLd = {
 };
 
 export default function Home() {
-  const toolCards = C.tools.cards
-    .map((c) => ({ ...c, tool: tools.find((t) => t.slug === c.slug) }))
-    .filter((c) => c.tool);
-
   return (
     <>
       <script
@@ -82,10 +67,7 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pt-10 lg:pb-14">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-stone-500">
-              {C.eyebrow}
-            </p>
-            <h1 className="mt-2 font-display text-[32px] font-bold leading-[1.1] tracking-tight text-stone-900 sm:text-5xl">
+            <h1 className="font-display text-[32px] font-bold leading-[1.1] tracking-tight text-stone-900 sm:text-5xl">
               {C.h1}
             </h1>
             <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-stone-600 sm:text-[17px]">
@@ -98,6 +80,18 @@ export default function Home() {
             <div className="mt-5">
               <HeroUpload />
             </div>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-medium">
+              {C.otherTasks.map(({ slug, label }) => {
+                const t = tools.find((x) => x.slug === slug)!;
+                return (
+                  <li key={slug}>
+                    <Link href={`/${t.category}/${slug}`} className="text-brand-700 hover:underline">
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
             <p className="mt-5 text-[15px] leading-relaxed text-stone-600">{C.answer}</p>
           </div>
 
@@ -177,8 +171,11 @@ export default function Home() {
             </Link>
           </div>
           <div className="flex items-end justify-center gap-4">
-            <div className="w-[62%] max-w-xs rounded-md bg-gradient-to-br from-[#c9a35c] via-[#a77d36] to-[#7a5520] p-2.5 shadow-xl">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-sm">
+            <Link
+              href={PET_IMAGES.main.href}
+              className="block w-[62%] max-w-xs rounded-md bg-gradient-to-br from-[#c9a35c] via-[#a77d36] to-[#7a5520] p-2.5 shadow-xl"
+            >
+              <span className="relative block aspect-[4/5] overflow-hidden rounded-sm">
                 <Image
                   src={PET_IMAGES.main.src}
                   alt={PET_IMAGES.main.alt}
@@ -186,13 +183,17 @@ export default function Home() {
                   sizes="(min-width: 768px) 320px, 60vw"
                   className="object-cover"
                 />
-              </div>
-            </div>
+              </span>
+            </Link>
             <div className="flex w-[28%] max-w-[140px] flex-col gap-3">
               {PET_IMAGES.side.map((img) => (
-                <div key={img.src} className="relative aspect-square overflow-hidden rounded-xl border-4 border-white shadow-md">
+                <Link
+                  key={img.src}
+                  href={img.href}
+                  className="relative block aspect-square overflow-hidden rounded-xl border-4 border-white shadow-md"
+                >
                   <Image src={img.src} alt={img.alt} fill sizes="140px" className="object-cover" />
-                </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -222,18 +223,20 @@ export default function Home() {
         </div>
 
         <div className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {toolCards.map(({ slug, desc, tool }) => (
+          {C.tools.order
+            .flatMap((s) => tools.filter((t) => t.slug === s))
+            .map(({ slug, category, label, cardDescription }) => (
             <Link
               key={slug}
-              href={`/${tool!.category}/${slug}`}
+              href={`/${category}/${slug}`}
               className="group flex items-center gap-4 rounded-xl border border-stone-200 bg-white p-4 transition hover:border-brand-300 hover:shadow-sm"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-[22px] text-stone-700">
                 <ToolIcon slug={slug} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-semibold text-stone-900">{CARD_NAMES[slug]}</span>
-                <span className="block text-[14px] text-stone-500">{desc}</span>
+                <span className="block text-[16px] font-semibold text-stone-900">{label}</span>
+                <span className="block text-[14px] text-stone-500">{cardDescription}</span>
               </span>
               <span className="text-stone-400 transition group-hover:translate-x-0.5 group-hover:text-brand-700" aria-hidden="true">
                 →
@@ -242,39 +245,6 @@ export default function Home() {
           ))}
         </div>
 
-        <h3 className="mt-10 font-display text-[20px] font-bold">{C.tools.categoriesTitle}</h3>
-        <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-4">
-          {NAV_CATEGORIES.map((c) => (
-            <li key={c.slug}>
-              <Link
-                href={c.href}
-                className="flex items-center justify-between border-b border-stone-200 py-2.5 text-[15px] text-stone-700 hover:text-brand-700"
-              >
-                {c.label} <span aria-hidden="true">→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Steps */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <h2 className="font-display text-[26px] font-bold leading-tight tracking-tight sm:text-4xl">
-          {C.steps.title}
-        </h2>
-        <ol className="mt-6 grid gap-5 md:grid-cols-3">
-          {C.steps.items.map((s, i) => (
-            <li key={s.title} className="flex items-start gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 font-display text-[16px] font-bold text-brand-700">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span>
-                <span className="block text-[17px] font-semibold">{s.title}</span>
-                <span className="block text-[15px] text-stone-600">{s.text}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
       </section>
 
       {/* FAQ */}
@@ -301,18 +271,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <div className="flex flex-col items-start gap-4 rounded-2xl bg-brand-50 px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-10">
-          <h2 className="font-display text-[22px] font-bold leading-tight sm:text-3xl">{C.cta.title}</h2>
-          <Link
-            href={EDITOR}
-            className="rounded-lg bg-brand-600 px-6 py-3 text-[16px] font-semibold text-white hover:bg-brand-700"
-          >
-            {C.cta.button}
-          </Link>
-        </div>
-      </section>
     </>
   );
 }

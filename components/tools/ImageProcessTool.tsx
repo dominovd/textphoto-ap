@@ -10,6 +10,7 @@ export type ImageProcessConfig = {
   buttonLabel: string;
   loadingLabel: string;
   resultLabel: string;
+  emptyLabel: string;
   downloadFilename: string;
   /** What the tool does — shown in the input panel as a tip box */
   tip?: string;
@@ -42,7 +43,7 @@ export default function ImageProcessTool({
     const f = e.target.files?.[0];
     if (!f) return;
     if (f.size > 10 * 1024 * 1024) {
-      setError("Image too large — max 10 MB");
+      setError("Image is over 10 MB. Choose a smaller one.");
       return;
     }
     setError("");
@@ -166,13 +167,13 @@ export default function ImageProcessTool({
 
         {!resultUrl && !loading && (
           <div className="flex-1 flex items-center justify-center min-h-[400px] text-slate-400 text-sm text-center">
-            Upload a photo and hit process.
+            {config.emptyLabel}
           </div>
         )}
 
         {loading && (
           <div className="flex-1 flex items-center justify-center min-h-[400px] text-slate-400 text-sm animate-pulse text-center">
-            {config.loadingLabel}… this may take 20-60 sec.
+            {config.loadingLabel}… usually under 15 seconds.
           </div>
         )}
 
@@ -204,21 +205,23 @@ export const COLORIZE_CONFIG: ImageProcessConfig = {
   icon: "🎨",
   uploadHint: "Black-and-white photos work best",
   buttonLabel: "Colorize →",
-  loadingLabel: "Adding colour",
-  resultLabel: "Colorized photo",
+  loadingLabel: "Adding color",
+  resultLabel: "Your colorized photo",
+  emptyLabel: "Your colorized photo will appear here.",
   downloadFilename: "textphoto-colorized",
-  tip: "Best with classic B&W photos. Modern colour photos work too — useful for restoring faded ones.",
+  tip: "The colors are a guess. Clothes, skin tones and backgrounds may differ from the real scene.",
   transparentResult: false,
 };
 
 export const CARTOON_CONFIG: ImageProcessConfig = {
   endpoint: "/api/cartoon",
   icon: "🎭",
-  uploadHint: "Faces, pets, products all work",
-  buttonLabel: "Cartoonify →",
+  uploadHint: "One clear face or a single object works best",
+  buttonLabel: "Create cartoon →",
   loadingLabel: "Drawing the cartoon",
-  resultLabel: "Cartoonified photo",
+  resultLabel: "Your cartoon",
+  emptyLabel: "Your cartoon will appear here.",
   downloadFilename: "textphoto-cartoon",
-  tip: "AI redraws your photo in cartoon style. Best with clear, well-lit subjects.",
+  tip: "There is one cartoon style. Crop to one face or object and use even light.",
   transparentResult: false,
 };

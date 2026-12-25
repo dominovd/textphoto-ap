@@ -132,7 +132,7 @@ export async function checkImageGenRateLimit(
       status: 503,
       reason: "global",
       error:
-        "Today's free AI image generations are used up across the whole site. Resets at 00:00 UTC. Our other tools (captions, OCR, text effects) still work.",
+        "Today's free AI image generations are used up across the whole site. Resets at 00:00 UTC. Our other photo tools and Neon Text still work.",
       retryAfter: Math.max(1, Math.ceil((g.reset - Date.now()) / 1000)),
     };
   }
@@ -240,7 +240,7 @@ export async function checkRateLimit(
       status: 503,
       reason: "global",
       error:
-        "Today's free AI generations are used up across the whole site. Resets at 00:00 UTC. Our text-effect tools (fire, neon, bubble, …) still work — no AI required.",
+        "Today's free AI generations are used up across the whole site. Resets at 00:00 UTC. Neon Text still works, it needs no AI.",
       retryAfter: Math.max(1, Math.ceil((g.reset - Date.now()) / 1000)),
     };
   }

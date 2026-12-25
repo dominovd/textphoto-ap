@@ -41,6 +41,7 @@ export const POSSIBILITY_PAIRS: BeforeAfter[] = [
 export const EDITOR_EXAMPLES = [
   {
     id: "dog",
+    label: "Put the dog in a park",
     src: "/home/example-1.webp",
     alt: "Example photo of a dog",
     prompt:
@@ -48,6 +49,7 @@ export const EDITOR_EXAMPLES = [
   },
   {
     id: "portrait",
+    label: "Studio background",
     src: "/home/example-2.webp",
     alt: "Example portrait photo",
     prompt:
@@ -55,6 +57,7 @@ export const EDITOR_EXAMPLES = [
   },
   {
     id: "house",
+    label: "Remove the trash bin",
     src: "/home/example-3.webp",
     alt: "Example photo of a house",
     prompt:
@@ -66,9 +69,9 @@ export type EditorExampleId = (typeof EDITOR_EXAMPLES)[number]["id"];
 
 /** Pet block: one framed portrait + two small ones (real pet-portrait outputs, 800×800). */
 export const PET_IMAGES = {
-  main: { src: "/home/pet-main.webp", alt: "Dog as a Renaissance painting" },
+  main: { src: "/home/pet-main.webp", alt: "Dog as a Renaissance painting", href: "/pet/ai-pet-portrait-generator?style=renaissance-painting" },
   side: [
-    { src: "/home/pet-side-1.webp", alt: "Dog as an astronaut" },
-    { src: "/home/pet-side-2.webp", alt: "Dog as a medieval knight" },
+    { src: "/home/pet-side-1.webp", alt: "Dog as an astronaut", href: "/pet/ai-pet-portrait-generator?style=astronaut" },
+    { src: "/home/pet-side-2.webp", alt: "Dog as a medieval knight", href: "/pet/ai-pet-portrait-generator?style=medieval-knight" },
   ],
 };

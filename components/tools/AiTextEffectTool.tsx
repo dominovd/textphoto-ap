@@ -9,6 +9,7 @@ import {
   getStylePreviewUrl,
 } from "@/lib/text-effect-styles";
 import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
+import { fetchPng } from "@/lib/download-png";
 
 // Outer wrapper — required so useSearchParams() (inside Inner) is wrapped
 // in a Suspense boundary for static prerendering.
@@ -139,7 +140,7 @@ function AiTextEffectInner({
   async function onShareTwitter() {
     const url = await ensureShared();
     if (!url) return;
-    const tweet = `Made this with @textphoto.app — type a word, get a cinematic AI text effect: ${url}`;
+    const tweet = `Made this with @textphoto.app: type a word, get a cinematic AI text effect ${url}`;
     window.open(
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}`,
       "_blank",
@@ -150,7 +151,7 @@ function AiTextEffectInner({
   async function onShareReddit() {
     const url = await ensureShared();
     if (!url) return;
-    const title = `"${text}" in ${style.name} — AI text effect (free, no signup)`;
+    const title = `"${text}" in ${style.name}, AI text effect (free, no signup)`;
     window.open(
       `https://reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`,
       "_blank",
@@ -186,8 +187,7 @@ function AiTextEffectInner({
   async function onDownload() {
     if (!resultUrl) return;
     try {
-      const res = await fetch(resultUrl);
-      const blob = await res.blob();
+      const blob = await fetchPng(resultUrl);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

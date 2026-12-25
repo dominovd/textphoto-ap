@@ -3,6 +3,13 @@
 import { useState } from "react";
 import { UploadAffordance } from "@/lib/tool-icons";
 
+/** Result size. Same caps as gpu-worker: input 2048 px, output 4096 px on the long side. */
+function outputSize({ w, h }: { w: number; h: number }, scale: 2 | 4): string {
+  const maxInput = Math.min(2048, 4096 / scale);
+  const shrink = Math.min(1, maxInput / Math.max(w, h));
+  return `${Math.round(w * shrink) * scale} × ${Math.round(h * shrink) * scale}`;
+}
+
 export default function UpscaleTool() {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
@@ -12,13 +19,13 @@ export default function UpscaleTool() {
   const [scale, setScale] = useState<2 | 4>(2);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
-  const [originalDims, setOriginalDims] = useState<string>("");
+  const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (!f) return;
     if (f.size > 10 * 1024 * 1024) {
-      setError("Image too large — max 10 MB");
+      setError("Image is over 10 MB. Choose a smaller one.");
       return;
     }
     setError("");
@@ -28,7 +35,7 @@ export default function UpscaleTool() {
     setResultUrl("");
     // Get dimensions
     const img = new Image();
-    img.onload = () => setOriginalDims(`${img.naturalWidth}×${img.naturalHeight}`);
+    img.onload = () => setDims({ w: img.naturalWidth, h: img.naturalHeight });
     img.src = url;
   }
 
@@ -95,8 +102,10 @@ export default function UpscaleTool() {
                 alt={file?.name || "preview"}
                 className="max-h-56 mx-auto rounded-lg"
               />
-              {originalDims && (
-                <p className="text-xs text-slate-500 mt-2">{originalDims}</p>
+              {dims && (
+                <p className="text-xs text-slate-500 mt-2">
+                  {dims.w} × {dims.h} px → {outputSize(dims, scale)} px
+                </p>
               )}
             </>
           ) : (
@@ -107,7 +116,7 @@ export default function UpscaleTool() {
                 <span className="text-brand-600 font-medium">browse</span>
               </p>
               <p className="text-xs text-slate-400 mt-1">
-                Up to 10 MB. Works best with small or blurry images.
+                Up to 10 MB. Works best with small images.
               </p>
             </>
           )}
@@ -135,14 +144,14 @@ export default function UpscaleTool() {
                 : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
             }`}
           >
-            4× (sharper)
+            4× (larger)
           </button>
         </div>
 
         <div className="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-600 leading-relaxed">
-          <strong className="text-slate-900">Tip:</strong> 2× is good for most
-          uploads and finishes in ~5-10 sec. 4× is better for very small or
-          blurry inputs but takes 15-30 sec.
+          <strong className="text-slate-900">Tip:</strong> use 4× when the
+          longest side is under about 1000 px, 2× for the rest. Large photos gain
+          little: the result is capped at 4096 px.
         </div>
 
         {error && (

@@ -7,6 +7,8 @@ export type Category = {
   icon: string;
   gradient: string; // tailwind gradient classes
   count: number;
+  /** Helps choose between the tools of the category. */
+  note?: string;
 };
 
 const RAW_CATEGORIES: Omit<Category, "count">[] = [
@@ -40,10 +42,11 @@ const RAW_CATEGORIES: Omit<Category, "count">[] = [
   },
   {
     slug: "enhance",
-    name: "Photo enhancement",
-    description: "AI photo editor, background remover, upscaler, colorizer, photo to cartoon",
+    name: "Photo editing",
+    description: "Edit with words, remove a background, upscale, colorize or turn a photo into a cartoon.",
     icon: "🖼️",
     gradient: "from-purple-500 to-fuchsia-500",
+    note: "Start with the AI Photo Editor when you want a new scene or a change you can describe. Use Background Remover for a transparent cut-out, Photo Upscaler for a small file, Photo Colorizer for black and white, and Photo to Cartoon for a drawn look. The editor has its own quota. The other four share one.",
   },
 ];
 

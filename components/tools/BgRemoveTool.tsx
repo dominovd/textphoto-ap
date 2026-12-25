@@ -22,7 +22,7 @@ export default function BgRemoveTool() {
     const f = e.target.files?.[0];
     if (!f) return;
     if (f.size > 10 * 1024 * 1024) {
-      setError("Image too large — max 10 MB");
+      setError("Image is over 10 MB. Choose a smaller one.");
       return;
     }
     setError("");
@@ -118,9 +118,9 @@ export default function BgRemoveTool() {
         </label>
 
         <div className="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-600 leading-relaxed">
-          <strong className="text-slate-900">Works on:</strong> people,
-          products, animals, food, objects. Output is a transparent PNG you can
-          drop into any design.
+          <strong className="text-slate-900">Tip:</strong> pick a photo
+          where the subject stands out from the background. Hair, fur and glass
+          are the hardest edges.
         </div>
 
         {error && (

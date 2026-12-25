@@ -1,7 +1,7 @@
 /**
- * Homepage copy (redesign 2026-12-10).
+ * Homepage copy (2026-12-26).
  *
- * Draft: DeepSeek (scripts/home-copy-draft.mjs), edited by hand.
+ * Draft: DeepSeek (scripts/tools-copy-draft.mjs site), edited by hand.
  * Keyword and placement rules: docs/content/home-keyword-brief.md.
  * Every claim must match docs/content/facts.md.
  * Exact phrase: "AI photo tools". "AI photo editor" belongs to
@@ -9,93 +9,79 @@
  */
 
 export const HOME_COPY = {
-  metaTitle: "AI Photo Tools: Free Photo Editor and Pet Portraits",
+  metaTitle: "AI Photo Tools: Edit, Upscale, Colorize and Cut Out",
   metaDescription:
-    "Free AI photo tools in your browser. Edit a photo with words, make pet portraits, remove backgrounds and create text effects. No account, no signup, PNG downloads.",
+    "Nine AI photo tools with no signup: edit a photo with words, remove a background, upscale, colorize, make pet portraits or copy text from an image.",
 
-  eyebrow: "Your everyday photo studio",
-  h1: "Free AI photo tools. Your photo, reimagined.",
+  h1: "Free AI photo tools. Edit a photo with words.",
   subtitle:
-    "Describe an edit in plain words and get a new image. Start with the AI photo editor, or make a pet portrait and pull text from a photo.",
+    "Tell the AI photo editor what to change and what to keep. Try \"Make the sweater dark green. Keep the face and background unchanged.\"",
   heroPrompt: "Give it a sunlit studio background",
+  uploadLabel: "Choose a photo for the editor",
+  uploadTerms: ["1 edit an hour, 3 a day", "No signup", "PNG without a watermark"],
+  uploadProcessing: "Photos go to an outside AI provider for processing.",
+  otherTasks: [
+    { slug: "background-remover", label: "Remove a background" },
+    { slug: "ai-pet-portrait-generator", label: "Create a pet portrait" },
+    { slug: "image-to-text", label: "Extract text" },
+  ],
   answer:
-    "TextPhoto is a set of free AI photo tools that work in your browser. Upload a photo or type a prompt, then download the result as a PNG with no watermark. No account, no signup. AI image tools give up to 3 results a day and 1 an hour. Photos for them go to the model provider for processing.",
+    "TextPhoto is a set of nine AI photo tools that need no account. The editor, pet portraits and AI text effects share 1 generation an hour and 3 a day. The background remover, upscaler, colorizer, cartoon tool and image to text allow 3 runs an hour each, up to 10 a day together. Neon Text has no limit.",
 
   possibilities: {
-    title: "What these AI tools for photos can do",
-    subtitle: "You type what you want, and the model changes the picture.",
+    title: "What you can change in a photo",
+    subtitle: "Three edits made with the AI photo editor, one request each.",
     cards: [
-      {
-        title: "Change backgrounds",
-        text: "Swap a messy room for a clean studio backdrop or a sunlit street.",
-      },
-      {
-        title: "Remove unwanted objects",
-        text: "Describe the thing you want gone, and it disappears from the frame.",
-      },
-      {
-        title: "Restyle your photos",
-        text: "Turn a portrait into a pencil sketch, change a color or add sunglasses.",
-      },
+      { title: "Change a background", text: "Swap a messy room for a studio backdrop or a sunlit street." },
+      { title: "Remove an object", text: "Name the thing you want gone and what should stay in its place." },
+      { title: "Change clothing color", text: "Recolor a sweater and keep the face and pose as they are." },
     ],
     link: "Open the AI photo editor",
   },
 
   pet: {
-    title: "Your pet. A portrait worth keeping.",
+    title: "One pet photo, 12 portrait styles",
     subtitle:
-      "One photo, 12 styles from Renaissance painting to astronaut. The model keeps your pet's face, breed and fur color.",
+      "From astronaut to Renaissance painting. The model aims to keep your pet's face, breed and fur color, but small markings may vary.",
     cta: "Create a pet portrait",
   },
 
   tools: {
-    title: "More free online photo tools",
-    subtitle: "Every tool on the list works without signup.",
-    cards: [
-      { slug: "ai-image-editor", desc: "Edit a photo with words" },
-      { slug: "photo-upscaler", desc: "Make a small photo larger and sharper" },
-      { slug: "image-to-text", desc: "Pull text out of a photo" },
-      { slug: "ai-text-effect", desc: "Neon, gold and fire text as images" },
-      { slug: "photo-colorizer", desc: "Add color to black and white photos" },
-      { slug: "background-remover", desc: "Cut the subject from the background" },
-    ],
-    categoriesTitle: "Browse all AI photo tools by category",
-  },
-
-  steps: {
-    title: "How our AI photo tools work",
-    items: [
-      { title: "Upload a photo", text: "Pick a JPG, PNG or WebP up to 10 MB." },
-      { title: "Describe your idea", text: "Type the edit in plain words, or pick a preset." },
-      { title: "Download the result", text: "Get a PNG with no watermark in seconds." },
+    title: "All AI photo tools",
+    subtitle: "Pick a tool by task. None of them needs an account.",
+    /** Card order: most used first (/admin/stats, December 2026). */
+    order: [
+      "ai-image-editor",
+      "background-remover",
+      "image-to-text",
+      "photo-colorizer",
+      "photo-upscaler",
+      "ai-text-effect",
+      "ai-pet-portrait-generator",
+      "photo-to-cartoon",
+      "neon",
     ],
   },
 
   faq: {
-    title: "Questions about these AI photo tools",
+    title: "AI photo tools FAQ",
     items: [
       {
-        q: "What can I do with these AI photo tools?",
-        a: "Edit a photo by describing the change, make a pet portrait in 12 styles, pull text out of an image and make text effects. Each tool has its own page with the details.",
+        q: "Are these AI photo tools free?",
+        a: "Yes, and there is no paid plan. Each tool has a limit per person, because every run costs us money. Neon Text is the exception: it works on your device and has no limit.",
       },
       {
-        q: "Do I need an account?",
-        a: "No. Every tool works in the browser with no account and no signup. There is no paid plan yet, so nothing is locked behind a login.",
+        q: "How do the limits work?",
+        a: "There are two groups. The AI Photo Editor, Pet Portraits and AI Text Effects share 1 generation an hour and 3 a day. Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 3 runs an hour each, and 7 an hour or 10 a day together. A run counts when it starts.",
       },
       {
-        q: "Are the AI photo tools free, and what are the limits?",
-        a: "Yes, they are free. AI image tools allow up to 3 results a day and 1 an hour per person. Image to text allows 3 runs an hour and 10 a day in total. CSS text effects have no limit.",
+        q: "Where do my photos go?",
+        a: "Photos for the editor and pet portraits go to Meta or, as a backup, fal.ai. Background removal, upscaling, colorizing and cartoons run on our GPU server, with fal.ai or Replicate as a backup, and temporary copies are normally deleted within 48 hours. Image to Text sends the picture to Anthropic's model through OpenRouter. The About page lists the models.",
       },
       {
-        q: "Can I make a pet portrait as a gift?",
-        a: "Yes. Upload one pet photo, pick a style such as Renaissance painting or astronaut, and download the PNG. There is no printing or shipping yet, so you print it yourself.",
-      },
-      {
-        q: "What happens to my photo after I upload it?",
-        a: "Photos for the AI image tools are sent to the model provider, fal.ai, for processing. Background removal, upscaling and colorizing run on our own server, where files are deleted after 1 day. Shared links live 90 days and carry a small textphoto.app watermark.",
+        q: "Do the AI photo tools add a watermark?",
+        a: "No. Downloads have no watermark. Only a public link you create in AI Text Effects shows the image with a small textphoto.app mark, and that link works for 90 days.",
       },
     ],
   },
-
-  cta: { title: "Make something from your next photo.", button: "Edit a photo" },
 };

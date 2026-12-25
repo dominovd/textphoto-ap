@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { savePhotoForTool } from "@/lib/photo-handoff";
 import { EDITOR_EXAMPLES } from "@/lib/home-media";
+import { HOME_COPY as C } from "@/lib/home-copy";
 
 const EDITOR_PATH = "/enhance/ai-image-editor";
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -47,6 +48,7 @@ export default function HeroUpload() {
 
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 shadow-sm">
+      <p className="mb-3 text-center text-[15px] font-semibold text-stone-900">{C.uploadLabel}</p>
       <input
         ref={galleryRef}
         type="file"
@@ -80,14 +82,14 @@ export default function HeroUpload() {
         }`}
       >
         <UploadGlyph />
-        <p className="mt-2 text-[15px] text-stone-700">Drop your photo here</p>
+        <p className="mt-2 text-[15px] text-stone-700">Drop a photo here</p>
         <button
           type="button"
           disabled={busy}
           onClick={() => galleryRef.current?.click()}
           className="mt-4 w-full max-w-xs rounded-lg bg-brand-600 px-5 py-3 text-[15px] font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
         >
-          {busy ? "Opening the editor…" : "Upload a photo"}
+          {busy ? "Opening the editor…" : "Choose a photo to edit"}
         </button>
         <p className="mt-3 text-[13px] text-stone-500">
           JPG, PNG or WebP · Up to 10 MB
@@ -144,21 +146,21 @@ export default function HeroUpload() {
               className="aspect-square w-full object-cover transition group-hover:scale-105"
               loading="lazy"
             />
+            <span className="block px-2 py-1.5 text-center text-[12px] leading-tight text-stone-700">{ex.label}</span>
           </Link>
         ))}
       </div>
 
       <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] text-stone-600">
-        <li className="flex items-center gap-1.5">
-          <CheckGlyph /> No signup
-        </li>
-        <li className="flex items-center gap-1.5">
-          <CheckGlyph /> 3 free edits a day
-        </li>
-        <li className="flex items-center gap-1.5">
-          <CheckGlyph /> No watermark
-        </li>
+        {C.uploadTerms.map((t) => (
+          <li key={t} className="flex items-center gap-1.5">
+            <CheckGlyph /> {t}
+          </li>
+        ))}
       </ul>
+      <p className="mt-3 text-center text-[13px] text-stone-500">{C.uploadProcessing}{" "}
+        <Link href="/privacy" className="underline underline-offset-2">Privacy</Link>
+      </p>
     </div>
   );
 }

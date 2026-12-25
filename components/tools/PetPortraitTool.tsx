@@ -10,6 +10,7 @@ import {
   getPetStylePreviewUrl,
 } from "@/lib/pet-portrait-styles";
 import { UploadAffordance } from "@/lib/tool-icons";
+import { fetchPng } from "@/lib/download-png";
 
 // Outer wrapper — Suspense around useSearchParams() (Next 15 requirement
 // for static prerendering).
@@ -63,7 +64,7 @@ function PetPortraitInner({
     const f = e.target.files?.[0];
     if (!f) return;
     if (f.size > 10 * 1024 * 1024) {
-      setError("Photo too large — max 10 MB");
+      setError("Photo is over 10 MB. Choose a smaller one.");
       return;
     }
     setError("");
@@ -108,8 +109,7 @@ function PetPortraitInner({
   async function onDownload() {
     if (!resultUrl) return;
     try {
-      const res = await fetch(resultUrl);
-      const blob = await res.blob();
+      const blob = await fetchPng(resultUrl);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -143,12 +143,11 @@ function PetPortraitInner({
     ) {
       try {
         // Try sharing the file itself (works on iOS/Android with share target)
-        const res = await fetch(resultUrl);
-        const blob = await res.blob();
+        const blob = await fetchPng(resultUrl);
         const fileToShare = new File(
           [blob],
           `pet-${styleId}.png`,
-          { type: blob.type || "image/png" },
+          { type: "image/png" },
         );
         const nav = navigator as Navigator & {
           canShare?: (data: { files?: File[] }) => boolean;
@@ -157,7 +156,7 @@ function PetPortraitInner({
           await navigator.share({
             files: [fileToShare],
             title: `My pet as a ${style.name}`,
-            text: "Made with textphoto.app — free AI pet portrait generator",
+            text: "Made with textphoto.app, free AI pet portrait generator",
           });
           return;
         }

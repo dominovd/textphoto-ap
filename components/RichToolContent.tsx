@@ -1,64 +1,14 @@
-import Image from "next/image";
-import Link from "next/link";
 import type { RichContent } from "@/lib/rich-content";
 
-/**
- * Premium tool landing page sections — for tools that have a rich-content
- * entry in lib/rich-content.ts. Mirrors the structure proven on competitor
- * tool pages: gallery + how it works + why use + use cases + pro tips + CTA.
- */
-
-export default function RichToolContent({
-  content,
-}: {
-  content: RichContent;
-}) {
+/** Steps, limitations, use cases and tips under the examples of a tool page. */
+export default function RichToolContent({ content }: { content: RichContent }) {
   return (
-    <div className="mt-16 space-y-20">
-      {content.gallery && <GallerySection gallery={content.gallery} />}
+    <div className="mt-16 space-y-16">
       <HowItWorksSection data={content.howItWorks} />
-      <WhyUseSection data={content.whyUse} />
+      <LimitationsSection data={content.limitations} />
       <UseCasesSection data={content.useCases} />
       <ProTipsSection data={content.proTips} />
-      <CtaSection data={content.cta} />
     </div>
-  );
-}
-
-// -----------------------------------------------------------------------------
-
-function GallerySection({
-  gallery,
-}: {
-  gallery: NonNullable<RichContent["gallery"]>;
-}) {
-  return (
-    <section>
-      <SectionHeader title={gallery.title} subtitle={gallery.subtitle} />
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4">
-        {gallery.items.map((item, i) => (
-          <figure
-            key={i}
-            className="group rounded-2xl overflow-hidden border border-slate-200 bg-white hover:shadow-lg transition"
-          >
-            <div className="aspect-[16/9] relative bg-slate-100 overflow-hidden">
-              <Image
-                src={item.src}
-                alt={item.alt}
-                fill
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px"
-                className="object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            {item.caption && (
-              <figcaption className="p-3 text-xs text-slate-600 font-medium border-t border-slate-100">
-                {item.caption}
-              </figcaption>
-            )}
-          </figure>
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -94,26 +44,18 @@ function HowItWorksSection({
 
 // -----------------------------------------------------------------------------
 
-function WhyUseSection({ data }: { data: RichContent["whyUse"] }) {
+function LimitationsSection({ data }: { data: RichContent["limitations"] }) {
   return (
     <section>
       <SectionHeader title={data.title} />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {data.features.map((f, i) => (
-          <div
-            key={i}
-            className="bg-white rounded-2xl border border-slate-200 p-6 hover:border-brand-300 transition"
-          >
-            <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" className="mb-3 text-brand-600" aria-hidden="true">
-              <path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0ZM232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88 88.1 88.1 0 0 0 88-88Z" />
-            </svg>
-            <h3 className="font-semibold mb-1.5">{f.title}</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              {f.description}
-            </p>
+      <dl className="mx-auto max-w-3xl divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-6">
+        {data.items.map((it) => (
+          <div key={it.title} className="py-4 sm:grid sm:grid-cols-[200px_1fr] sm:gap-6">
+            <dt className="font-semibold text-slate-900">{it.title}</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-slate-600 sm:mt-0.5">{it.description}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </section>
   );
 }
@@ -203,40 +145,8 @@ function renderInlineBold(text: string): React.ReactNode[] {
 
 // -----------------------------------------------------------------------------
 
-function CtaSection({ data }: { data: RichContent["cta"] }) {
+function SectionHeader({ title }: { title: string }) {
   return (
-    <section>
-      <div className="rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800 p-8 sm:p-12 text-center">
-        <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3">
-          {data.headline}
-        </h2>
-        <p className="text-brand-100 text-sm sm:text-base mb-6 max-w-2xl mx-auto">
-          {data.subline}
-        </p>
-        <Link
-          href="#tool-top"
-          className="inline-flex items-center px-6 py-3 rounded-xl bg-white text-brand-700 font-semibold text-sm hover:bg-brand-50 transition"
-        >
-          {data.buttonLabel || "Try it now →"}
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-// -----------------------------------------------------------------------------
-
-function SectionHeader({
-  title,
-  subtitle,
-}: {
-  title: string;
-  subtitle?: string;
-}) {
-  return (
-    <div className="mb-8 text-center max-w-3xl mx-auto">
-      <h2 className="text-2xl sm:text-3xl font-bold mb-2">{title}</h2>
-      {subtitle && <p className="text-slate-500 text-sm">{subtitle}</p>}
-    </div>
+    <h2 className="mx-auto mb-8 max-w-3xl text-center text-2xl font-bold sm:text-3xl">{title}</h2>
   );
 }

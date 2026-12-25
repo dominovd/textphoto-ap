@@ -47,7 +47,7 @@ export function textImageRegionBlocked(req: Request): boolean {
 }
 
 export const TEXT_REGION_BLOCKED_MESSAGE =
-  "AI text effects aren't available in your region yet. Try our free neon and fire text instead.";
+  "AI text effects aren't available in your region yet. Try our Neon Text Generator instead.";
 
 export const REGION_BLOCKED_MESSAGE =
-  "AI photo editing isn't available in your region yet. Try our free text effects and photo tools instead.";
+  "AI photo editing isn't available in your region yet. Try our other photo tools instead.";

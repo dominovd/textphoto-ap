@@ -15,9 +15,9 @@ export default function ToolCard({ tool }: { tool: Tool }) {
         <ToolIcon slug={tool.slug} />
       </div>
       <h3 className="font-semibold mb-1 group-hover:text-brand-700">
-        {tool.name}
+        {tool.label}
       </h3>
-      <p className="text-sm text-slate-500">{tool.shortDescription}</p>
+      <p className="text-sm text-slate-500">{tool.cardDescription}</p>
     </Link>
   );
 }

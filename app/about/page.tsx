@@ -45,10 +45,46 @@ export default function About() {
         handled.
       </p>
 
+      <h2>AI models we use</h2>
+      <ul>
+        <li>
+          <strong>AI Photo Editor and Pet Portraits</strong>: Muse Image by
+          Meta. Backup: Seedream v4 by ByteDance, hosted by fal.ai.
+        </li>
+        <li>
+          <strong>AI Text Effects</strong>: Muse Image by Meta. Backup: Nano
+          Banana by Google, hosted by fal.ai.
+        </li>
+        <li>
+          <strong>Background Remover</strong>: BiRefNet on our GPU server.
+        </li>
+        <li>
+          <strong>Photo Upscaler</strong>: Real-ESRGAN on our GPU server.
+        </li>
+        <li>
+          <strong>Photo Colorizer</strong>: DDColor on our GPU server.
+        </li>
+        <li>
+          <strong>Photo to Cartoon</strong>: AnimeGANv2 on our GPU server.
+        </li>
+        <li>
+          <strong>Image to Text</strong>: Claude Haiku 4.5 by Anthropic, through
+          OpenRouter.
+        </li>
+        <li>
+          <strong>Neon Text</strong>: no AI model, it is rendered in your
+          browser.
+        </li>
+      </ul>
+      <p>
+        If our GPU server is busy, fal.ai or Replicate handles the photo
+        instead.
+      </p>
+
       <h2>How the site is funded</h2>
       <p>
         The tools are free to use. Running AI models costs money, so we set
-        daily limits per person and plan to cover the costs with advertising.
+        limits per person and use advertising (Google AdSense) to cover the costs.
         We don&apos;t sell the photos you upload or
         give them to advertisers. Read more about{" "}
         <Link href="/privacy#ads">cookies and ads</Link>.
@@ -56,7 +92,7 @@ export default function About() {
 
       <h2>Get in touch</h2>
       <p>
-        Questions, feedback, partnership ideas, tool requests — email us at{" "}
+        Questions, feedback, partnership ideas, tool requests: email us at{" "}
         <a href="mailto:info@textphoto.app">info@textphoto.app</a>.
       </p>
     </PageShell>

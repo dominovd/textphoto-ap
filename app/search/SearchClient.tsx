@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Tool } from "@/lib/tools";
+import { matchesTool } from "@/lib/tool-search";
 import { ToolIcon, getToolIconColors } from "@/lib/tool-icons";
 
 type CategoryLite = { slug: string; name: string; gradient: string };
@@ -22,7 +23,6 @@ export default function SearchClient({
   const [query, setQuery] = useState(initialQ);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("popular");
-  const [onlyWorking, setOnlyWorking] = useState(false);
 
   // sync URL ?q=
   useEffect(() => {
@@ -32,34 +32,30 @@ export default function SearchClient({
     window.history.replaceState({}, "", url.toString());
   }, [query]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    let res = allTools.filter((t) => {
-      if (categoryFilter !== "all" && t.category !== categoryFilter)
-        return false;
-      if (onlyWorking && !t.component) return false;
-      if (!q) return true;
-      const blob = `${t.name} ${t.shortDescription} ${t.longDescription} ${t.category}`.toLowerCase();
-      return blob.includes(q);
-    });
-    res =
-      sort === "popular"
-        ? [...res].sort((a, b) => b.searchVolume - a.searchVolume)
-        : [...res].sort((a, b) => a.name.localeCompare(b.name));
-    return res;
-  }, [allTools, query, categoryFilter, sort, onlyWorking]);
-
   const categoryByslug = useMemo(() => {
     const m: Record<string, CategoryLite> = {};
     for (const c of allCategories) m[c.slug] = c;
     return m;
   }, [allCategories]);
 
+  const filtered = useMemo(() => {
+    let res = allTools.filter((t) => {
+      if (categoryFilter !== "all" && t.category !== categoryFilter)
+        return false;
+      return matchesTool(t, categoryByslug[t.category]?.name ?? "", query);
+    });
+    res =
+      sort === "popular"
+        ? [...res].sort((a, b) => b.searchVolume - a.searchVolume)
+        : [...res].sort((a, b) => (a.label ?? a.name).localeCompare(b.label ?? b.name));
+    return res;
+  }, [allTools, query, categoryFilter, sort, categoryByslug]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <h1 className="text-3xl font-bold mb-2">Search tools</h1>
       <p className="text-slate-500 text-sm mb-8">
-        {allTools.length} tools across {allCategories.length} categories
+        {allTools.length} tools, no account needed. Each one has an hourly and a daily limit, except Neon Text.
       </p>
 
       {/* Search bar */}
@@ -81,7 +77,7 @@ export default function SearchClient({
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by name, keyword, or category…"
+          placeholder="What do you want to do? For example, extract text"
           className="flex-1 bg-transparent outline-none text-base py-2"
         />
         {query && (
@@ -118,36 +114,19 @@ export default function SearchClient({
           <option value="alpha">Sort: A → Z</option>
         </select>
 
-        <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={onlyWorking}
-            onChange={(e) => setOnlyWorking(e.target.checked)}
-            className="accent-brand-600"
-          />
-          Only launched tools
-        </label>
-
         <span className="ml-auto text-xs text-slate-500">
           {filtered.length} {filtered.length === 1 ? "result" : "results"}
         </span>
       </div>
 
       {/* Results */}
-      {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-          <p className="text-slate-700 font-medium mb-2">No tools found</p>
-          <p className="text-slate-500 text-sm mb-4">
-            Try a different keyword or browse{" "}
-            <Link href="/" className="text-brand-600 hover:underline">
-              all categories
-            </Link>
-            .
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((t) => {
+      {filtered.length === 0 && (
+        <p className="mb-6 text-slate-700">
+          Nothing matches “{query}”. Here are all {allTools.length} tools.
+        </p>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {(filtered.length ? filtered : allTools).map((t) => {
             const cat = categoryByslug[t.category];
             const colors = getToolIconColors(t.category);
             return (
@@ -162,17 +141,12 @@ export default function SearchClient({
                   >
                     <ToolIcon slug={t.slug} />
                   </div>
-                  {t.component && (
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">
-                      Live
-                    </span>
-                  )}
                 </div>
                 <h3 className="font-semibold mb-1 group-hover:text-brand-700">
-                  {t.name}
+                  {t.label}
                 </h3>
                 <p className="text-sm text-slate-500 mb-3">
-                  {t.shortDescription}
+                  {t.cardDescription}
                 </p>
                 {cat && (
                   <span
@@ -188,7 +162,6 @@ export default function SearchClient({
             );
           })}
         </div>
-      )}
     </div>
   );
 }

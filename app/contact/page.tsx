@@ -4,7 +4,7 @@ import PageShell from "@/components/PageShell";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with TextPhoto — feedback, tool requests, partnerships, press. Email info@textphoto.app.",
+    "Get in touch with TextPhoto: feedback, tool requests, partnerships, press. Email info@textphoto.app.",
   alternates: { canonical: "https://textphoto.app/contact" },
 };
 
@@ -36,24 +36,27 @@ export default function Contact() {
           <a href="mailto:info@textphoto.app">info@textphoto.app</a>
         </p>
         <p>
-          We try to reply within 1–2 business days. For tool requests, please
-          include a brief description and a link to a similar tool if it exists
-          — it helps us prioritise.
+          We try to reply within 1 to 2 business days. For tool requests, please
+          include a brief description and a link to a similar tool if it exists.
+          It helps us prioritize.
         </p>
 
         <h2>What to email us about</h2>
         <ul>
-          <li>Bug reports or broken tools</li>
+          <li>
+            Bug reports: name the tool, the file format and size, and the error
+            text. Please do not attach personal photos.
+          </li>
           <li>Requests for new tools</li>
           <li>Partnership and integration ideas</li>
           <li>Press and media</li>
           <li>Privacy or data deletion requests</li>
         </ul>
 
-        <h2>Want to be notified about the API?</h2>
+        <h2>API waitlist</h2>
         <p>
-          Email us with the subject line &quot;API early access&quot; and
-          we&apos;ll add you to the launch list.
+          There is no public API yet. Email us with the subject line &quot;API
+          waitlist&quot; and we&apos;ll write when it opens.
         </p>
       </PageShell>
     </>

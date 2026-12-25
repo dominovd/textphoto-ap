@@ -23,6 +23,10 @@ export type Tool = {
     | "ai-image-edit"
     | null;
   faq: { q: string; a: string }[];
+  /** Short name for menus and cards, without "Free AI". */
+  label?: string;
+  /** One line for catalog cards (content/tool-copy.json). */
+  cardDescription?: string;
   /** 45-60 word answer paragraph under the tool (content/tool-copy.json). */
   answer?: string;
   /** Subtitle under H1 (content/tool-copy.json). */
@@ -360,15 +364,28 @@ const RAW_TOOLS: Tool[] = [
 
 ];
 
+/** Short names for cards, search and links. */
+const LABELS: Record<string, string> = {
+  "ai-image-editor": "AI Photo Editor",
+  "background-remover": "Background Remover",
+  "photo-upscaler": "Photo Upscaler",
+  "photo-colorizer": "Photo Colorizer",
+  "photo-to-cartoon": "Photo to Cartoon",
+  "ai-pet-portrait-generator": "Pet Portraits",
+  "ai-text-effect": "AI Text Effects",
+  "image-to-text": "Image to Text",
+  neon: "Neon Text",
+};
+
 /**
- * Page copy lives in content/tool-copy.json (rewrite 2026-12-10: DeepSeek
+ * Page copy lives in content/tool-copy.json (rewrite 2026-12-26: DeepSeek
  * drafts edited by hand, rules in docs/content/tool-copy-rules.md). It
  * overrides the registry's name, descriptions and FAQ for every tool it has.
  */
 type ToolCopy = {
   name: string;
   shortDescription: string;
-  longDescription: string;
+  cardDescription: string;
   heroSubtitle?: string;
   answer?: string;
   faq: { q: string; a: string }[];
@@ -382,9 +399,10 @@ export const tools: Tool[] = RAW_TOOLS.map((t) => {
     ...t,
     name: c.name,
     shortDescription: c.shortDescription,
-    longDescription: c.longDescription,
     heroSubtitle: c.heroSubtitle,
     answer: c.answer,
+    cardDescription: c.cardDescription,
+    label: LABELS[t.slug] ?? c.name,
     faq: c.faq,
   };
 });

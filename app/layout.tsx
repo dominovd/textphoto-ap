@@ -34,7 +34,7 @@ const jetbrains = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://textphoto.app"),
   title: {
-    default: "TextPhoto — Free AI tools for photo + text",
+    default: "TextPhoto: free AI tools for photos and text",
     template: "%s · TextPhoto",
   },
   description:
@@ -52,14 +52,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "TextPhoto",
-    title: "TextPhoto — Free AI tools for photo + text",
+    title: "TextPhoto: free AI tools for photos and text",
     description:
       "Photo editor, background remover, pet portraits, OCR and text effects. All free, all in one place.",
     url: "https://textphoto.app",
   },
   twitter: {
     card: "summary_large_image",
-    title: "TextPhoto — Free AI tools for photo + text",
+    title: "TextPhoto: free AI tools for photos and text",
     description: "Photo editor, background remover, pet portraits, OCR and text effects.",
   },
   robots: { index: true, follow: true },

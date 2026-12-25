@@ -97,7 +97,7 @@ export default function BeforeAfterSlider({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={beforeSrc}
-        alt={`${alt} — ${beforeLabel.toLowerCase()}`}
+        alt={`${alt}, ${beforeLabel.toLowerCase()}`}
         className={`${imgClass} pointer-events-none`}
         draggable={false}
       />
@@ -115,7 +115,7 @@ export default function BeforeAfterSlider({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={afterSrc}
-          alt={`${alt} — ${afterLabel.toLowerCase()}`}
+          alt={`${alt}, ${afterLabel.toLowerCase()}`}
           className={imgClass}
           draggable={false}
         />

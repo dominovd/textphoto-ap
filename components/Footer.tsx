@@ -9,6 +9,7 @@ const COLUMNS = [
       { href: "/enhance/background-remover", label: "Background Remover" },
       { href: "/enhance/photo-upscaler", label: "Photo Upscaler" },
       { href: "/enhance/photo-colorizer", label: "Photo Colorizer" },
+      { href: "/enhance/photo-to-cartoon", label: "Photo to Cartoon" },
       { href: "/pet/ai-pet-portrait-generator", label: "Pet Portraits" },
     ],
   },

@@ -1,30 +1,39 @@
-# TextPhoto product facts for copy (checked against code, 2026-12-10)
+# TextPhoto product facts for copy (checked against code and /admin/stats, 2026-12-26)
 
-Access
-- Every tool works in the browser with no account and no signup. There is no paid plan yet.
+Site
+- 9 tools: AI Photo Editor, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon, AI Pet Portrait Generator, AI Text Effect Generator, Image to Text, Neon Text Generator.
+- Every tool works from a browser page with no account and no signup. There is no paid plan.
+- "Works in the browser" must not suggest local processing. Only Neon renders on the visitor's device. All other tools send the file or text to a server.
 
-AI image tools: AI Image Editor, AI Pet Portrait Generator, AI Text Effect Generator (and its use-case pages)
-- Up to 3 generations a day and 1 an hour per person (per IP), shared across these tools (lib/ratelimit.ts defaults).
-- Photo upload up to 10 MB (lib/ai.ts validateImage). JPG, PNG and WebP work.
-- Image Editor: upload a photo, describe the edit in plain words, get the edited image in about 8-20 seconds. Prompt presets: change background, studio white background, color swap, remove object, add sunglasses, make it a sketch. Output aspect ratio: Auto, 1:1, 16:9, 9:16, 4:3, 3:4. Before/after slider on the result.
-- Model: Google Nano Banana (Gemini 2.5 Flash Image), Seedream v4 as automatic fallback.
-- Pet Portrait Generator: one pet photo, 12 styles (Renaissance painting, astronaut, medieval knight, mafia boss, chef, doctor, superhero, samurai, business CEO, rockstar, wizard, gym athlete) or a custom prompt. The model keeps the pet's face, breed and fur color.
-- Results download as PNG with no watermark.
+Group A, AI image tools: AI Photo Editor, AI Pet Portrait Generator, AI Text Effect Generator
+- 1 generation an hour and 3 a day per person, ONE quota shared by these three tools.
+- A generation counts when it starts. A failed or refused request also uses it. Never advise "try again", "run it again" or "generate two or three times": the next run is an hour away. Advice must help get it right the first time.
+- Photos up to 10 MB: JPG, PNG, WebP.
+- Provider: Meta (Muse Image). Backup on fal.ai: Seedream v4 for the editor and pet portraits, Nano Banana for text effects. Name models and providers only in the FAQ, Privacy and About. Elsewhere write "an outside AI provider".
+- Not available in some countries because of the provider's rules (India among them).
+- Usually 10 to 30 seconds, sometimes up to 45.
+- The provider's safety filter refuses sexual and other disallowed requests.
+- Results download as PNG with no watermark. The result link expires after about 6 hours.
+- Editor: describe the edit in plain words, up to 500 characters. Presets: change background, studio background, change a color, remove an object, add sunglasses, make a sketch. Image shape: Auto (keeps proportions), 1:1, 16:9, 9:16, 4:3, 3:4. Before/after slider on the result.
+- Pet portraits: one pet photo, 12 styles (gym athlete, mafia boss, chef, astronaut, doctor, medieval knight, Renaissance painting, superhero, samurai, business CEO, rockstar, wizard) plus an optional extra detail in words. The model is asked to keep the pet's face, breed and fur color, but fur markings and facial details may vary.
+- Text effects: type up to 32 characters, choose one of 13 styles. Short words of 3 to 10 letters are the most reliable. The model can misspell a word.
 
-Other tools (captions, Instagram bio, OCR, handwriting, photo translator, alt text, meme, background remover, upscaler, colorizer, photo to cartoon)
-- Up to 3 runs an hour per tool, 7 an hour and 10 a day across these tools per person.
-- Background remover, upscaler, colorizer and photo to cartoon run on our own GPU server.
-- CSS text effects (neon, fire, bubble, cursive, glitch, gold) run in the browser with no limit.
+Group B: Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon, Image to Text
+- 3 runs an hour for each tool. All five together: 7 an hour and 10 a day per person. A run counts when it starts.
+- Files up to 10 MB, one at a time.
+- Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon run on our own GPU server. Models: BiRefNet (background), Real-ESRGAN (upscaler), DDColor (colorizer), AnimeGANv2 (cartoon). Backups: fal.ai or Replicate (background, upscaler), Replicate (colorizer, cartoon). Temporary copies are deleted after about 1 day (up to 48 hours). Results download as PNG with no watermark.
+- Usual time: background remover about 6 seconds, colorizer about 6, cartoon about 8, upscaler about 10, image to text about 6.
+- Upscaler: 2x or 4x, width and height both multiplied. A 640 x 480 photo becomes 1280 x 960 at 2x and 2560 x 1920 at 4x. Large photos are shrunk first so the longest side of the result stays within 4096 px, so upscaling only helps small photos (under about 2000 px at 2x, about 1000 px at 4x). Shows the original size before you start. Adds plausible detail, cannot recover what was never captured. Blurry or tiny faces may stay soft or look different.
+- Colorizer: AI guesses the colors. They are plausible, not historically exact.
+- Cartoon: the result is up to 1024 px on the longest side. One style, no style picker, no anime preset. Works best on one clear face or a single object.
+- Background remover: transparent PNG. Hair, fur, glass and a background close in color to the subject are the hard cases.
+- Image to text: auto-detect or a chosen language. The image is sent to an AI model (Claude Haiku) through OpenRouter. Returns plain text to copy, not a file. Tables may lose their columns. Reads clear handwriting. Names, dates and totals need checking.
 
-Text tools and photos
-- Caption, Instagram bio, OCR, handwriting, photo translator, alt text and meme tools send the photo or text to an AI model through OpenRouter (Claude Haiku, Gemini Flash or GPT-4o mini depending on the tool) and return text you can copy.
-- CSS text effects download as PNG from the browser.
+Neon Text Generator
+- Rendered on the visitor's device, nothing is uploaded, no limit. 8 fonts, glow colors, background including Transparent. Downloads a PNG at 2x size.
 
 Sharing
-- "Share" creates a public link /s/<id> with a small textphoto.app watermark on the image. Shared links live 90 days.
+- Only the AI Text Effect Generator makes public share links: anyone with the link sees the image with a small textphoto.app watermark, the page works for 90 days. The downloaded PNG has no watermark.
+- Pet Portrait "Copy tool link" copies a link to the tool, not to the picture.
 
-Files
-- Photos for AI image tools are sent to the model provider (fal.ai) for processing. GPU tools use temporary storage deleted after 1 day.
-- Do not promise "deleted within 24 hours" for every tool, "never used for training", "we auto-compress" or "unlimited": the code does not support these claims.
-
-Not available (never imply): accounts, saved history, paid credits or plans, batch processing, API, mobile app (the site works in a phone browser), printing or shipping of portraits, video editing, real reviews or user counts.
+Never claim: "deleted within 24 hours" for every tool, "never used for training", "unlimited" (except Neon), accounts, saved history, paid plans, batch processing, API, mobile app, printing or shipping, reviews, user counts.
