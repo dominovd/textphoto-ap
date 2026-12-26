@@ -7,6 +7,8 @@ import { Icon as PhIcon } from "@/components/Icon";
 import { takePhotoForTool } from "@/lib/photo-handoff";
 import { EDITOR_EXAMPLES } from "@/lib/home-media";
 import AdSlot from "@/components/AdSlot";
+import { onTry } from "@/lib/try-example";
+import { IMAGEGEN_TIME } from "@/lib/tool-facts";
 import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
 import { fetchPng } from "@/lib/download-png";
 import { ONE_PHOTO_BYTES, TWO_PHOTOS_BYTES, shrinkPhoto } from "@/lib/shrink-photo";
@@ -186,6 +188,18 @@ export default function AiImageEditorTool() {
     // Runs once on mount on purpose.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // "Try this prompt" under the examples. The visitor's own photo stays.
+  useEffect(
+    () =>
+      onTry(({ prompt: p, exampleId }) => {
+        if (exampleId) loadExample(exampleId).catch(() => setError("Couldn't load the example. Please try again."));
+        else if (p) setPrompt(p);
+        setResultUrl("");
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   async function loadExample(id: string) {
     const ex = EDITOR_EXAMPLES.find((e) => e.id === id);
@@ -459,7 +473,7 @@ export default function AiImageEditorTool() {
         >
           {loading ? "Editing…" : !file ? "Add a photo to start" : !prompt.trim() ? "Describe your edit" : "Edit image"}
         </button>
-        <p className="mt-2 text-center text-[13px] text-stone-500">Usually 10 to 30 seconds</p>
+        <p className="mt-2 text-center text-[13px] text-stone-500">{IMAGEGEN_TIME}</p>
       </div>
 
       {/* ---------------- Right: example / photo / progress / result / limit ---------------- */}

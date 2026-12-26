@@ -12,6 +12,8 @@ import {
 } from "@/lib/pet-portrait-styles";
 import { UploadAffordance } from "@/lib/tool-icons";
 import { fetchPng } from "@/lib/download-png";
+import { onTry } from "@/lib/try-example";
+import { IMAGEGEN_NOTE } from "@/lib/tool-facts";
 
 // Outer wrapper — Suspense around useSearchParams() (Next 15 requirement
 // for static prerendering).
@@ -58,6 +60,9 @@ function PetPortraitInner({
       .then((j: { regionBlocked?: boolean } | null) => j?.regionBlocked && setRegionBlocked(true))
       .catch(() => {});
   }, []);
+
+  // A style picked in the gallery below the tool.
+  useEffect(() => onTry(({ styleId: id }) => id && getPetStyle(id) && setStyleId(id)), []);
 
   const style = getPetStyle(styleId) || PET_PORTRAIT_STYLES[0];
 
@@ -287,7 +292,7 @@ function PetPortraitInner({
           {loading ? "Generating…" : `Generate ${style.name} portrait →`}
         </button>
         <p className="text-xs text-slate-400 mt-2 text-center">
-          AI image generation · usually 8-20 sec · limited to 3/hour, 5/day
+          {IMAGEGEN_NOTE}
         </p>
       </div>
 

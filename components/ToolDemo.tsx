@@ -1,4 +1,4 @@
-import Link from "next/link";
+import TryLink from "@/components/TryLink";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import DEMOS from "@/content/tool-demos.json";
 import { PET_PORTRAIT_STYLES } from "@/lib/pet-portrait-styles";
@@ -26,9 +26,11 @@ export default function ToolDemo({ slug }: { slug: string }) {
         <>
           <EditorDemo />
           <ProductDemo />
-          <ImageRow {...DEMOS["ai-image-editor"].ownBackground} aspect="aspect-[4/3]" />
+          <ImageRow {...DEMOS["ai-image-editor"].ownBackground} aspect="aspect-[4/3]" tryExample />
         </>
       );
+    case "photo-colorizer":
+      return <ColorizerDemo />;
     case "ai-text-effect":
       return <TextEffectDemo />;
     default:
@@ -37,7 +39,14 @@ export default function ToolDemo({ slug }: { slug: string }) {
 }
 
 /** Tools whose demo replaces the older "Examples" block. */
-export const DEMO_REPLACES_EXAMPLES = new Set(["ai-pet-portrait-generator", "ai-image-editor", "ai-text-effect"]);
+export const DEMO_REPLACES_EXAMPLES = new Set(["ai-pet-portrait-generator", "ai-image-editor", "ai-text-effect", "photo-colorizer"]);
+
+/** Phones: a row you swipe, so a page with many examples stays short. Wider screens: a grid. */
+const ROW =
+  "no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0";
+const CELL = "w-[82%] shrink-0 snap-start md:w-auto";
+const EDITOR = "/enhance/ai-image-editor";
+const TRY = "mt-2 inline-block py-1 text-[14px] font-semibold text-brand-700 underline underline-offset-2";
 
 function Head({ title, intro }: { title: string; intro: string }) {
   return (
@@ -72,13 +81,13 @@ function OcrDemo() {
   );
 }
 
-function ImageRow({ title, intro, items, aspect, outro }: { title: string; intro: string; items: Item[]; aspect: string; outro?: string }) {
+function ImageRow({ title, intro, items, aspect, outro, tryExample }: { title: string; intro: string; items: Item[]; aspect: string; outro?: string; tryExample?: boolean }) {
   return (
     <section className="mb-16 mt-4">
       <Head title={title} intro={intro} />
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className={ROW}>
         {items.map((it) => (
-          <figure key={it.title}>
+          <figure key={it.title} className={CELL}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={it.src} alt={it.alt} loading="lazy" className={`${aspect} w-full rounded-2xl object-cover`} />
             <figcaption className="mt-3">
@@ -89,6 +98,11 @@ function ImageRow({ title, intro, items, aspect, outro }: { title: string; intro
         ))}
       </div>
       {outro && <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-stone-600">{outro}</p>}
+      {tryExample && (
+        <TryLink href={`${EDITOR}?example=bag#tool-top`} detail={{ exampleId: "bag" }} className={TRY}>
+          Try it with these two photos
+        </TryLink>
+      )}
     </section>
   );
 }
@@ -105,7 +119,7 @@ function PetDemo() {
       </figure>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {PET_PORTRAIT_STYLES.map((s) => (
-          <Link key={s.id} href={`/pet/ai-pet-portrait-generator?style=${s.id}#tool-top`} className="group block">
+          <TryLink key={s.id} href={`/pet/ai-pet-portrait-generator?style=${s.id}#tool-top`} detail={{ styleId: s.id }} className="group block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/tools/ai-pet-portrait-generator/demo-${s.id}.webp`}
@@ -114,7 +128,7 @@ function PetDemo() {
               className="aspect-[4/3] w-full rounded-xl object-cover"
             />
             <span className="mt-1.5 block text-[14px] text-stone-700 group-hover:text-brand-700">{s.name}</span>
-          </Link>
+          </TryLink>
         ))}
       </div>
       <p className="mt-5 max-w-3xl text-[14px] leading-relaxed text-stone-600">{d.outro}</p>
@@ -131,20 +145,25 @@ function EditorDemo() {
         {d.rows.map((r) => (
           <article key={r.title}>
             <h3 className="mb-3 text-lg font-semibold">{r.title}</h3>
-            <div className="grid gap-6 md:grid-cols-3">
-              <figure>
+            <div className={ROW}>
+              <figure className={CELL}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={r.before} alt={r.beforeAlt} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
                 <figcaption className="mt-3 font-semibold text-stone-900">Original</figcaption>
               </figure>
               {(["vague", "clear"] as const).map((k) => (
-                <figure key={k}>
+                <figure key={k} className={CELL}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={r[k].src} alt={`Result of the ${k} prompt`} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
                   <figcaption className="mt-3">
                     <span className="block font-semibold text-stone-900">{k === "vague" ? "Vague prompt" : "Clear prompt"}</span>
                     <span className="mt-1 block text-[14px] italic leading-relaxed text-stone-700">“{r[k].prompt}”</span>
                     <span className="mt-1 block text-[14px] leading-relaxed text-stone-600">{r[k].note}</span>
+                    {k === "clear" && (
+                      <TryLink href={`${EDITOR}#tool-top`} detail={{ prompt: r[k].prompt }} className={TRY}>
+                        Try this prompt
+                      </TryLink>
+                    )}
                   </figcaption>
                 </figure>
               ))}
@@ -162,16 +181,18 @@ function ProductDemo() {
   return (
     <section className="mb-16 mt-4">
       <Head title={d.title} intro={d.intro} />
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className={ROW}>
         {d.set.map((it) => (
-          <figure key={it.title}>
+          <figure key={it.title} className={CELL}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={it.src} alt={it.alt} loading="lazy" className="aspect-[4/3] w-full rounded-2xl border border-stone-200 object-cover" />
             <Caption {...it} />
           </figure>
         ))}
+      </div>
+      <div className={`${ROW} mt-6`}>
         {d.pairs.map((it) => (
-          <figure key={it.title} className="min-w-0">
+          <figure key={it.title} className={`${CELL} min-w-0`}>
             <BeforeAfterSlider
               beforeSrc={it.before}
               afterSrc={it.after}
@@ -197,6 +218,11 @@ function Caption({ title, prompt, note }: { title: string; prompt?: string; note
       <span className="block font-semibold text-stone-900">{title}</span>
       {prompt && <span className="mt-1 block text-[14px] italic leading-relaxed text-stone-700">“{prompt}”</span>}
       <span className="mt-1 block text-[14px] leading-relaxed text-stone-600">{note}</span>
+      {prompt && (
+        <TryLink href={`${EDITOR}#tool-top`} detail={{ prompt }} className={TRY}>
+          Try this prompt
+        </TryLink>
+      )}
     </figcaption>
   );
 }
@@ -208,7 +234,7 @@ function TextEffectDemo() {
       <Head title={d.title} intro={d.intro} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {TEXT_EFFECT_STYLES.map((s) => (
-          <Link key={s.id} href={`/text-art/ai-text-effect?style=${s.id}#tool-top`} className="group block">
+          <TryLink key={s.id} href={`/text-art/ai-text-effect?style=${s.id}#tool-top`} detail={{ styleId: s.id }} className="group block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={getStylePreviewUrl(s.id)}
@@ -217,7 +243,7 @@ function TextEffectDemo() {
               className="aspect-video w-full rounded-xl object-cover"
             />
             <span className="mt-1.5 block text-[14px] text-stone-700 group-hover:text-brand-700">{s.name}</span>
-          </Link>
+          </TryLink>
         ))}
       </div>
       <h3 className="mb-1 mt-10 text-lg font-semibold">{d.lengthTitle}</h3>
@@ -231,6 +257,33 @@ function TextEffectDemo() {
           </figure>
         ))}
       </div>
+    </section>
+  );
+}
+
+function ColorizerDemo() {
+  const d = DEMOS["photo-colorizer"];
+  return (
+    <section className="mb-16 mt-4">
+      <Head title={d.title} intro={d.intro} />
+      <div className="space-y-10">
+        {d.rows.map((r) => (
+          <article key={r.title}>
+            <h3 className="mb-3 text-lg font-semibold">{r.title}</h3>
+            <div className={ROW}>
+              {r.items.map((it) => (
+                <figure key={it.title} className={CELL}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={it.src} alt={it.alt} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                  <figcaption className="mt-2 text-[14px] font-semibold text-stone-900">{it.title}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-stone-600">{r.note}</p>
+          </article>
+        ))}
+      </div>
+      <p className="mt-6 max-w-3xl text-[15px] font-medium leading-relaxed text-stone-900">{d.outro}</p>
     </section>
   );
 }

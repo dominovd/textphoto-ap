@@ -27,7 +27,7 @@
       "items": [
         {
           "title": "You get 5 attempts a day",
-          "description": "If the tool fails on our side, you get the attempt back. A finished edit you do not like still counts, so read your prompt once more."
+          "description": "If the tool fails on our side, you get the attempt back, up to 3 times a day. A finished edit you do not like still counts, so read your prompt once more."
         },
         {
           "title": "The safety filter refuses some requests",
@@ -611,7 +611,7 @@
         },
         {
           "title": "Five attempts a day",
-          "description": "If the tool fails on our side, you get the attempt back. A finished portrait still counts, so choose the photo and the style first."
+          "description": "If the tool fails on our side, you get the attempt back, up to 3 times a day. A finished portrait still counts, so choose the photo and the style first."
         }
       ]
     },
@@ -841,7 +841,7 @@
         },
         {
           "title": "Five attempts a day",
-          "description": "If the tool fails on our side, you get the attempt back. A finished image still counts, so check the word and the style first."
+          "description": "If the tool fails on our side, you get the attempt back, up to 3 times a day. A finished image still counts, so check the word and the style first."
         }
       ]
     },

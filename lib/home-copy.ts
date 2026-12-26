@@ -51,7 +51,7 @@ export const HOME_COPY = {
   },
 
   tools: {
-    title: "All AI photo tools",
+    title: "All photo and text tools",
     subtitle: "Pick a tool by task. None of them needs an account.",
     /** Card order: most used first (/admin/stats, December 2026). */
     order: [
@@ -76,7 +76,7 @@ export const HOME_COPY = {
       },
       {
         q: "How do the limits work?",
-        a: "AI Photo Editor, Pet Portraits and AI Text Effects share 3 generations an hour and 5 a day. The other AI tools allow 3 runs an hour each, with a shared limit of 7 an hour and 10 a day. If a run fails on our side, you get it back.",
+        a: "AI Photo Editor, Pet Portraits and AI Text Effects share 3 generations an hour and 5 a day. The other AI tools allow 3 runs an hour each, with a shared limit of 7 an hour and 10 a day. If a run fails on our side, you get it back, up to 3 times a day.",
         more: "limits",
       },
       {

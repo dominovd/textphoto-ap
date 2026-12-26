@@ -6,6 +6,11 @@
  */
 export type ToolFact = { label: string; text: string; link?: { href: string; label: string } };
 
+/** AI Photo Editor, Pet Portraits, AI Text Effects: the same words in the form and in the table. */
+export const IMAGEGEN_TIME = "Usually 10 to 30 seconds";
+export const IMAGEGEN_LIMIT = "3 an hour, 5 a day";
+export const IMAGEGEN_NOTE = `${IMAGEGEN_TIME} · ${IMAGEGEN_LIMIT}`;
+
 const LIMITS = { href: "/about#limits", label: "How limits work" };
 const PRIVACY = { href: "/privacy", label: "Privacy" };
 const PHOTO = "One JPG, PNG or WebP, up to 10 MB";
@@ -27,7 +32,7 @@ const three: ToolFact = {
 };
 const one = (others: string): ToolFact => ({
   label: "Limit",
-  text: `3 an hour, 5 a day, shared with ${others}.`,
+  text: `${IMAGEGEN_LIMIT}, shared with ${others}.`,
   link: LIMITS,
 });
 const price: ToolFact = { label: "Price", text: "Free, no account" };
@@ -37,7 +42,7 @@ export const TOOL_FACTS: Record<string, ToolFact[]> = {
   "ai-image-editor": [
     row("Input", `${PHOTO}, an optional background photo and a request of up to 500 characters`),
     row("Result", "PNG without a watermark"),
-    row("Time", "Usually 10 to 30 seconds"),
+    row("Time", IMAGEGEN_TIME),
     price,
     one("Pet Portraits and AI Text Effects"),
     provider,
@@ -45,7 +50,7 @@ export const TOOL_FACTS: Record<string, ToolFact[]> = {
   "ai-pet-portrait-generator": [
     row("Input", `${PHOTO}, plus an optional note of up to 200 characters`),
     row("Result", "PNG without a watermark"),
-    row("Time", "Usually 10 to 30 seconds"),
+    row("Time", IMAGEGEN_TIME),
     price,
     one("the AI Photo Editor and AI Text Effects"),
     provider,
@@ -53,7 +58,7 @@ export const TOOL_FACTS: Record<string, ToolFact[]> = {
   "ai-text-effect": [
     row("Input", "Up to 32 characters and one of 13 styles"),
     row("Result", "PNG without a watermark, 16:9 or square"),
-    row("Time", "Usually 10 to 30 seconds"),
+    row("Time", IMAGEGEN_TIME),
     price,
     one("the AI Photo Editor and Pet Portraits"),
     { ...provider, label: "Your text" },

@@ -1,14 +1,11 @@
-/** Drafts for the demo blocks on tool pages → outputs/tools/_second.json. Needs DEEPSEEK_API_KEY. */
+/** Drafts for the demo blocks on tool pages → outputs/tools/_colorizer.json. Needs DEEPSEEK_API_KEY. */
 import fs from "node:fs";
-const seen = `Facts (do not add anything else):
-A. Image to Text read a real handwritten shopping note in blue pen, photographed on a phone in warm indoor light, lines tilted. Result: every word and number correct (Dec 26, 2 lbs, 14.50 $, 6:30 pm, 25 min). One problem: the name "Anna" was crossed out and "Mike" written next to it, and the tool returned "call Anna Mike". It cannot tell that a word is crossed out.
-B. New option in the AI photo editor: add a second photo as the background. The editor puts the object from the first photo into the second photo, matches the light and adds a shadow. Tested with a tan leather handbag shot on a bed and a photo of a stone table by a window, two attempts. In the first the room stayed the same and the bag stood on the table, but the strap was arranged differently and the leather came out a bit darker. In the second the bag was lying down instead. Uses one attempt, like any other edit. The object is redrawn, not cut and pasted.`;
-const shape = {
-  handwritingNote: "2 sentences for a caption",
-  bagNote: "2-3 sentences for a caption",
-  faq: { q: "Can I put my product on my own background? (rephrase if needed)", a: "2-3 sentences, how to do it and what may change" },
-  optionHint: "under 12 words, hint under the button that adds a background photo",
-};
+const seen = `Facts (do not add anything else). Photo colorizer test: we took color pictures, removed the color, ran the tool once, and compared with the original colors.
+- portrait of a woman: skin and brown hair came back close to the original. The cream sweater came back pale lavender, the beige wall came back gray.
+- white house with pink flowers over a blue door: the sky and stone look right. The pink flowers came back as plain green leaves, the blue door came back almost black.
+- family of three from a black and white picture, no color original exists: skin and flowers look natural, all three got blue clothes. Nobody can tell if that is right.
+Lesson: natural things (skin, sky, leaves) are safe, painted or dyed things are a guess.`;
+const shape = { title: "H2, contains 'photo colorizer' or 'colorize'", intro: "1-2 sentences", portrait: "1-2 sentences", house: "1-2 sentences", family: "1-2 sentences", outro: "1-2 sentences" };
 const r = await fetch("https://api.deepseek.com/chat/completions", {
   method: "POST",
   headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
@@ -22,5 +19,5 @@ const r = await fetch("https://api.deepseek.com/chat/completions", {
 });
 if (!r.ok) throw new Error(`${r.status}`);
 const out = JSON.parse((await r.json()).choices[0].message.content);
-fs.writeFileSync("outputs/tools/_second.json", JSON.stringify(out, null, 2));
+fs.writeFileSync("outputs/tools/_colorizer.json", JSON.stringify(out, null, 2));
 console.log(JSON.stringify(out, null, 1));

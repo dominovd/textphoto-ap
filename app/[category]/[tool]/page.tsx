@@ -211,16 +211,33 @@ export default async function ToolPage({
         <p className="mb-12 max-w-3xl text-[15px] leading-relaxed text-stone-600">{t.answer}</p>
       )}
 
+      <nav aria-label="On this page" className="mb-10 flex flex-wrap gap-2">
+        {[
+          ["#examples", "Examples"],
+          ["#guide", "How to use and limits"],
+          ["#faq", "FAQ"],
+        ].map(([href, label]) => (
+          <a key={href} href={href} className="flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 text-[14px] font-medium text-stone-800 hover:border-brand-400">
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <div id="examples" className="scroll-mt-20">
       <ToolDemo slug={t.slug} />
 
       {media && !DEMO_REPLACES_EXAMPLES.has(t.slug) && (
         <ToolShowcase media={media} toolName={t.name} hideMain={t.component === "ai-image-edit"} />
       )}
+      <a href="#tool-top" className="inline-flex min-h-11 items-center rounded-xl border border-stone-300 bg-white px-4 text-[15px] font-medium text-stone-800 hover:border-brand-400">
+        ↑ Back to the tool
+      </a>
+      </div>
 
-      {richContent && <RichToolContent content={richContent} />}
+      <div id="guide" className="scroll-mt-20">{richContent && <RichToolContent content={richContent} />}</div>
 
       {/* FAQ */}
-      <section className="mt-16 max-w-3xl mx-auto">
+      <section id="faq" className="mt-16 max-w-3xl mx-auto scroll-mt-20">
         <h2 className="mb-8 text-center text-2xl font-bold sm:text-3xl">
           {richContent?.faqTitle ?? "Frequently asked questions"}
         </h2>

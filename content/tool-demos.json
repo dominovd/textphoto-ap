@@ -120,7 +120,7 @@
     ],
     "outro": "Name the thing you want changed, say what it becomes, then list what must stay the same.",
     "products": {
-      "title": "Product photo editing: four examples",
+      "title": "Product photo editing: five edits",
       "intro": "One request per picture, and the first result each time. The products are invented and the original pictures were made with AI.",
       "set": [
         {
@@ -220,5 +220,70 @@
         "title": "4 words"
       }
     ]
+  },
+  "photo-colorizer": {
+    "title": "Photo colorizer test: real colors next to the guess",
+    "intro": "We took two color pictures, removed the color and ran each through the tool once, then did the same with a picture that never had color. All pictures were made with AI.",
+    "rows": [
+      {
+        "title": "Portrait",
+        "items": [
+          {
+            "src": "/tools/ai-image-editor/case-2-before.webp",
+            "alt": "Woman in a cream sweater, original colors",
+            "title": "Real colors"
+          },
+          {
+            "src": "/tools/photo-colorizer/before.webp",
+            "alt": "The same portrait in black and white",
+            "title": "What the tool got"
+          },
+          {
+            "src": "/tools/photo-colorizer/after.webp",
+            "alt": "The same portrait colorized",
+            "title": "What came back"
+          }
+        ],
+        "note": "Skin and brown hair are close to the original. The cream sweater turned pale lavender, the beige wall turned gray, and the lips got redder."
+      },
+      {
+        "title": "House",
+        "items": [
+          {
+            "src": "/tools/photo-colorizer/demo-house-color.webp",
+            "alt": "White house with pink flowers and a blue door, original colors",
+            "title": "Real colors"
+          },
+          {
+            "src": "/tools/photo-colorizer/case-2-before.webp",
+            "alt": "The same house in black and white",
+            "title": "What the tool got"
+          },
+          {
+            "src": "/tools/photo-colorizer/case-2-after.webp",
+            "alt": "The same house colorized",
+            "title": "What came back"
+          }
+        ],
+        "note": "The sky and the stones look right. The pink flowers came back as green leaves, and the blue door is almost black."
+      },
+      {
+        "title": "Family, no color original",
+        "items": [
+          {
+            "src": "/tools/photo-colorizer/case-3-before.webp",
+            "alt": "Family of three on a bench in black and white",
+            "title": "What the tool got"
+          },
+          {
+            "src": "/tools/photo-colorizer/case-3-after.webp",
+            "alt": "The same family colorized",
+            "title": "What came back"
+          }
+        ],
+        "note": "It looks natural, but all three got blue clothes. Without a color original nobody can say whether that is right."
+      }
+    ],
+    "outro": "Skin, sky and leaves are fairly safe. Anything painted or dyed is a guess, so ask someone who remembers before you print."
   }
 }

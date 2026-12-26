@@ -10,6 +10,8 @@ import {
 } from "@/lib/text-effect-styles";
 import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
 import { fetchPng } from "@/lib/download-png";
+import { onTry } from "@/lib/try-example";
+import { IMAGEGEN_NOTE } from "@/lib/tool-facts";
 
 // Outer wrapper — required so useSearchParams() (inside Inner) is wrapped
 // in a Suspense boundary for static prerendering.
@@ -59,15 +61,16 @@ function AiTextEffectInner({
 
   const style = getStyle(styleId) || TEXT_EFFECT_STYLES[0];
 
-  // Auto-update default text when style changes (only if user hasn't typed).
-  // setState-in-effect rule is intentionally suppressed — we WANT this to fire
-  // as a side-effect of styleId changing via the style picker.
-  useEffect(() => {
-    const cur = getStyle(styleId);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (cur && text === "") setText(cur.defaultText);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [styleId]);
+  /** Changes the style. The suggested word follows it, a word the visitor typed stays. */
+  function pickStyle(id: string) {
+    const next = getStyle(id);
+    if (!next) return;
+    setStyleId(id);
+    setText((cur) => (!cur.trim() || TEXT_EFFECT_STYLES.some((s) => s.defaultText === cur) ? next.defaultText : cur));
+  }
+
+  // A style picked in the gallery below the tool.
+  useEffect(() => onTry(({ styleId: id }) => id && pickStyle(id)), []);
 
   async function onGenerate() {
     if (!text.trim()) {
@@ -227,7 +230,7 @@ function AiTextEffectInner({
             return (
               <button
                 key={s.id}
-                onClick={() => setStyleId(s.id)}
+                onClick={() => pickStyle(s.id)}
                 className={`rounded-lg border text-left overflow-hidden transition ${
                   isActive
                     ? "border-brand-500 ring-2 ring-brand-200"
@@ -277,7 +280,7 @@ function AiTextEffectInner({
           {loading ? "Generating…" : `Generate ${style.name} →`}
         </button>
         <p className="text-xs text-slate-400 mt-2 text-center">
-          AI image generation · usually 5-15 sec · limited to 3/hour, 5/day
+          {IMAGEGEN_NOTE}
         </p>
       </div>
 
