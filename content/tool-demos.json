@@ -1,0 +1,86 @@
+{
+  "image-to-text": {
+    "title": "Image to text: three samples and the raw output",
+    "intro": "Three sample pictures went through this tool once each. The text on the right is exactly what came back, without edits. The pictures were made with AI.",
+    "items": [
+      {
+        "src": "/tools/image-to-text/before.webp",
+        "alt": "Sample cafe receipt",
+        "title": "Receipt",
+        "text": "DAILY CAFE\nDEMO RECEIPT\n\n10 DEC 2026\n\nCappuccino    4.00\nCroissant     3.50\n---------------------\n\nTotal         7.50\n\nThank you",
+        "note": "Every word and number is correct. Prices stay on the same line as their items, but they are held there by spaces, not by table cells. Only the dashed line has a different length."
+      },
+      {
+        "src": "/tools/image-to-text/case-2.webp",
+        "alt": "Sample page with a title and four sentences",
+        "title": "Typed page",
+        "text": "A QUIET MORNING\n\nThe studio filled with soft daylight.\n\nA small vase stood beside the window.\n\nOutside, the garden was still.\n\nIt was a good day to make something new.",
+        "note": "The words and punctuation match the page. The font and the centered title are gone, because the result is plain text."
+      },
+      {
+        "src": "/tools/image-to-text/case-3.webp",
+        "alt": "Sample menu in Spanish",
+        "title": "Spanish menu",
+        "text": "MENÚ DEL DÍA\n\nSopa de verduras    5 €\n\nEnsalada fresca    7 €\n\nPollo al horno    12 €\n\nCafé con leche    3 €",
+        "note": "The language was left on auto-detect. The accents in MENÚ, DÍA and Café came through, and so did the euro signs."
+      }
+    ]
+  },
+  "photo-upscaler": {
+    "title": "Photo upscaler: original, 2x and 4x up close",
+    "intro": "A 480 x 360 picture went through this tool twice. Below is the same part of each file, shown at the same size. The sample picture was made with AI.",
+    "items": [
+      {
+        "src": "/tools/photo-upscaler/demo-original.webp",
+        "alt": "Dog's face cropped from the original picture",
+        "title": "Original, 480 x 360",
+        "note": "The eyes and the fur are blurry."
+      },
+      {
+        "src": "/tools/photo-upscaler/demo-2x.webp",
+        "alt": "The same crop after 2x upscaling",
+        "title": "2x, 960 x 720",
+        "note": "The edges of the eyes and nose are clear, and you can see strands of fur."
+      },
+      {
+        "src": "/tools/photo-upscaler/demo-4x.webp",
+        "alt": "The same crop after 4x upscaling",
+        "title": "4x, 1920 x 1440",
+        "note": "The eyes have reflections and the fur is sharper, but the forehead looks smoother than real fur. That detail is invented, not recovered."
+      }
+    ]
+  },
+  "ai-pet-portrait-generator": {
+    "title": "One dog, 12 pet portrait styles",
+    "intro": "One sample picture of a golden retriever went in, and every style was generated from it with no extra note and no retouching. The face, tongue and fur color stay recognizable in all 12. The pose is up to the model. The sample picture was made with AI.",
+    "outro": "Look closely at small text before you print. The model made up the lettering on the diplomas behind the doctor and the patches on the space suit. Click a portrait to open that style in the tool.",
+    "source": {
+      "src": "/tools/ai-pet-portrait-generator/demo-source.webp",
+      "alt": "Sample picture of a sitting golden retriever"
+    }
+  },
+  "neon": {
+    "title": "Neon text on a photo: what reads and what fades",
+    "intro": "These are transparent PNGs from this tool, placed over pictures afterwards. The background pictures were made with AI.",
+    "items": [
+      {
+        "src": "/tools/neon/demo-cafe.webp",
+        "alt": "Pink neon sign Open Late on a dark brick wall",
+        "title": "Dark brick wall",
+        "note": "\"Open Late\" in Neon Script, pink. The glow reads clearly."
+      },
+      {
+        "src": "/tools/neon/demo-desk.webp",
+        "alt": "Cyan neon sign Live Now above a streaming desk",
+        "title": "Streaming desk",
+        "note": "\"LIVE NOW\" in Neon Tube, cyan. A plain dark wall leaves room around the letters."
+      },
+      {
+        "src": "/tools/neon/demo-light.webp",
+        "alt": "Pink neon sign Olive Bar fading on a light wall",
+        "title": "Light wall",
+        "note": "\"Olive Bar\" in pink almost disappears. Darken the photo first or pick a darker one."
+      }
+    ]
+  }
+}

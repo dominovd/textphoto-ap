@@ -42,7 +42,7 @@ export const HOME_COPY = {
   pet: {
     title: "One pet photo, 12 portrait styles",
     subtitle:
-      "From astronaut to Renaissance painting. The model aims to keep your pet's face, breed and fur color, but small markings may vary.",
+      "From wizard to Renaissance painting. The model aims to keep your pet's face, breed and fur color, but small markings may vary.",
     cta: "Create a pet portrait",
   },
 

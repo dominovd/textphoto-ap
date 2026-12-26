@@ -57,8 +57,8 @@ export default function TextEffectTool({ slug }: { slug: string }) {
       const dataUrl = await toPng(previewRef.current, {
         cacheBust: true,
         pixelRatio: 2,
-        backgroundColor: isTransparent ? undefined : undefined,
-        // If transparent: don't paint a backdrop; otherwise the bg element provides it
+        // The checkerboard is only a preview: take it off, or it ends up in the file.
+        style: isTransparent ? { background: "none" } : undefined,
         skipFonts: false,
       });
       const link = document.createElement("a");

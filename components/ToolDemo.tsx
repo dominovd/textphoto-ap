@@ -1,0 +1,110 @@
+import Link from "next/link";
+import DEMOS from "@/content/tool-demos.json";
+import { PET_PORTRAIT_STYLES } from "@/lib/pet-portrait-styles";
+
+/**
+ * Worked examples that belong to one tool only (content/tool-demos.json).
+ * Every result is unedited output of the current tool, see
+ * scripts/demo-assets.mjs. Tools without an entry render nothing.
+ */
+type Item = { src: string; alt: string; title: string; note: string; text?: string };
+
+export default function ToolDemo({ slug }: { slug: string }) {
+  switch (slug) {
+    case "image-to-text":
+      return <OcrDemo />;
+    case "photo-upscaler":
+      return <ImageRow {...DEMOS["photo-upscaler"]} aspect="aspect-square" />;
+    case "neon":
+      return <ImageRow {...DEMOS.neon} aspect="aspect-[4/3]" />;
+    case "ai-pet-portrait-generator":
+      return <PetDemo />;
+    default:
+      return null;
+  }
+}
+
+/** Tools whose demo replaces the older "Examples" block. */
+export const DEMO_REPLACES_EXAMPLES = new Set(["ai-pet-portrait-generator"]);
+
+function Head({ title, intro }: { title: string; intro: string }) {
+  return (
+    <>
+      <h2 className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
+      <p className="mb-6 max-w-3xl text-[15px] leading-relaxed text-stone-600">{intro}</p>
+    </>
+  );
+}
+
+function OcrDemo() {
+  const d = DEMOS["image-to-text"];
+  return (
+    <section className="mb-16 mt-4">
+      <Head title={d.title} intro={d.intro} />
+      <div className="space-y-10">
+        {d.items.map((it) => (
+          <article key={it.title}>
+            <h3 className="mb-3 text-lg font-semibold">{it.title}</h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={it.src} alt={it.alt} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+              <pre className="flex min-w-0 flex-col justify-center overflow-x-auto whitespace-pre-wrap rounded-2xl bg-slate-900 p-5 font-mono text-[13px] leading-relaxed text-white">
+                {it.text}
+              </pre>
+            </div>
+            <p className="mt-3 max-w-3xl text-[14px] leading-relaxed text-stone-600">{it.note}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ImageRow({ title, intro, items, aspect }: { title: string; intro: string; items: Item[]; aspect: string }) {
+  return (
+    <section className="mb-16 mt-4">
+      <Head title={title} intro={intro} />
+      <div className="grid gap-6 md:grid-cols-3">
+        {items.map((it) => (
+          <figure key={it.title}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={it.src} alt={it.alt} loading="lazy" className={`${aspect} w-full rounded-2xl object-cover`} />
+            <figcaption className="mt-3">
+              <span className="block font-semibold text-stone-900">{it.title}</span>
+              <span className="mt-0.5 block text-[14px] leading-relaxed text-stone-600">{it.note}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PetDemo() {
+  const d = DEMOS["ai-pet-portrait-generator"];
+  return (
+    <section className="mb-16 mt-4">
+      <Head title={d.title} intro={d.intro} />
+      <figure className="mb-6 max-w-sm">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={d.source.src} alt={d.source.alt} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+        <figcaption className="mt-2 text-[14px] font-semibold text-stone-900">The picture we started from</figcaption>
+      </figure>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {PET_PORTRAIT_STYLES.map((s) => (
+          <Link key={s.id} href={`/pet/ai-pet-portrait-generator?style=${s.id}#tool-top`} className="group block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/tools/ai-pet-portrait-generator/demo-${s.id}.webp`}
+              alt={`The same dog in the ${s.name} style`}
+              loading="lazy"
+              className="aspect-[4/3] w-full rounded-xl object-cover"
+            />
+            <span className="mt-1.5 block text-[14px] text-stone-700 group-hover:text-brand-700">{s.name}</span>
+          </Link>
+        ))}
+      </div>
+      <p className="mt-5 max-w-3xl text-[14px] leading-relaxed text-stone-600">{d.outro}</p>
+    </section>
+  );
+}

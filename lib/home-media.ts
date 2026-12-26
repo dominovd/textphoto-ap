@@ -69,9 +69,9 @@ export type EditorExampleId = (typeof EDITOR_EXAMPLES)[number]["id"];
 
 /** Pet block: one framed portrait + two small ones (real pet-portrait outputs, 800×800). */
 export const PET_IMAGES = {
-  main: { src: "/home/pet-main.webp", alt: "Dog as a Renaissance painting", href: "/pet/ai-pet-portrait-generator?style=renaissance-painting" },
+  main: { src: "/home/pet-renaissance.webp", alt: "Dog as a Renaissance painting", href: "/pet/ai-pet-portrait-generator?style=renaissance-painting" },
   side: [
-    { src: "/home/pet-side-1.webp", alt: "Dog as an astronaut", href: "/pet/ai-pet-portrait-generator?style=astronaut" },
-    { src: "/home/pet-side-2.webp", alt: "Dog as a medieval knight", href: "/pet/ai-pet-portrait-generator?style=medieval-knight" },
+    { src: "/home/pet-wizard.webp", alt: "Dog as a wizard", href: "/pet/ai-pet-portrait-generator?style=wizard" },
+    { src: "/home/pet-knight.webp", alt: "Dog as a medieval knight", href: "/pet/ai-pet-portrait-generator?style=medieval-knight" },
   ],
 };

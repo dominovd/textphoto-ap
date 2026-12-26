@@ -23,6 +23,7 @@ import RichToolContent from "@/components/RichToolContent";
 import { getRichContent } from "@/lib/rich-content";
 import { RELATED_TOOLS } from "@/lib/related-tools";
 import ToolShowcase from "@/components/ToolShowcase";
+import ToolDemo, { DEMO_REPLACES_EXAMPLES } from "@/components/ToolDemo";
 import ToolFacts from "@/components/ToolFacts";
 import ToolExamples from "@/components/ToolExamples";
 import { getToolMedia } from "@/lib/tool-media";
@@ -210,7 +211,9 @@ export default async function ToolPage({
         <p className="mb-12 max-w-3xl text-[15px] leading-relaxed text-stone-600">{t.answer}</p>
       )}
 
-      {media && (
+      <ToolDemo slug={t.slug} />
+
+      {media && !DEMO_REPLACES_EXAMPLES.has(t.slug) && (
         <ToolShowcase media={media} toolName={t.name} hideMain={t.component === "ai-image-edit"} />
       )}
 

@@ -74,7 +74,7 @@ export const PET_PORTRAIT_STYLES: PetPortraitStyle[] = [
     description: "Spacesuit, helmet, space background",
     emoji: "🚀",
     promptTemplate:
-      "Transform this pet into an astronaut. Preserve the pet's exact face, breed, fur color, and identifying features. Dress it in a white NASA spacesuit with mission patches, helmet open (visor up) showing the pet's face clearly. Background: floating in space with Earth visible behind, stars, slight lens flare. Photorealistic, cinematic sci-fi lighting, hyperdetailed fur and spacesuit fabric, 4K.",
+      "Transform this pet into an astronaut. Preserve the pet's exact face, breed, fur color, and identifying features. Dress it in a plain white spacesuit with no logos, flags, patches or lettering anywhere, helmet open (visor up) showing the pet's face clearly. Background: floating in space with Earth visible behind, stars, slight lens flare. Photorealistic, cinematic sci-fi lighting, hyperdetailed fur and spacesuit fabric, 4K.",
     seoVolume: 320,
   },
   {
