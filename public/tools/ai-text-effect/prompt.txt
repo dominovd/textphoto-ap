@@ -1,3 +1,7 @@
+UPDATE 2026-12-26: the files listed below were regenerated with Meta Muse Image (scripts/demo-assets.mjs) and replace the older results.
+Alignment: affine warp to the source frame (shift up to 3 px). Retouching: none.
+style-*.webp: 13 styles with their default words, one attempt each. after.webp: realistic-fire. demo-*.webp: Neon Sign with SATURDAY, CONGRATULATIONS, OPEN ALL NIGHT LONG. No alignment, resize only.
+
 TEXTPHOTO → public/tools/ai-text-effect/after.webp
 Style ID: realistic-fire
 Status: actual tool output exported

@@ -1,3 +1,7 @@
+UPDATE 2026-12-26: the files listed below were regenerated with Meta Muse Image (scripts/demo-assets.mjs) and replace the older results.
+Alignment: affine warp to the source frame (shift up to 3 px). Retouching: none.
+hero-after.webp: candidate 2 of 2. The three edit cards on the homepage now use the files from public/tools/ai-image-editor/; bg-*, remove-* and restyle-* are no longer referenced.
+
 public/home/bg-before.webp -> public/home/bg-after.webp
 Give it a sunlit studio background. Keep the vase, branch, table, camera angle, scale and exact position unchanged.
 Status: actual tool output exported

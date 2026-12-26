@@ -801,14 +801,14 @@
     "name": "Free AI Text Effect Generator",
     "shortDescription": "Type a word, pick one of 13 styles such as fire, neon or 3D gold, and this AI text effect generator draws the letters as part of the scene.",
     "cardDescription": "Turn a short word into a styled image",
-    "heroSubtitle": "An AI text effect generator that turns a word into letters of fire, gold or neon. Short words of 3 to 10 letters come out best.",
+    "heroSubtitle": "An AI text effect generator that turns a word into letters of fire, gold or neon. Short words give you the biggest letters.",
     "answer": "In a regular font tool the letters sit on top of a background. This AI text effect generator paints them into the scene: they burn, glow, rust or shine together with everything around them. The price of that is spelling. The model draws the word like any other object, so check every letter before you use the picture.",
     "howItWorks": {
       "title": "How to turn a word into an image",
       "steps": [
         {
           "title": "Type one short word",
-          "description": "Three to ten letters are the most reliable. The field takes up to 32 characters, but longer text is more likely to be misspelled."
+          "description": "Three to ten letters fill the frame. The field takes up to 32 characters, but longer text comes out smaller and gives the model more letters to get right."
         },
         {
           "title": "Pick a style",
@@ -825,7 +825,7 @@
       "items": [
         {
           "title": "It can misspell your word",
-          "description": "The model paints letters as part of a picture. Long words and unusual spellings are where it slips. If the spelling must be exact, use our Neon Text Generator."
+          "description": "It rarely happens with common words, but the model paints letters as part of a picture and can get one wrong. Unusual names need the closest look. If the spelling must be exact, use our Neon Text Generator."
         },
         {
           "title": "Busy styles add extra text",
@@ -874,7 +874,7 @@
     "proTips": {
       "title": "Tips for a clean AI text effect",
       "tips": [
-        "**Count the letters first.** Three to ten is the safe zone. If your word is longer, cut it down before you spend the run.",
+        "**Count the letters first.** Three to ten letters fill the picture. With a longer text the letters get thin, so cut what you can.",
         "**Use capitals for drama.** Caps read better in fire, neon and 3D gold. Lowercase suits Minimalist Logo.",
         "**Match the word to the style.** CURSED fits Horror Cursed, SALE fits Realistic Fire. The meaning carries into the picture.",
         "**Skip punctuation.** A single word without symbols gives the model less to get wrong."

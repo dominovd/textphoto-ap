@@ -53,7 +53,7 @@
   "ai-pet-portrait-generator": {
     "title": "One dog, 12 pet portrait styles",
     "intro": "One sample picture of a golden retriever went in, and every style was generated from it with no extra note and no retouching. The face, tongue and fur color stay recognizable in all 12. The pose is up to the model. The sample picture was made with AI.",
-    "outro": "Look closely at small text before you print. The model made up the lettering on the diplomas behind the doctor and the patches on the space suit. Click a portrait to open that style in the tool.",
+    "outro": "Look closely at small text before you print. The model made up the lettering on the diplomas behind the doctor. Click a portrait to open that style in the tool.",
     "source": {
       "src": "/tools/ai-pet-portrait-generator/demo-source.webp",
       "alt": "Sample picture of a sitting golden retriever"
@@ -80,6 +80,66 @@
         "alt": "Pink neon sign Olive Bar fading on a light wall",
         "title": "Light wall",
         "note": "\"Olive Bar\" in pink almost disappears. Darken the photo first or pick a darker one."
+      }
+    ]
+  },
+  "ai-image-editor": {
+    "title": "Vague prompt or clear prompt: what the AI photo editor does",
+    "intro": "The same two sample pictures, and the first result for each request. A vague request costs the same attempt as a clear one. The sample pictures were made with AI.",
+    "rows": [
+      {
+        "title": "Change the color of a sweater",
+        "before": "/tools/ai-image-editor/case-2-before.webp",
+        "beforeAlt": "Sample portrait of a woman in a cream sweater",
+        "vague": {
+          "src": "/tools/ai-image-editor/demo-sweater-vague.webp",
+          "prompt": "Make it look better.",
+          "note": "The sweater is still cream. The model only added soft window light on the wall and warmer light on the face."
+        },
+        "clear": {
+          "src": "/tools/ai-image-editor/case-2-after.webp",
+          "prompt": "Change the sweater to forest green. Preserve the person, face, pose and background.",
+          "note": "The sweater is green with the same knit. The face and the pose match the original."
+        }
+      },
+      {
+        "title": "Remove a trash bin",
+        "before": "/tools/ai-image-editor/case-3-before.webp",
+        "beforeAlt": "Sample picture of a park bench with a trash bin on the left",
+        "vague": {
+          "src": "/tools/ai-image-editor/demo-bin-vague.webp",
+          "prompt": "Clean up this photo.",
+          "note": "The bin is still there. The model smoothed the gravel and flattened the patches of sunlight instead."
+        },
+        "clear": {
+          "src": "/tools/ai-image-editor/case-3-after.webp",
+          "prompt": "Remove the trash bin on the left. Keep the bench, park and exact composition unchanged.",
+          "note": "The bin is gone, grass fills the gap, and the bench stayed where it was."
+        }
+      }
+    ],
+    "outro": "Name the thing you want changed, say what it becomes, then list what must stay the same."
+  },
+  "ai-text-effect": {
+    "title": "All 13 text effect styles, one attempt each",
+    "intro": "Every image was made once, with the word that the tool suggests for the style. All 13 words are spelled correctly, and no extra text appeared. Click a style to open it in the tool.",
+    "lengthTitle": "What happens with longer text",
+    "lengthNote": "The same Neon Sign style, one attempt each. All three are spelled correctly, but the letters get thinner and smaller as the text grows. This is a small test, so still read the result before you use it.",
+    "lengths": [
+      {
+        "src": "/tools/ai-text-effect/demo-medium.webp",
+        "alt": "Neon sign that reads Saturday",
+        "title": "8 letters"
+      },
+      {
+        "src": "/tools/ai-text-effect/demo-long.webp",
+        "alt": "Neon sign that reads Congratulations",
+        "title": "15 letters"
+      },
+      {
+        "src": "/tools/ai-text-effect/demo-phrase.webp",
+        "alt": "Neon sign that reads Open all night long",
+        "title": "4 words"
       }
     ]
   }

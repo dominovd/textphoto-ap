@@ -216,7 +216,7 @@ function AiTextEffectInner({
           className="w-full px-3 py-2 rounded-lg border border-slate-200 text-base mb-1"
         />
         <p className="text-xs text-slate-400 mb-5">
-          {text.length}/32 characters · short words work best
+          {text.length}/32 characters · short words give bigger letters
         </p>
 
         <label className="text-sm font-semibold mb-3 block">2. Style</label>

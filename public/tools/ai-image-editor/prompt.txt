@@ -1,3 +1,8 @@
+UPDATE 2026-12-26: the files listed below were regenerated with Meta Muse Image (scripts/demo-assets.mjs) and replace the older results.
+Alignment: affine warp to the source frame (shift up to 3 px). Retouching: none.
+after.webp, case-2-after.webp, case-3-after.webp: candidate 1 of 2, prompts as in content/tool-media.json.
+demo-sweater-vague.webp: "Make it look better." demo-bin-vague.webp: "Clean up this photo." One attempt each.
+
 public/tools/ai-image-editor/case-1-before.webp → public/tools/ai-image-editor/case-1-after.webp
 Prompt / operation: Give it a sunlit studio background. Keep the vase and branch unchanged.
 Status: actual tool output exported

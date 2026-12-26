@@ -1,8 +1,8 @@
 /**
  * Images used on the homepage (redesign 2026-12-10).
  *
- * All files live in public/home/. Every "after" is a real tool output
- * (see public/home/prompt.txt). Before/after pairs share size and crop.
+ * Every "after" is a real output of the current model (scripts/demo-assets.mjs,
+ * 2026-12-26). The three edit pairs are the ones on the editor page. Before/after pairs share size and crop.
  */
 
 export type BeforeAfter = { before: string; after: string; alt: string };
@@ -17,18 +17,18 @@ export const HERO_PAIR: BeforeAfter = {
 /** "One photo, many edits" cards (4:3, 1200×900). */
 export const POSSIBILITY_PAIRS: BeforeAfter[] = [
   {
-    before: "/home/bg-before.webp",
-    after: "/home/bg-after.webp",
+    before: "/tools/ai-image-editor/before.webp",
+    after: "/tools/ai-image-editor/after.webp",
     alt: "Background change",
   },
   {
-    before: "/home/remove-before.webp",
-    after: "/home/remove-after.webp",
+    before: "/tools/ai-image-editor/case-3-before.webp",
+    after: "/tools/ai-image-editor/case-3-after.webp",
     alt: "Object removal",
   },
   {
-    before: "/home/restyle-before.webp",
-    after: "/home/restyle-after.webp",
+    before: "/tools/ai-image-editor/case-2-before.webp",
+    after: "/tools/ai-image-editor/case-2-after.webp",
     alt: "Clothing color change",
   },
 ];

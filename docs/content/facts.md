@@ -16,7 +16,7 @@ Group A, AI image tools: AI Photo Editor, AI Pet Portrait Generator, AI Text Eff
 - Results download as PNG with no watermark. The result link expires after about 6 hours.
 - Editor: describe the edit in plain words, up to 500 characters. Presets: change background, studio background, change a color, remove an object, add sunglasses, make a sketch. Image shape: Auto (keeps proportions), 1:1, 16:9, 9:16, 4:3, 3:4. Before/after slider on the result.
 - Pet portraits: one pet photo, 12 styles (gym athlete, mafia boss, chef, astronaut, doctor, medieval knight, Renaissance painting, superhero, samurai, business CEO, rockstar, wizard) plus an optional extra detail in words. The model is asked to keep the pet's face, breed and fur color, but fur markings and facial details may vary.
-- Text effects: type up to 32 characters, choose one of 13 styles. Short words of 3 to 10 letters are the most reliable. The model can misspell a word.
+- Text effects: type up to 32 characters, choose one of 13 styles. Test 2026-12-26: 16 of 16 images spelled correctly on the first attempt (13 styles with 4 to 7 letters, plus 8 letters, 15 letters and a 4-word phrase). Longer text comes out smaller and thinner. The model can still misspell a word.
 
 Group B: Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon, Image to Text
 - 3 runs an hour for each tool. All five together: 7 an hour and 10 a day per person. A run that fails on our side is given back.

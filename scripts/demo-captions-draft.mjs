@@ -1,18 +1,13 @@
-/** Drafts for the demo blocks on four tool pages → outputs/tools/_demos.json. Needs DEEPSEEK_API_KEY. */
+/** Drafts for the demo blocks on tool pages → outputs/tools/_demos2.json. Needs DEEPSEEK_API_KEY. */
 import fs from "node:fs";
 const seen = `What the images really show (do not add anything else):
-image-to-text, 3 photos run once through the live tool, output unedited:
-- receipt: printed cafe receipt, 10 text lines. Every word and number correct, prices stayed on the same line as the items (spaces, not a table). Only the length of the dashed line differs.
-- page: typed page with a title and 4 sentences. All words and punctuation correct. Font and centering are gone.
-- menu: Spanish menu, language on auto-detect. Accents (MENÚ, DÍA, Café) and euro signs correct.
-photo-upscaler: the same crop of a dog's face. Original 480 x 360, 2x = 960 x 720, 4x = 1920 x 1440. Original: eyes and fur are blurry. 2x: clear edges around eyes and nose, fur strands visible. 4x: reflections in the eyes and sharper fur, but skin on the forehead looks smoother than real fur, the detail is invented.
-ai-pet-portrait-generator: one ordinary photo of a sitting golden retriever, 12 results, first attempt each, no retouching, no extra note. The face, tongue and fur color stay recognizable in all 12. The model decided the pose. Text on the diplomas behind the doctor and patches on the space suit are invented by the model.
-neon: real transparent PNGs from the tool placed over pictures in an image editor. Cafe wall: "Open Late", Neon Script, pink, reads clearly on dark brick. Streaming desk: "LIVE NOW", Neon Tube, cyan. Light wall with a vase: "Olive Bar", pink, the glow almost disappears. The two dark backgrounds were made with AI.`;
+ai-image-editor, "vague request vs clear request", two sample pictures, one try each for the vague ones:
+- portrait of a woman in a cream sweater. Vague: "Make it look better." Result: the sweater stayed cream, the model only added soft window light on the wall and warmer light on the face. Clear: "Change the sweater to forest green. Preserve the person, face, pose and background." Result: green sweater, same knit, same face and pose.
+- park bench with a trash bin on the left. Vague: "Clean up this photo." Result: the bin is still there, the model smoothed the gravel path and flattened the patches of sunlight. Clear: "Remove the trash bin on the left. Keep the bench, park and exact composition unchanged." Result: the bin is gone, grass fills the gap, the rest matches.
+ai-text-effect: 13 styles, each made once with its default word of 4 to 7 letters. Then the Neon Sign style with SATURDAY, CONGRATULATIONS and OPEN ALL NIGHT LONG, once each. All 16 images are spelled correctly and none has extra words. The longer the text, the thinner and smaller the letters. A small test, it does not mean every run is correct.`;
 const shape = {
-  "image-to-text": { title: "H2, contains 'image to text'", intro: "1-2 sentences", receipt: "1-2 sentences", page: "1-2", menu: "1-2" },
-  "photo-upscaler": { title: "H2, contains 'upscaler' or 'upscale'", intro: "1-2 sentences", original: "1 sentence", x2: "1 sentence", x4: "1-2 sentences" },
-  "ai-pet-portrait-generator": { title: "H2, contains 'pet portrait'", intro: "2 sentences", outro: "1-2 sentences: what to check" },
-  neon: { title: "H2, contains 'neon'", intro: "1-2 sentences", cafe: "1 sentence", desk: "1 sentence", light: "1-2 sentences" },
+  "ai-image-editor": { title: "H2, contains 'AI photo editor' or 'prompt'", intro: "1-2 sentences", sweaterVague: "1 sentence", sweaterClear: "1 sentence", binVague: "1 sentence", binClear: "1 sentence", outro: "1-2 sentences: the rule to take away" },
+  "ai-text-effect": { title: "H2, contains 'text effect'", intro: "1-2 sentences", lengthTitle: "H3", lengthNote: "2 sentences" },
 };
 const r = await fetch("https://api.deepseek.com/chat/completions", {
   method: "POST",
@@ -27,5 +22,5 @@ const r = await fetch("https://api.deepseek.com/chat/completions", {
 });
 if (!r.ok) throw new Error(`${r.status}`);
 const out = JSON.parse((await r.json()).choices[0].message.content);
-fs.writeFileSync("outputs/tools/_demos.json", JSON.stringify(out, null, 2));
+fs.writeFileSync("outputs/tools/_demos2.json", JSON.stringify(out, null, 2));
 console.log(JSON.stringify(out, null, 1));

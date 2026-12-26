@@ -19,30 +19,9 @@ export type TextEffectStyle = {
   seoVolume?: number;
 };
 
-// Pre-generated showcase URL for each style. Lives in Vercel Blob,
-// served via /api/showcase-upload during seeding. Used as preview in
-// the style-picker UI so users see what each style looks like before generating.
-const BLOB_BASE = "https://0sbqqt82hdpagq0d.public.blob.vercel-storage.com";
-
-export function getStylePreviewUrl(styleId: string): string | null {
-  // twitch-panel preview is a real tool output in public/ (2026-12-10).
-  if (styleId === "twitch-panel") return "/tools/ai-text-effect/style-twitch-panel.webp";
-  // The rest are seeded in Vercel Blob.
-  const seeded = new Set([
-    "realistic-fire",
-    "blue-flame",
-    "heavy-metal",
-    "neon-sign",
-    "3d-gold",
-    "cyberpunk",
-    "gaming-banner",
-    "horror-cursed",
-    "holographic",
-    "stone-carving",
-    "youtube-thumbnail",
-    "minimalist-logo",
-  ]);
-  return seeded.has(styleId) ? `${BLOB_BASE}/showcase/${styleId}.webp` : null;
+/** Picker preview: a real output of the current model (scripts/demo-assets.mjs). */
+export function getStylePreviewUrl(styleId: string): string {
+  return `/tools/ai-text-effect/style-${styleId}.webp`;
 }
 
 export const TEXT_EFFECT_STYLES: TextEffectStyle[] = [

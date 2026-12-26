@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DEMOS from "@/content/tool-demos.json";
 import { PET_PORTRAIT_STYLES } from "@/lib/pet-portrait-styles";
+import { TEXT_EFFECT_STYLES, getStylePreviewUrl } from "@/lib/text-effect-styles";
 
 /**
  * Worked examples that belong to one tool only (content/tool-demos.json).
@@ -19,13 +20,17 @@ export default function ToolDemo({ slug }: { slug: string }) {
       return <ImageRow {...DEMOS.neon} aspect="aspect-[4/3]" />;
     case "ai-pet-portrait-generator":
       return <PetDemo />;
+    case "ai-image-editor":
+      return <EditorDemo />;
+    case "ai-text-effect":
+      return <TextEffectDemo />;
     default:
       return null;
   }
 }
 
 /** Tools whose demo replaces the older "Examples" block. */
-export const DEMO_REPLACES_EXAMPLES = new Set(["ai-pet-portrait-generator"]);
+export const DEMO_REPLACES_EXAMPLES = new Set(["ai-pet-portrait-generator", "ai-image-editor", "ai-text-effect"]);
 
 function Head({ title, intro }: { title: string; intro: string }) {
   return (
@@ -105,6 +110,75 @@ function PetDemo() {
         ))}
       </div>
       <p className="mt-5 max-w-3xl text-[14px] leading-relaxed text-stone-600">{d.outro}</p>
+    </section>
+  );
+}
+
+function EditorDemo() {
+  const d = DEMOS["ai-image-editor"];
+  return (
+    <section className="mb-16 mt-4">
+      <Head title={d.title} intro={d.intro} />
+      <div className="space-y-10">
+        {d.rows.map((r) => (
+          <article key={r.title}>
+            <h3 className="mb-3 text-lg font-semibold">{r.title}</h3>
+            <div className="grid gap-6 md:grid-cols-3">
+              <figure>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={r.before} alt={r.beforeAlt} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                <figcaption className="mt-3 font-semibold text-stone-900">Original</figcaption>
+              </figure>
+              {(["vague", "clear"] as const).map((k) => (
+                <figure key={k}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r[k].src} alt={`Result of the ${k} prompt`} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                  <figcaption className="mt-3">
+                    <span className="block font-semibold text-stone-900">{k === "vague" ? "Vague prompt" : "Clear prompt"}</span>
+                    <span className="mt-1 block text-[14px] italic leading-relaxed text-stone-700">“{r[k].prompt}”</span>
+                    <span className="mt-1 block text-[14px] leading-relaxed text-stone-600">{r[k].note}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p className="mt-6 max-w-3xl text-[15px] font-medium leading-relaxed text-stone-900">{d.outro}</p>
+    </section>
+  );
+}
+
+function TextEffectDemo() {
+  const d = DEMOS["ai-text-effect"];
+  return (
+    <section className="mb-16 mt-4">
+      <Head title={d.title} intro={d.intro} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {TEXT_EFFECT_STYLES.map((s) => (
+          <Link key={s.id} href={`/text-art/ai-text-effect?style=${s.id}#tool-top`} className="group block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={getStylePreviewUrl(s.id)}
+              alt={`The word ${s.defaultText} in the ${s.name} style`}
+              loading="lazy"
+              className="aspect-video w-full rounded-xl object-cover"
+            />
+            <span className="mt-1.5 block text-[14px] text-stone-700 group-hover:text-brand-700">{s.name}</span>
+          </Link>
+        ))}
+      </div>
+      <h3 className="mb-1 mt-10 text-lg font-semibold">{d.lengthTitle}</h3>
+      <p className="mb-4 max-w-3xl text-[15px] leading-relaxed text-stone-600">{d.lengthNote}</p>
+      <div className="grid gap-4 md:grid-cols-3">
+        {d.lengths.map((it) => (
+          <figure key={it.title}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={it.src} alt={it.alt} loading="lazy" className="aspect-video w-full rounded-xl object-cover" />
+            <figcaption className="mt-1.5 text-[14px] text-stone-700">{it.title}</figcaption>
+          </figure>
+        ))}
+      </div>
     </section>
   );
 }
