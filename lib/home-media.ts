@@ -2,7 +2,7 @@
  * Images used on the homepage (redesign 2026-12-10).
  *
  * Every "after" is a real output of the current model (scripts/demo-assets.mjs,
- * 2026-12-26). The three edit pairs are the ones on the editor page. Before/after pairs share size and crop.
+ * 2026-12-26). The edit pairs are the ones on the editor page; candle-*.webp are cropped so the jar lines up. Before/after pairs share size and crop.
  */
 
 export type BeforeAfter = { before: string; after: string; alt: string };
@@ -14,7 +14,7 @@ export const HERO_PAIR: BeforeAfter = {
   alt: "Dog photo before and after an AI background change",
 };
 
-/** "One photo, many edits" cards (4:3, 1200×900). */
+/** "What you can change" cards (4:3): three for people and places, then three for products. */
 export const POSSIBILITY_PAIRS: BeforeAfter[] = [
   {
     before: "/tools/ai-image-editor/before.webp",
@@ -30,6 +30,21 @@ export const POSSIBILITY_PAIRS: BeforeAfter[] = [
     before: "/tools/ai-image-editor/case-2-before.webp",
     after: "/tools/ai-image-editor/case-2-after.webp",
     alt: "Clothing color change",
+  },
+  {
+    before: "/home/candle-before.webp",
+    after: "/home/candle-after.webp",
+    alt: "Candle in a winter promo scene",
+  },
+  {
+    before: "/tools/ai-image-editor/product-sneakers.webp",
+    after: "/tools/ai-image-editor/product-sneakers-clean.webp",
+    alt: "Clutter removed next to sneakers",
+  },
+  {
+    before: "/tools/ai-image-editor/product-mug.webp",
+    after: "/tools/ai-image-editor/product-mug-navy.webp",
+    alt: "Mug color change",
   },
 ];
 

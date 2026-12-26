@@ -1,3 +1,5 @@
+product-*.webp (2026-12-26): Meta Muse Image, scripts/product-tests.mjs, candidate 1 of 2. Sources are generated, products are invented. Mug and sneakers aligned to the source (up to 3 px). Retouching: none.
+
 UPDATE 2026-12-26: the files listed below were regenerated with Meta Muse Image (scripts/demo-assets.mjs) and replace the older results.
 Alignment: affine warp to the source frame (shift up to 3 px). Retouching: none.
 after.webp, case-2-after.webp, case-3-after.webp: candidate 1 of 2, prompts as in content/tool-media.json.

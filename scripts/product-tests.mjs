@@ -133,9 +133,10 @@ const edit = (file, sources, prompt) => () => {
     form.append("model", "muse-image-1.0");
     form.append("prompt", prompt);
     form.append("n", "1");
-    for (const s of sources) {
+    // Several photos need image[0], image[1]...: Meta rejects "image[]".
+    for (const [i, s] of sources.entries()) {
       const b = fs.readFileSync(at(s));
-      form.append(sources.length > 1 ? "image[]" : "image", new Blob([b], { type: mime(b) }), s.replace(".img", ".jpg"));
+      form.append(sources.length > 1 ? `image[${i}]` : "image", new Blob([b], { type: mime(b) }), s.replace(".img", ".jpg"));
     }
     return image(await fetch(`${META}/v1/images/edits`, { method: "POST", headers: AUTH, body: form, signal: AbortSignal.timeout(120_000) }));
   });

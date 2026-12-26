@@ -1,13 +1,14 @@
-/** Drafts for the demo blocks on tool pages → outputs/tools/_demos2.json. Needs DEEPSEEK_API_KEY. */
+/** Drafts for the demo blocks on tool pages → outputs/tools/_products.json. Needs DEEPSEEK_API_KEY. */
 import fs from "node:fs";
-const seen = `What the images really show (do not add anything else):
-ai-image-editor, "vague request vs clear request", two sample pictures, one try each for the vague ones:
-- portrait of a woman in a cream sweater. Vague: "Make it look better." Result: the sweater stayed cream, the model only added soft window light on the wall and warmer light on the face. Clear: "Change the sweater to forest green. Preserve the person, face, pose and background." Result: green sweater, same knit, same face and pose.
-- park bench with a trash bin on the left. Vague: "Clean up this photo." Result: the bin is still there, the model smoothed the gravel path and flattened the patches of sunlight. Clear: "Remove the trash bin on the left. Keep the bench, park and exact composition unchanged." Result: the bin is gone, grass fills the gap, the rest matches.
-ai-text-effect: 13 styles, each made once with its default word of 4 to 7 letters. Then the Neon Sign style with SATURDAY, CONGRATULATIONS and OPEN ALL NIGHT LONG, once each. All 16 images are spelled correctly and none has extra words. The longer the text, the thinner and smaller the letters. A small test, it does not mean every run is correct.`;
+const seen = `What the images really show (do not add anything else). AI photo editor, product photos of invented products, the first result for each request:
+- soy candle in an amber jar with the label "CEDAR & SALT, Soy candle, 220 g", shot on a messy kitchen counter. Request 1: pure white background with a soft shadow. Result: clean white background, every letter on the label is the same, but the jar came out a bit larger in the frame. The white is not exactly 255 everywhere, some marketplaces check for that. Request 2: winter promo with pine branches and warm string lights. Result: a new scene, the label is unchanged.
+- white mug on a desk. Request: navy blue. Result: only the mug changed, the desk and the tape next to it match.
+- white sneakers on a carpet with a plastic bag and a cable. Request: remove both. Result: both are gone, the carpet fills the gap.
+- tan leather handbag on an unmade bed. Request: light grey studio background. Result: same buckle and strap, new background.
+A small test. Check labels, logos and small details before you publish a listing.`;
 const shape = {
-  "ai-image-editor": { title: "H2, contains 'AI photo editor' or 'prompt'", intro: "1-2 sentences", sweaterVague: "1 sentence", sweaterClear: "1 sentence", binVague: "1 sentence", binClear: "1 sentence", outro: "1-2 sentences: the rule to take away" },
-  "ai-text-effect": { title: "H2, contains 'text effect'", intro: "1-2 sentences", lengthTitle: "H3", lengthNote: "2 sentences" },
+  editorBlock: { title: "H2, contains 'product photo'", intro: "2 sentences", candleWhite: "1-2 sentences", candlePromo: "1 sentence", mug: "1 sentence", sneakers: "1 sentence", bag: "1 sentence", outro: "1-2 sentences" },
+  homepage: { groupPeople: "2-4 word label for edits of people, rooms and places", groupProducts: "2-3 word label", promo: { title: "2-4 words", text: "1 sentence" }, cleanup: { title: "2-4 words", text: "1 sentence" }, color: { title: "2-4 words", text: "1 sentence" } },
 };
 const r = await fetch("https://api.deepseek.com/chat/completions", {
   method: "POST",
@@ -22,5 +23,5 @@ const r = await fetch("https://api.deepseek.com/chat/completions", {
 });
 if (!r.ok) throw new Error(`${r.status}`);
 const out = JSON.parse((await r.json()).choices[0].message.content);
-fs.writeFileSync("outputs/tools/_demos2.json", JSON.stringify(out, null, 2));
+fs.writeFileSync("outputs/tools/_products.json", JSON.stringify(out, null, 2));
 console.log(JSON.stringify(out, null, 1));

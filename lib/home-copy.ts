@@ -30,11 +30,15 @@ export const HOME_COPY = {
 
   possibilities: {
     title: "What you can change in a photo",
-    subtitle: "Three edits made with the AI photo editor, one request each.",
+    subtitle: "Six edits made with the AI photo editor, one request each.",
+    groups: ["People and places", "Product photos"],
     cards: [
       { title: "Change a background", text: "Swap a messy room for a studio backdrop or a sunlit street." },
       { title: "Remove an object", text: "Name the thing you want gone and what should stay in its place." },
       { title: "Change clothing color", text: "Recolor a sweater and keep the face and pose as they are." },
+      { title: "Make a promo scene", text: "Move a product from the kitchen counter to a holiday setting." },
+      { title: "Clean up the frame", text: "Take out bags, cables and other clutter around the product." },
+      { title: "Show another color", text: "Recolor the item and leave the table and the light alone." },
     ],
     link: "Open the AI photo editor",
   },

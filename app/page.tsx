@@ -122,32 +122,37 @@ export default function Home() {
           {C.possibilities.title}
         </h2>
         <p className="mt-2 text-[16px] text-stone-600">{C.possibilities.subtitle}</p>
-        <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
-          {C.possibilities.cards.map((card, i) => {
-            const pair = POSSIBILITY_PAIRS[i];
-            return (
-              <article
-                key={card.title}
-                className="w-[82%] shrink-0 snap-start overflow-hidden rounded-2xl border border-stone-200 bg-white md:w-auto"
-              >
-                <BeforeAfterSlider
-                  beforeSrc={pair.before}
-                  afterSrc={pair.after}
-                  beforeLabel="Before"
-                  afterLabel="After"
-                  alt={pair.alt}
-                  beforeOnLeft
-                  cover
-                  className="aspect-[4/3] rounded-none"
-                />
-                <div className="p-4">
-                  <h3 className="font-display text-[18px] font-bold">{card.title}</h3>
-                  <p className="mt-1 text-[15px] leading-relaxed text-stone-600">{card.text}</p>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        {C.possibilities.groups.map((name, g) => (
+          <div key={name} className="mt-7">
+            <h3 className="text-[18px] font-semibold text-stone-900">{name}</h3>
+            <div className="no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+              {C.possibilities.cards.slice(g * 3, g * 3 + 3).map((card, i) => {
+                const pair = POSSIBILITY_PAIRS[g * 3 + i];
+                return (
+                  <article
+                    key={card.title}
+                    className="w-[82%] shrink-0 snap-start overflow-hidden rounded-2xl border border-stone-200 bg-white md:w-auto"
+                  >
+                    <BeforeAfterSlider
+                      beforeSrc={pair.before}
+                      afterSrc={pair.after}
+                      beforeLabel="Before"
+                      afterLabel="After"
+                      alt={pair.alt}
+                      beforeOnLeft
+                      cover
+                      className="aspect-[4/3] rounded-none"
+                    />
+                    <div className="p-4">
+                      <h4 className="font-display text-[18px] font-bold">{card.title}</h4>
+                      <p className="mt-1 text-[15px] leading-relaxed text-stone-600">{card.text}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        ))}
         <p className="mt-6 text-center">
           <Link href={EDITOR} className="text-[16px] font-semibold text-brand-700 hover:underline">
             {C.possibilities.link} →

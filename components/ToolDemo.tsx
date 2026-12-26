@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import DEMOS from "@/content/tool-demos.json";
 import { PET_PORTRAIT_STYLES } from "@/lib/pet-portrait-styles";
 import { TEXT_EFFECT_STYLES, getStylePreviewUrl } from "@/lib/text-effect-styles";
@@ -21,7 +22,12 @@ export default function ToolDemo({ slug }: { slug: string }) {
     case "ai-pet-portrait-generator":
       return <PetDemo />;
     case "ai-image-editor":
-      return <EditorDemo />;
+      return (
+        <>
+          <EditorDemo />
+          <ProductDemo />
+        </>
+      );
     case "ai-text-effect":
       return <TextEffectDemo />;
     default:
@@ -146,6 +152,50 @@ function EditorDemo() {
       </div>
       <p className="mt-6 max-w-3xl text-[15px] font-medium leading-relaxed text-stone-900">{d.outro}</p>
     </section>
+  );
+}
+
+function ProductDemo() {
+  const d = DEMOS["ai-image-editor"].products;
+  return (
+    <section className="mb-16 mt-4">
+      <Head title={d.title} intro={d.intro} />
+      <div className="grid gap-6 md:grid-cols-3">
+        {d.set.map((it) => (
+          <figure key={it.title}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={it.src} alt={it.alt} loading="lazy" className="aspect-[4/3] w-full rounded-2xl border border-stone-200 object-cover" />
+            <Caption {...it} />
+          </figure>
+        ))}
+        {d.pairs.map((it) => (
+          <figure key={it.title} className="min-w-0">
+            <BeforeAfterSlider
+              beforeSrc={it.before}
+              afterSrc={it.after}
+              beforeLabel="Before"
+              afterLabel="After"
+              alt={it.alt}
+              beforeOnLeft
+              cover
+              className="aspect-[4/3] rounded-2xl"
+            />
+            <Caption {...it} />
+          </figure>
+        ))}
+      </div>
+      <p className="mt-6 max-w-3xl text-[15px] font-medium leading-relaxed text-stone-900">{d.outro}</p>
+    </section>
+  );
+}
+
+function Caption({ title, prompt, note }: { title: string; prompt?: string; note: string }) {
+  return (
+    <figcaption className="mt-3">
+      <span className="block font-semibold text-stone-900">{title}</span>
+      {prompt && <span className="mt-1 block text-[14px] italic leading-relaxed text-stone-700">“{prompt}”</span>}
+      <span className="mt-1 block text-[14px] leading-relaxed text-stone-600">{note}</span>
+    </figcaption>
   );
 }
 

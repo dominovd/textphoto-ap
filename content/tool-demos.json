@@ -118,7 +118,60 @@
         }
       }
     ],
-    "outro": "Name the thing you want changed, say what it becomes, then list what must stay the same."
+    "outro": "Name the thing you want changed, say what it becomes, then list what must stay the same.",
+    "products": {
+      "title": "Product photo editing: four examples",
+      "intro": "One request per picture, and the first result each time. The products are invented and the original pictures were made with AI.",
+      "set": [
+        {
+          "src": "/tools/ai-image-editor/product-candle.webp",
+          "alt": "Sample candle on a messy kitchen counter",
+          "title": "Original",
+          "note": "A candle on a messy kitchen counter."
+        },
+        {
+          "src": "/tools/ai-image-editor/product-candle-white.webp",
+          "alt": "The same candle on a white background",
+          "title": "White background for a listing",
+          "prompt": "Put the candle on a pure white background with a soft shadow under the jar. Keep the jar, the label and every letter on it unchanged.",
+          "note": "Every letter on the label is the same. The jar came out larger in the frame, and the white is not perfectly even, which matters if a marketplace checks for pure white."
+        },
+        {
+          "src": "/tools/ai-image-editor/product-candle-promo.webp",
+          "alt": "The same candle in a winter scene with pine branches and lights",
+          "title": "Winter promo",
+          "prompt": "Make a cozy winter promo photo: the candle on a wooden tray with pine branches and warm string lights behind it. Keep the jar, the label and every letter on it unchanged.",
+          "note": "The whole scene is new. The label did not change."
+        }
+      ],
+      "pairs": [
+        {
+          "before": "/tools/ai-image-editor/product-mug.webp",
+          "after": "/tools/ai-image-editor/product-mug-navy.webp",
+          "alt": "Mug color change",
+          "title": "Show another color",
+          "prompt": "Change the mug color to navy blue. Keep its shape, the handle, the desk and the light unchanged.",
+          "note": "Only the mug turned navy. The desk and the tape next to it match the original."
+        },
+        {
+          "before": "/tools/ai-image-editor/product-sneakers.webp",
+          "after": "/tools/ai-image-editor/product-sneakers-clean.webp",
+          "alt": "Sneakers with clutter removed",
+          "title": "Clean up the frame",
+          "prompt": "Remove the plastic bag and the charger cable. Keep the sneakers and the carpet unchanged.",
+          "note": "The bag and the cable are gone, and the carpet fills the gap."
+        },
+        {
+          "before": "/tools/ai-image-editor/product-bag.webp",
+          "after": "/tools/ai-image-editor/product-bag-studio.webp",
+          "alt": "Handbag moved to a studio background",
+          "title": "Swap a bed for a studio",
+          "prompt": "Put the handbag on a light grey studio background with a soft shadow. Keep the leather, the buckle and the shape unchanged.",
+          "note": "The buckle and the strap look the same on a plain gray background."
+        }
+      ],
+      "outro": "Zoom in on labels, logos and small details before you publish a listing. This is a small test, and the model can still change them."
+    }
   },
   "ai-text-effect": {
     "title": "All 13 text effect styles, one attempt each",
