@@ -51,16 +51,21 @@ export const POSSIBILITY_PAIRS: BeforeAfter[] = [
 /**
  * "Or try an example" photos (square, 600×600).
  * Must be same-origin: the editor fetches them into the upload field.
- * The prompt is pre-filled in the editor.
+ * The prompt is pre-filled in the editor. `photo` is the full picture when `src` is
+ * only a crop, `background` is a second photo for the background option.
  */
-export const EDITOR_EXAMPLES = [
+type EditorExample = { id: string; label: string; src: string; photo?: string; background?: string; alt: string; prompt: string };
+
+export const EDITOR_EXAMPLES: EditorExample[] = [
   {
-    id: "dog",
-    label: "Put the dog in a park",
-    src: "/home/example-1.webp",
-    alt: "Example photo of a dog",
+    id: "bag",
+    label: "Move a bag to a table",
+    src: "/home/example-bag.webp",
+    photo: "/tools/ai-image-editor/product-bag.webp",
+    background: "/tools/ai-image-editor/product-scene.webp",
+    alt: "Example product photo of a handbag",
     prompt:
-      "Replace the background with a sunny park with soft bokeh. Keep the dog sharp and untouched.",
+      "Place the handbag on the table in my background photo, standing upright. Keep its shape, color, buckle and strap unchanged. Match the light and add a natural shadow.",
   },
   {
     id: "portrait",
@@ -78,9 +83,7 @@ export const EDITOR_EXAMPLES = [
     prompt:
       "Remove the trash bin next to the door, filling the space naturally.",
   },
-] as const;
-
-export type EditorExampleId = (typeof EDITOR_EXAMPLES)[number]["id"];
+];
 
 /** Pet block: one framed portrait + two small ones (real pet-portrait outputs, 800×800). */
 export const PET_IMAGES = {

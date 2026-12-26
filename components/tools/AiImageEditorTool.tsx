@@ -190,9 +190,17 @@ export default function AiImageEditorTool() {
   async function loadExample(id: string) {
     const ex = EDITOR_EXAMPLES.find((e) => e.id === id);
     if (!ex) return;
-    const res = await fetch(ex.src);
-    const blob = await res.blob();
-    applyFile(new File([blob], `example-${ex.id}.webp`, { type: blob.type || "image/webp" }));
+    const load = async (src: string, name: string) => {
+      const blob = await (await fetch(src)).blob();
+      return new File([blob], name, { type: blob.type || "image/webp" });
+    };
+    const [photo, scene] = await Promise.all([
+      load(ex.photo ?? ex.src, `example-${ex.id}.webp`),
+      ex.background ? load(ex.background, `example-${ex.id}-background.webp`) : null,
+    ]);
+    applyFile(photo);
+    if (scene) applyBackground(scene);
+    else setBackground(null);
     setPrompt(ex.prompt);
   }
 
@@ -336,11 +344,15 @@ export default function AiImageEditorTool() {
                 key={ex.id}
                 type="button"
                 onClick={() => loadExample(ex.id)}
-                className="overflow-hidden rounded-lg border border-stone-200 hover:border-brand-400"
+                className="relative overflow-hidden rounded-lg border border-stone-200 hover:border-brand-400"
                 aria-label={`Try the example: ${ex.alt}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={ex.src} alt={ex.alt} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+                {ex.background && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={ex.background} alt="" className="absolute bottom-1 right-1 w-2/5 rounded border-2 border-white" loading="lazy" />
+                )}
               </button>
             ))}
           </div>

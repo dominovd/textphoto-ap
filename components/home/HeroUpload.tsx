@@ -139,13 +139,19 @@ export default function HeroUpload() {
             href={`${EDITOR_PATH}?example=${ex.id}#tool-top`}
             className="group overflow-hidden rounded-lg border border-stone-200"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={ex.src}
-              alt={ex.alt}
-              className="aspect-square w-full object-cover transition group-hover:scale-105"
-              loading="lazy"
-            />
+            <span className="relative block overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={ex.src}
+                alt={ex.alt}
+                className="aspect-square w-full object-cover transition group-hover:scale-105"
+                loading="lazy"
+              />
+              {ex.background && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={ex.background} alt="" className="absolute bottom-1.5 right-1.5 w-[45%] rounded border-2 border-white" loading="lazy" />
+              )}
+            </span>
             <span className="block px-2 py-1.5 text-center text-[12px] leading-tight text-stone-700">{ex.label}</span>
           </Link>
         ))}
