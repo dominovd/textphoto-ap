@@ -1,3 +1,5 @@
+UPDATE 2026-12-26: after.webp, case-2-after.webp and case-3-after.webp are new runs of the live tool (scripts/gpu-demos.mjs, own GPU) and replace the palette PNGs. demo-*.webp: crops of the same results on white and #111. Retouching: none.
+
 public/tools/background-remover/case-1-before.webp → public/tools/background-remover/case-1-after.png
 Prompt / operation: bg-remove
 Status: actual tool output exported

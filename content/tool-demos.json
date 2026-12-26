@@ -285,5 +285,75 @@
       }
     ],
     "outro": "Skin, sky and leaves are fairly safe. Anything painted or dyed is a guess, so ask someone who remembers before you print."
+  },
+  "background-remover": {
+    "title": "Background remover edges on white and on black",
+    "intro": "Three pictures, one run each, zoomed in on the edge. The same cut-out can look clean on one color and rough on another. The pictures were made with AI.",
+    "rows": [
+      {
+        "title": "Hair",
+        "items": [
+          {
+            "src": "/tools/background-remover/demo-hair-photo.webp",
+            "alt": "Woman's hair, original photo",
+            "title": "Photo, zoomed in"
+          },
+          {
+            "src": "/tools/background-remover/demo-hair-white.webp",
+            "alt": "Woman's hair, cut out on white",
+            "title": "On white"
+          },
+          {
+            "src": "/tools/background-remover/demo-hair-black.webp",
+            "alt": "Woman's hair, cut out on near black",
+            "title": "On black"
+          }
+        ],
+        "note": "Thin strands are kept, and on white the edge looks clean. On black you see a pale halo: the strands are half transparent and still carry the beige of the wall."
+      },
+      {
+        "title": "Fur",
+        "items": [
+          {
+            "src": "/tools/background-remover/demo-fur-photo.webp",
+            "alt": "Golden retriever's ear and chest, original photo",
+            "title": "Photo, zoomed in"
+          },
+          {
+            "src": "/tools/background-remover/demo-fur-white.webp",
+            "alt": "Golden retriever's ear and chest, cut out on white",
+            "title": "On white"
+          },
+          {
+            "src": "/tools/background-remover/demo-fur-black.webp",
+            "alt": "Golden retriever's ear and chest, cut out on near black",
+            "title": "On black"
+          }
+        ],
+        "note": "Good on white. On black the tips of the ear show a few pale ragged spots."
+      },
+      {
+        "title": "Thin leaves",
+        "items": [
+          {
+            "src": "/tools/background-remover/demo-leaves-photo.webp",
+            "alt": "Olive branch, original photo",
+            "title": "Photo, zoomed in"
+          },
+          {
+            "src": "/tools/background-remover/demo-leaves-white.webp",
+            "alt": "Olive branch, cut out on white",
+            "title": "On white"
+          },
+          {
+            "src": "/tools/background-remover/demo-leaves-black.webp",
+            "alt": "Olive branch, cut out on near black",
+            "title": "On black"
+          }
+        ],
+        "note": "Every leaf and stem survived, with a hairline light outline on black."
+      }
+    ],
+    "outro": "Check the cut-out on the color you will really use. For a dark design, take the photo against a darker wall."
   }
 }

@@ -107,18 +107,18 @@
   "background-remover": {
     "main": {
       "before": "/tools/background-remover/before.webp",
-      "after": "/tools/background-remover/after.png",
+      "after": "/tools/background-remover/after.webp",
       "prompt": "bg-remove"
     },
     "cases": [
       {
         "before": "/tools/background-remover/case-2-before.webp",
-        "after": "/tools/background-remover/case-2-after.png",
+        "after": "/tools/background-remover/case-2-after.webp",
         "prompt": "bg-remove"
       },
       {
         "before": "/tools/background-remover/case-3-before.webp",
-        "after": "/tools/background-remover/case-3-after.png",
+        "after": "/tools/background-remover/case-3-after.webp",
         "prompt": "bg-remove"
       }
     ],

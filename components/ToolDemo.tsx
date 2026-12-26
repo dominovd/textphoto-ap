@@ -30,7 +30,9 @@ export default function ToolDemo({ slug }: { slug: string }) {
         </>
       );
     case "photo-colorizer":
-      return <ColorizerDemo />;
+      return <RowsDemo {...DEMOS["photo-colorizer"]} />;
+    case "background-remover":
+      return <RowsDemo {...DEMOS["background-remover"]} />;
     case "ai-text-effect":
       return <TextEffectDemo />;
     default:
@@ -261,8 +263,10 @@ function TextEffectDemo() {
   );
 }
 
-function ColorizerDemo() {
-  const d = DEMOS["photo-colorizer"];
+type Rows = { title: string; intro: string; outro: string; rows: { title: string; note: string; items: { src: string; alt: string; title: string }[] }[] };
+
+/** One row of pictures per test, one note under each row. */
+function RowsDemo(d: Rows) {
   return (
     <section className="mb-16 mt-4">
       <Head title={d.title} intro={d.intro} />

@@ -58,7 +58,7 @@ function ShowcaseItem({ item, name, large = false }: { item: MediaItem; name: st
           alt={`${name} example`}
           beforeOnLeft
           cover
-          transparentAfter={item.after.endsWith(".png")}
+          transparentAfter={item.after.includes("/background-remover/")}
           className={large ? "aspect-[4/3] lg:aspect-[16/9]" : "aspect-[4/3]"}
         />
       ) : (
