@@ -22,7 +22,8 @@ export type Tool = {
     | "pet-portrait"
     | "ai-image-edit"
     | null;
-  faq: { q: string; a: string }[];
+  /** more: "limits" adds a link to the limits section on the About page. */
+  faq: { q: string; a: string; more?: string }[];
   /** Short name for menus and cards, without "Free AI". */
   label?: string;
   /** One line for catalog cards (content/tool-copy.json). */
@@ -388,7 +389,7 @@ type ToolCopy = {
   cardDescription: string;
   heroSubtitle?: string;
   answer?: string;
-  faq: { q: string; a: string }[];
+  faq: { q: string; a: string; more?: string }[];
 };
 const COPY = TOOL_COPY as unknown as Record<string, ToolCopy>;
 

@@ -81,6 +81,33 @@ export default function About() {
         instead.
       </p>
 
+      <h2 id="limits" className="scroll-mt-20">How the limits work</h2>
+      <p>
+        Every AI run costs us money, so runs are limited per person. That keeps
+        the tools free for everyone.
+      </p>
+      <ul>
+        <li>
+          <strong>AI Photo Editor, Pet Portraits and AI Text Effects</strong>{" "}
+          share one limit: 1 generation an hour and 3 a day.
+        </li>
+        <li>
+          <strong>
+            Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon
+            and Image to Text
+          </strong>{" "}
+          allow 3 runs an hour each. Together they allow 7 an hour and 10 a day.
+        </li>
+        <li>
+          <strong>Neon Text</strong> has no limit.
+        </li>
+      </ul>
+      <p>
+        If a run fails on our side, for example because of an error or a timeout,
+        you get it back, up to 3 times a day. A request refused by the safety
+        filter still counts. So does a finished result you do not like.
+      </p>
+
       <h2>How the site is funded</h2>
       <p>
         The tools are free to use. Running AI models costs money, so we set

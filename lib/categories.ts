@@ -46,7 +46,7 @@ const RAW_CATEGORIES: Omit<Category, "count">[] = [
     description: "Edit with words, remove a background, upscale, colorize or turn a photo into a cartoon.",
     icon: "🖼️",
     gradient: "from-purple-500 to-fuchsia-500",
-    note: "Start with the AI Photo Editor when you want a new scene or a change you can describe. Use Background Remover for a transparent cut-out, Photo Upscaler for a small file, Photo Colorizer for black and white, and Photo to Cartoon for a drawn look. The editor has its own quota. The other four share one.",
+    note: "Start with the AI Photo Editor when you want a new scene or a change you can describe. Use Background Remover for a transparent cut-out, Photo Upscaler for a small file, Photo Colorizer for black and white, and Photo to Cartoon for a drawn look. The editor shares its limit with Pet Portraits and AI Text Effects. The other four share theirs with Image to Text.",
   },
 ];
 

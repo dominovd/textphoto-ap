@@ -11,7 +11,7 @@
 export const HOME_COPY = {
   metaTitle: "AI Photo Tools: Edit, Upscale, Colorize and Cut Out",
   metaDescription:
-    "Nine AI photo tools with no signup: edit a photo with words, remove a background, upscale, colorize, make pet portraits or copy text from an image.",
+    "Free AI photo tools with no signup: edit a photo with words, remove a background, upscale, colorize, make a pet portrait or copy text from an image.",
 
   h1: "Free AI photo tools. Edit a photo with words.",
   subtitle:
@@ -26,7 +26,7 @@ export const HOME_COPY = {
     { slug: "image-to-text", label: "Extract text" },
   ],
   answer:
-    "TextPhoto is a set of nine AI photo tools that need no account. The editor, pet portraits and AI text effects share 1 generation an hour and 3 a day. The background remover, upscaler, colorizer, cartoon tool and image to text allow 3 runs an hour each, up to 10 a day together. Neon Text has no limit.",
+    "TextPhoto is a set of free photo and text tools for quick, single tasks. Edit a picture, cut out a subject, enlarge a small file, add color to an old photo or turn a receipt into text. Most of them are AI photo tools. Neon Text works without AI, right on your device. You do not need an account for any of them.",
 
   possibilities: {
     title: "What you can change in a photo",
@@ -68,11 +68,12 @@ export const HOME_COPY = {
     items: [
       {
         q: "Are these AI photo tools free?",
-        a: "Yes, and there is no paid plan. Each tool has a limit per person, because every run costs us money. Neon Text is the exception: it works on your device and has no limit.",
+        a: "Yes, and there is no paid plan. Each AI tool has a limit per person, because every run costs us money. Neon Text is the exception: it works on your device and has no limit.",
       },
       {
         q: "How do the limits work?",
-        a: "There are two groups. The AI Photo Editor, Pet Portraits and AI Text Effects share 1 generation an hour and 3 a day. Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 3 runs an hour each, and 7 an hour or 10 a day together. If a run fails on our side, you get it back.",
+        a: "AI Photo Editor, Pet Portraits and AI Text Effects share 1 generation an hour and 3 a day. The other AI tools allow 3 runs an hour each, with a shared limit of 7 an hour and 10 a day. If a run fails on our side, you get it back.",
+        more: "limits",
       },
       {
         q: "Where do my photos go?",

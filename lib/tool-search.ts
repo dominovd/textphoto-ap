@@ -23,12 +23,20 @@ const SYNONYMS: Record<string, string> = {
 const normalize = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9&]+/g, " ").trim();
 
-/** True when every word of the query occurs in the tool's name, texts or synonyms. */
-export function matchesTool(tool: Tool, categoryName: string, query: string): boolean {
-  const words = normalize(query).split(" ").filter(Boolean);
-  if (!words.length) return true;
-  const text = normalize(
-    `${tool.name} ${tool.label} ${tool.cardDescription} ${tool.shortDescription} ${categoryName} ${SYNONYMS[tool.slug] ?? ""}`,
-  );
-  return words.every((w) => text.includes(w));
+/**
+ * How well a tool fits the query; 0 = no match. Every word must occur somewhere.
+ * An exact phrase in the name, card line or synonyms beats scattered words, so
+ * "black and white" puts the colorizer before a page that merely mentions them.
+ */
+export function searchScore(tool: Tool, categoryName: string, query: string): number {
+  const q = normalize(query);
+  const words = q.split(" ").filter(Boolean);
+  if (!words.length) return 1;
+  const name = normalize(`${tool.name} ${tool.label}`);
+  const main = normalize(`${tool.cardDescription} ${SYNONYMS[tool.slug] ?? ""}`);
+  const all = `${name} ${main} ${normalize(`${tool.shortDescription} ${categoryName}`)}`;
+  if (!words.every((w) => all.includes(w))) return 0;
+  if (name.includes(q)) return 4;
+  if (main.includes(q)) return 3;
+  return words.every((w) => `${name} ${main}`.includes(w)) ? 2 : 1;
 }

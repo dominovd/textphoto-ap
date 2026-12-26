@@ -4,7 +4,7 @@
     "shortDescription": "Use this AI photo editor to change a background, recolor clothes or remove an object. Type the change, say what to keep, compare before and after.",
     "cardDescription": "Change a photo by describing the edit",
     "heroSubtitle": "Type what to change and what to keep. The AI photo editor handles backgrounds, colors, objects and style, one edit at a time.",
-    "answer": "This AI photo editor takes a photo and a short text prompt and returns an edited image. It is free and needs no account. You get 1 edit an hour and 3 a day, shared with pet portraits and AI text effects. The photo goes to an outside AI provider for processing, and the result link expires after about 6 hours.",
+    "answer": "With this AI photo editor you write a request instead of using layers and masks: a new background, a different sweater color, a trash can gone from the frame. Six presets give you a starting prompt to adapt. When the edit is ready, drag the slider across the picture to see exactly what the model changed and what it left alone.",
     "howItWorks": {
       "title": "How to edit a photo with AI",
       "steps": [
@@ -86,7 +86,8 @@
     "faq": [
       {
         "q": "Is this AI photo editor free?",
-        "a": "Yes. There is no paid plan and no account. You get 1 generation an hour and 3 a day per person. The AI Photo Editor, the AI Pet Portrait Generator and the AI Text Effect Generator share this quota. If a generation fails on our side, you get the attempt back. A request refused by the safety filter still counts."
+        "a": "Yes. You can make 1 edit an hour and 3 a day without an account. Pet Portraits and AI Text Effects count toward the same limit.",
+        "more": "limits"
       },
       {
         "q": "What happens to my photo?",
@@ -123,7 +124,7 @@
     "shortDescription": "This background remover cuts the subject out of a photo and gives you a transparent PNG in about 6 seconds. Check the edges on white and black.",
     "cardDescription": "Cut out a subject on a transparent background",
     "heroSubtitle": "A background remover for one clear subject: a person, a pet or a product. Keep the subject and download a transparent PNG.",
-    "answer": "This background remover takes one photo and returns a PNG with the subject cut out. It is free and needs no account. You get 3 runs an hour here, and 7 an hour or 10 a day across our five photo and text tools. The photo goes to our GPU server, and temporary copies are normally deleted within 48 hours.",
+    "answer": "This background remover finds the main subject and makes everything around it transparent. There is nothing to trace or brush by hand. Before you save the cut-out, preview it on a checkerboard, on white and on black: each one shows different mistakes along the edge. Portraits, pets, clothes and packaged products are the usual candidates.",
     "howItWorks": {
       "title": "How to remove a background from a photo",
       "steps": [
@@ -200,7 +201,8 @@
     "faq": [
       {
         "q": "Is this background remover free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
+        "a": "Yes. You can cut out 3 photos an hour without an account. This tool also shares a daily limit with four others.",
+        "more": "limits"
       },
       {
         "q": "What happens to my photo?",
@@ -241,7 +243,7 @@
     "shortDescription": "This photo upscaler makes small images 2x or 4x larger and adds plausible detail. See the new size in pixels before you start. PNG download.",
     "cardDescription": "Enlarge a small photo 2x or 4x",
     "heroSubtitle": "Make a small image 2x or 4x larger. This photo upscaler helps most with files under 2000 px. Larger photos gain little.",
-    "answer": "This photo upscaler returns a 2x or 4x larger copy of your image, with detail added by an AI model. It is free and needs no account. You get 3 runs an hour here, and 7 an hour or 10 a day across our five photo and text tools. Files go to our GPU server, and temporary copies are normally deleted within 48 hours.",
+    "answer": "Ordinary resizing stretches the pixels you already have. This photo upscaler redraws the image at the new size and fills in plausible detail, so edges look cleaner. Pick a file and you see both numbers before you start, for example 640 x 480 in and 1280 x 960 out. That tells you whether the result will be big enough.",
     "howItWorks": {
       "title": "How to upscale an image",
       "steps": [
@@ -314,7 +316,8 @@
     "faq": [
       {
         "q": "Is this photo upscaler free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
+        "a": "Yes. You can upscale 3 photos an hour and never pay. The daily total is shared with four other tools.",
+        "more": "limits"
       },
       {
         "q": "What happens to my photo?",
@@ -351,7 +354,7 @@
     "shortDescription": "Add color to a black and white photo with this photo colorizer. The colors are a realistic guess, ready in about 6 seconds. PNG download.",
     "cardDescription": "Add color to a black and white photo",
     "heroSubtitle": "Upload a black and white photo and get a color version. The photo colorizer estimates the colors, so clothes and skin tones may differ from the real scene.",
-    "answer": "This photo colorizer adds color to a black and white photo. It is free and needs no account. You get 3 runs an hour here, and 7 an hour or 10 a day across our five photo and text tools. The photo goes to our GPU server, and temporary copies are normally deleted within 48 hours.",
+    "answer": "This photo colorizer turns a black and white picture into a color one in a single step. There are no sliders and no palette to choose, because the model decides on every color itself. Sky, grass and skin are usually believable. A dress or a car may have been any color, so treat those as a guess.",
     "howItWorks": {
       "title": "How to colorize a black and white photo",
       "steps": [
@@ -420,7 +423,8 @@
     "faq": [
       {
         "q": "Is this photo colorizer free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
+        "a": "Yes, there is no paid version. The limit is 3 photos an hour, and part of it is shared with other tools.",
+        "more": "limits"
       },
       {
         "q": "What happens to my photo?",
@@ -457,7 +461,7 @@
     "shortDescription": "Turn a photo into a cartoon drawing with this photo to cartoon converter. One drawing style, about 8 seconds, best with one clear face or object.",
     "cardDescription": "Redraw a photo as a cartoon",
     "heroSubtitle": "Upload one photo and get a cartoon drawing back. This photo to cartoon tool has one style and works best with a clear face or a single object.",
-    "answer": "This photo to cartoon tool redraws your picture as a cartoon in one fixed style. It is free and needs no account. You get 3 runs an hour here, and 7 an hour or 10 a day across our five photo and text tools. The photo goes to our GPU server, and temporary copies are normally deleted within 48 hours.",
+    "answer": "Upload a portrait, and this photo to cartoon tool redraws it with clean lines and simpler shapes. The pose and the framing stay close to your picture, while small things such as glasses or a shirt print may change. Since there is only one drawing style, a different crop or a better-lit photo is what changes the result.",
     "howItWorks": {
       "title": "How to turn a photo into a cartoon",
       "steps": [
@@ -530,7 +534,8 @@
     "faq": [
       {
         "q": "Is this photo to cartoon tool free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
+        "a": "Yes. You can make 3 cartoons an hour without signing up. Four other tools count toward the same daily total.",
+        "more": "limits"
       },
       {
         "q": "What happens to my photo?",
@@ -567,7 +572,7 @@
     "shortDescription": "Turn one photo of your dog or cat into a knight, astronaut or Renaissance painting with this AI pet portrait generator. 12 styles, PNG download.",
     "cardDescription": "Turn a pet photo into a styled portrait",
     "heroSubtitle": "Upload one sharp photo with both eyes visible and choose a style. The AI pet portrait generator builds the costume and scene around your pet.",
-    "answer": "This AI pet portrait generator turns one pet photo into a styled portrait. There are 12 styles, and you can add a detail of your own. It is free and needs no account. You get 1 portrait an hour and 3 a day, shared with the AI photo editor and AI text effects. Photos go to an outside AI provider for processing.",
+    "answer": "One ordinary snapshot is enough for this AI pet portrait generator to put your dog in a space suit or your cat in a suit of armor. Every style comes with its own costume, setting and light. You can add a detail in your own words, such as a gold crown or a red scarf, before you generate.",
     "howItWorks": {
       "title": "How to make a pet portrait from a photo",
       "steps": [
@@ -644,7 +649,8 @@
     "faq": [
       {
         "q": "Is this AI pet portrait generator free?",
-        "a": "Yes. There is no account and no paid plan. You get 1 generation an hour and 3 a day per person. The AI Photo Editor, the AI Pet Portrait Generator and the AI Text Effect Generator share this quota. If a generation fails on our side, you get the attempt back. A request refused by the safety filter still counts."
+        "a": "Yes. You get 1 portrait an hour and 3 a day, with no account. The AI Photo Editor and AI Text Effects use the same limit.",
+        "more": "limits"
       },
       {
         "q": "Will the AI pet portrait look like my pet?",
@@ -681,7 +687,7 @@
     "shortDescription": "Image to text converter for receipts, screenshots, scans and clear handwriting. Upload a picture, copy plain text, then check names and totals.",
     "cardDescription": "Extract text from a photo or screenshot",
     "heroSubtitle": "Image to text for receipts, screenshots, scans and handwritten notes. You get plain text to copy. Tables may lose their columns.",
-    "answer": "This image to text tool reads a picture and returns plain text you can copy. It is free and needs no account. You get 3 runs an hour here, and 7 an hour or 10 a day across our five photo and text tools. The image goes to an outside AI provider, so cover personal details you do not need to extract.",
+    "answer": "Point this image to text tool at a receipt, a screenshot or a page of notes, and the words come back as text you can edit. Line breaks are kept, fonts and columns are not. Short documents with dark letters on a light background give the cleanest result, and 14 languages are available if auto-detect guesses wrong.",
     "howItWorks": {
       "title": "How to extract text from an image",
       "steps": [
@@ -758,7 +764,8 @@
     "faq": [
       {
         "q": "Is this image to text converter free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
+        "a": "Yes. You can read 3 images an hour without an account. The daily total is shared with four photo tools.",
+        "more": "limits"
       },
       {
         "q": "What happens to my image?",
@@ -795,7 +802,7 @@
     "shortDescription": "Type a word, pick one of 13 styles such as fire, neon or 3D gold, and this AI text effect generator draws the letters as part of the scene.",
     "cardDescription": "Turn a short word into a styled image",
     "heroSubtitle": "An AI text effect generator that turns a word into letters of fire, gold or neon. Short words of 3 to 10 letters come out best.",
-    "answer": "This AI text effect generator turns a short word into an image. Type up to 32 characters, pick one of 13 styles, and the model draws the letters inside the scene. It is free and needs no account. You get 1 generation an hour and 3 a day, shared with the AI photo editor and pet portraits. Your text goes to an outside AI provider.",
+    "answer": "In a regular font tool the letters sit on top of a background. This AI text effect generator paints them into the scene: they burn, glow, rust or shine together with everything around them. The price of that is spelling. The model draws the word like any other object, so check every letter before you use the picture.",
     "howItWorks": {
       "title": "How to turn a word into an image",
       "steps": [
@@ -877,7 +884,8 @@
     "faq": [
       {
         "q": "Is this AI text effect generator free?",
-        "a": "Yes, and there is no paid plan. You get 1 generation an hour and 3 a day per person. The AI Photo Editor, the AI Pet Portrait Generator and the AI Text Effect Generator share this quota. If a generation fails on our side, you get the attempt back. A request refused by the safety filter still counts."
+        "a": "Yes. You can generate 1 image an hour and 3 a day without an account. The AI Photo Editor and Pet Portraits use the same limit.",
+        "more": "limits"
       },
       {
         "q": "How is this different from the Neon Text Generator?",
@@ -910,7 +918,7 @@
     "shortDescription": "Neon text generator with 8 fonts and 6 glow colors. Type your words, choose a dark or transparent background and download a 2x PNG.",
     "cardDescription": "Make glowing neon text, transparent if you like",
     "heroSubtitle": "Neon text generator with a live preview. Choose a font and a glow color, then place the transparent PNG over a photo or video.",
-    "answer": "This neon text generator turns your words into glowing letters. Type up to 32 characters, choose one of 8 fonts and 6 glow colors, and download a PNG at 2x size, with a transparent background if you need one. It is free, with no account and no limit. Everything is rendered on your device, so your text is not uploaded.",
+    "answer": "This neon text generator shows the glow while you type, so you can try all 8 fonts and 6 colors in a minute. Real fonts are used, which means the spelling is always exact. Save the sign on a dark or brick wall, or choose a transparent background and lay it over your own photo, video or stream.",
     "howItWorks": {
       "title": "How to make neon letters",
       "steps": [

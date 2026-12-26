@@ -265,7 +265,17 @@ export default function Home() {
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </summary>
-              <p className="text-[15px] leading-relaxed text-stone-600">{f.a}</p>
+              <p className="text-[15px] leading-relaxed text-stone-600">
+                {f.a}
+                {"more" in f && (
+                  <>
+                    {" "}
+                    <Link href="/about#limits" className="text-brand-700 underline underline-offset-2">
+                      How the limits work
+                    </Link>
+                  </>
+                )}
+              </p>
             </details>
           ))}
         </div>

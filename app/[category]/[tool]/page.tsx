@@ -23,6 +23,7 @@ import RichToolContent from "@/components/RichToolContent";
 import { getRichContent } from "@/lib/rich-content";
 import { RELATED_TOOLS } from "@/lib/related-tools";
 import ToolShowcase from "@/components/ToolShowcase";
+import ToolFacts from "@/components/ToolFacts";
 import ToolExamples from "@/components/ToolExamples";
 import { getToolMedia } from "@/lib/tool-media";
 import { NAV_CATEGORIES } from "@/lib/nav";
@@ -202,9 +203,11 @@ export default async function ToolPage({
         {takesPhoto && media?.examples?.length ? <ToolExamples examples={media.examples} /> : null}
       </div>
 
-      {/* Answer paragraph: what the tool does, limits, account, file (45-60 words) */}
+      <ToolFacts slug={t.slug} />
+
+      {/* Answer paragraph: what you get and what makes this tool different (45-60 words) */}
       {t.answer && (
-        <p className="-mt-6 mb-12 max-w-3xl text-[15px] leading-relaxed text-stone-600">{t.answer}</p>
+        <p className="mb-12 max-w-3xl text-[15px] leading-relaxed text-stone-600">{t.answer}</p>
       )}
 
       {media && (
@@ -243,6 +246,14 @@ export default async function ToolPage({
               </summary>
               <div className="px-5 pb-5 text-sm text-slate-600 leading-relaxed">
                 {f.a}
+                {f.more === "limits" && (
+                  <>
+                    {" "}
+                    <Link href="/about#limits" className="text-brand-700 underline underline-offset-2">
+                      How the limits work
+                    </Link>
+                  </>
+                )}
               </div>
             </details>
           ))}

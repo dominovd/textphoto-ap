@@ -4,7 +4,7 @@ import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Tool } from "@/lib/tools";
-import { matchesTool } from "@/lib/tool-search";
+import { searchScore } from "@/lib/tool-search";
 import { ToolIcon, getToolIconColors } from "@/lib/tool-icons";
 
 type CategoryLite = { slug: string; name: string; gradient: string };
@@ -39,16 +39,16 @@ export default function SearchClient({
   }, [allCategories]);
 
   const filtered = useMemo(() => {
-    let res = allTools.filter((t) => {
-      if (categoryFilter !== "all" && t.category !== categoryFilter)
-        return false;
-      return matchesTool(t, categoryByslug[t.category]?.name ?? "", query);
-    });
-    res =
+    const hits = allTools
+      .filter((t) => categoryFilter === "all" || t.category === categoryFilter)
+      .map((t) => ({ t, score: searchScore(t, categoryByslug[t.category]?.name ?? "", query) }))
+      .filter((h) => h.score > 0);
+    hits.sort((a, b) =>
       sort === "popular"
-        ? [...res].sort((a, b) => b.searchVolume - a.searchVolume)
-        : [...res].sort((a, b) => (a.label ?? a.name).localeCompare(b.label ?? b.name));
-    return res;
+        ? b.score - a.score || b.t.searchVolume - a.t.searchVolume
+        : (a.t.label ?? a.t.name).localeCompare(b.t.label ?? b.t.name),
+    );
+    return hits.map((h) => h.t);
   }, [allTools, query, categoryFilter, sort, categoryByslug]);
 
   return (

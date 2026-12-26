@@ -1,0 +1,113 @@
+/**
+ * The facts table under each tool: one place for price, formats, time, limits
+ * and file handling, so the page copy does not repeat them.
+ * Limits: lib/ratelimit.ts. Times: /admin/stats, December 2026.
+ * No provider or model names here (they are in the FAQ, Privacy and About).
+ */
+export type ToolFact = { label: string; text: string; link?: { href: string; label: string } };
+
+const LIMITS = { href: "/about#limits", label: "How limits work" };
+const PRIVACY = { href: "/privacy", label: "Privacy" };
+const PHOTO = "One JPG, PNG or WebP, up to 10 MB";
+
+const provider: ToolFact = {
+  label: "Your file",
+  text: "Goes to an outside AI provider. The result link works for about 6 hours.",
+  link: PRIVACY,
+};
+const gpu: ToolFact = {
+  label: "Your file",
+  text: "Processed on our GPU server or by a backup AI provider. Temporary copies are normally deleted within 48 hours.",
+  link: PRIVACY,
+};
+const three: ToolFact = {
+  label: "Limit",
+  text: "3 runs an hour. Together with four other tools: 7 an hour, 10 a day.",
+  link: LIMITS,
+};
+const one = (others: string): ToolFact => ({
+  label: "Limit",
+  text: `1 an hour, 3 a day, shared with ${others}.`,
+  link: LIMITS,
+});
+const price: ToolFact = { label: "Price", text: "Free, no account" };
+const row = (label: string, text: string): ToolFact => ({ label, text });
+
+export const TOOL_FACTS: Record<string, ToolFact[]> = {
+  "ai-image-editor": [
+    row("Input", `${PHOTO}, plus a request of up to 500 characters`),
+    row("Result", "PNG without a watermark"),
+    row("Time", "Usually 10 to 30 seconds"),
+    price,
+    one("Pet Portraits and AI Text Effects"),
+    provider,
+  ],
+  "ai-pet-portrait-generator": [
+    row("Input", `${PHOTO}, plus an optional note of up to 200 characters`),
+    row("Result", "PNG without a watermark"),
+    row("Time", "Usually 10 to 30 seconds"),
+    price,
+    one("the AI Photo Editor and AI Text Effects"),
+    provider,
+  ],
+  "ai-text-effect": [
+    row("Input", "Up to 32 characters and one of 13 styles"),
+    row("Result", "PNG without a watermark, 16:9 or square"),
+    row("Time", "Usually 10 to 30 seconds"),
+    price,
+    one("the AI Photo Editor and Pet Portraits"),
+    { ...provider, label: "Your text" },
+  ],
+  "background-remover": [
+    row("Input", PHOTO),
+    row("Result", "Transparent PNG without a watermark"),
+    row("Time", "About 6 seconds"),
+    price,
+    three,
+    gpu,
+  ],
+  "photo-upscaler": [
+    row("Input", PHOTO),
+    row("Result", "2x or 4x larger PNG, up to 4096 px on the long side"),
+    row("Time", "About 10 seconds"),
+    price,
+    three,
+    gpu,
+  ],
+  "photo-colorizer": [
+    row("Input", PHOTO),
+    row("Result", "Color PNG without a watermark"),
+    row("Time", "About 6 seconds"),
+    price,
+    three,
+    gpu,
+  ],
+  "photo-to-cartoon": [
+    row("Input", PHOTO),
+    row("Result", "PNG drawing, up to 1024 px on the long side"),
+    row("Time", "About 8 seconds"),
+    price,
+    three,
+    gpu,
+  ],
+  "image-to-text": [
+    row("Input", PHOTO),
+    row("Result", "Plain text to copy"),
+    row("Time", "About 6 seconds"),
+    price,
+    three,
+    {
+      label: "Your file",
+      text: "Goes to an outside AI provider. We do not save it. Cover personal details you do not need.",
+      link: PRIVACY,
+    },
+  ],
+  neon: [
+    row("Input", "Up to 32 characters"),
+    row("Result", "PNG at 2x size, transparent if you choose"),
+    row("Time", "Instant preview"),
+    price,
+    row("Limit", "None"),
+    row("Your text", "Stays on your device"),
+  ],
+};
