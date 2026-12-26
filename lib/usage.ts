@@ -33,6 +33,9 @@ import { Redis } from "@upstash/redis";
  *                               (reason = error code of the response, plus a
  *                               detail from noteReason, e.g. content_blocked:prompt)
  *
+ *   tp:topic:YYYY-MM-DD         hash <tool>|<topic>|<status> → requests by topic
+ *                               (lib/prompt-topic.ts, collected since 2026-12-26)
+ *
  * A failed run gives the visitor's attempt back: lib/ratelimit.ts registers a
  * refund with onFailure(), and withUsage calls it for status error/bad_input.
  * Safety refusals are not refunded.
@@ -45,6 +48,7 @@ type Ctx = {
   provider?: string;
   attempts: number;
   detail?: string;
+  topic?: string;
   refund?: () => Promise<boolean>;
 };
 const als = new AsyncLocalStorage<Ctx>();
@@ -61,6 +65,12 @@ export function noteProvider(provider: string): void {
 export function noteReason(detail: string): void {
   const ctx = als.getStore();
   if (ctx) ctx.detail = detail;
+}
+
+/** Coarse topic of the request for the stats. Never pass user text here. */
+export function noteTopic(topic: string): void {
+  const ctx = als.getStore();
+  if (ctx) ctx.topic = topic;
 }
 
 /** Called once if the request fails for a reason that is not the visitor's fault. */
@@ -111,6 +121,7 @@ async function record(
   ms: number,
   usedFallback: boolean,
   reason?: string,
+  topic?: string,
 ): Promise<void> {
   const r = getRedis();
   if (!r) return;
@@ -132,6 +143,10 @@ async function record(
     if (reason) {
       p.hincrby(`tp:why:${day}`, `${clean(tool)}|${clean(provider)}|${clean(reason)}`, 1);
       p.expire(`tp:why:${day}`, 400 * 24 * 3600);
+    }
+    if (topic) {
+      p.hincrby(`tp:topic:${day}`, `${clean(tool)}|${clean(topic)}|${status}`, 1);
+      p.expire(`tp:topic:${day}`, 400 * 24 * 3600);
     }
     if (ip && ip !== "anonymous") {
       const vid = visitorId(ip);
@@ -200,12 +215,12 @@ export function withUsage(
         }
       }
       const reason = o.code ? (ctx.detail ? `${o.code}:${ctx.detail}` : o.code) : undefined;
-      after(() => record(tool, ctx.provider ?? o.provider ?? "none", country, ip, o.status, ms, ctx.attempts > 1, reason));
+      after(() => record(tool, ctx.provider ?? o.provider ?? "none", country, ip, o.status, ms, ctx.attempts > 1, reason, ctx.topic));
       return res;
     } catch (err) {
       const ms = Date.now() - t0;
       await giveBack();
-      after(() => record(tool, ctx.provider ?? "none", country, ip, "error", ms, false, "exception"));
+      after(() => record(tool, ctx.provider ?? "none", country, ip, "error", ms, false, "exception", ctx.topic));
       throw err;
     }
   };

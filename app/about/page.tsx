@@ -89,7 +89,7 @@ export default function About() {
       <ul>
         <li>
           <strong>AI Photo Editor, Pet Portraits and AI Text Effects</strong>{" "}
-          share one limit: 1 generation an hour and 3 a day.
+          share one limit: 3 generations an hour and 5 a day.
         </li>
         <li>
           <strong>

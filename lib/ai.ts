@@ -105,6 +105,9 @@ async function callOpenRouter(
   const response = await c.chat.completions.create({
     model,
     max_tokens: maxTokens,
+    // Muse Ember always reasons and defaults to the maximum effort, which would
+    // eat max_tokens before any text is written. OCR needs none of that.
+    ...(model.startsWith("meta/muse") ? { reasoning: { effort: "minimal" } } : {}),
     messages: [
       {
         role: "user",

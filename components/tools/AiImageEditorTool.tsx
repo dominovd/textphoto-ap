@@ -362,9 +362,9 @@ export default function AiImageEditorTool() {
           <Icon name="lightning" size={18} className="mt-0.5 text-brand-600" />
           <div>
             <p className="font-semibold text-stone-900">
-              {left === null ? "3 free edits a day" : `${left} of ${credits!.dailyMax} free edits left today`}
+              {left === null ? "5 free edits a day" : `${left} of ${credits!.dailyMax} free edits left today`}
             </p>
-            <p className="text-[13px] text-stone-500">1 free edit per hour · 3 per day</p>
+            <p className="text-[13px] text-stone-500">3 free edits per hour · 5 per day</p>
           </div>
         </div>
 
@@ -481,7 +481,7 @@ function LimitPanel({ limit, credits }: { limit: Limit | null; credits: Credits 
       <img src="/brand/state-limit.svg" alt="" width={160} height={120} className="opacity-80" />
       <p className="mt-4 font-display text-[20px] font-bold">You have used your free edits for now</p>
       <p className="mt-2 max-w-sm text-[15px] text-stone-600">
-        {limit?.message ?? "AI image tools give 1 free edit per hour and 3 per day."}
+        {limit?.message ?? "AI image tools give 3 free edits per hour and 5 per day."}
         {when && !limit ? ` Next free edit ${when}.` : ""}
       </p>
       <p className="mt-4 text-[14px] text-stone-500">

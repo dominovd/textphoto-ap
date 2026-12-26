@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const textRegionBlocked = textImageRegionBlocked(req);
   try {
     const r = await getImageGenRemaining(ip);
-    const base = r ?? { daily: 3, hourly: 1, dailyMax: 3, hourlyMax: 1, nextAt: 0 };
+    const base = r ?? { daily: 5, hourly: 3, dailyMax: 5, hourlyMax: 3, nextAt: 0 };
     return NextResponse.json({ ...base, regionBlocked, textRegionBlocked }, {
       headers: { "Cache-Control": "no-store" },
     });

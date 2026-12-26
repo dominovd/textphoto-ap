@@ -286,7 +286,7 @@ function PetPortraitInner({
           {loading ? "Generating…" : `Generate ${style.name} portrait →`}
         </button>
         <p className="text-xs text-slate-400 mt-2 text-center">
-          AI image generation · usually 8-20 sec · limited to 1/hour, 3/day
+          AI image generation · usually 8-20 sec · limited to 3/hour, 5/day
         </p>
       </div>
 

@@ -299,7 +299,7 @@ const RAW_TOOLS: Tool[] = [
       },
       {
         q: "Why are there usage limits?",
-        a: "AI image generation costs us ~$0.04 per image. To keep the tool free, we cap it at 1 per hour and 3 per day per user.",
+        a: "Every AI image costs us money. To keep the tool free, we cap it at 3 per hour and 5 per day per user.",
       },
       {
         q: "Can I commercially use the outputs?",
@@ -336,11 +336,11 @@ const RAW_TOOLS: Tool[] = [
       },
       {
         q: "Is this completely free?",
-        a: "Yes. No sign up, no credit card. Limited to 1 portrait per hour and 3 per day to keep the tool free for everyone.",
+        a: "Yes. No sign up, no credit card. Limited to 3 portraits per hour and 5 per day to keep the tool free for everyone.",
       },
       {
         q: "Why are there usage limits?",
-        a: "AI image generation costs us ~$0.04 per image. The daily limit lets us spread our $3/day image-gen budget across more people.",
+        a: "Every AI image costs us money. The daily limit lets us share the budget between more people.",
       },
       {
         q: "Can I add my own custom details to the prompt?",

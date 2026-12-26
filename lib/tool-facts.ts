@@ -27,7 +27,7 @@ const three: ToolFact = {
 };
 const one = (others: string): ToolFact => ({
   label: "Limit",
-  text: `1 an hour, 3 a day, shared with ${others}.`,
+  text: `3 an hour, 5 a day, shared with ${others}.`,
   link: LIMITS,
 });
 const price: ToolFact = { label: "Price", text: "Free, no account" };

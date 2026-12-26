@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import {
   aggregate,
   countryName,
-  failureReasons,
+  editTopics, failureReasons,
   fmtP,
   lastDays,
   latencyHistograms,
@@ -101,6 +101,8 @@ export default async function StatsPage({
   const perDay = (svc: string) => (burn.byService.find((s) => s.service === svc)?.cost ?? 0) / 7;
   const agg = aggregate(loaded, { service, provider: model, country });
   const reasons = failureReasons(loaded, { service, provider: model });
+  const topics = editTopics(loaded);
+  const topicOk = topics.reduce((a, t) => a + t.ok, 0);
   // Latency histograms honour service/model, not country (kept per tool|provider).
   const lat = latencyHistograms(loaded, { service, provider: model });
   const p95 = (h?: number[]) => fmtP(h ? percentile(h, 0.95) : null);
@@ -329,6 +331,40 @@ export default async function StatsPage({
           </table>
         ) : (
           <p className="mt-3 text-[14px] text-stone-500">No failures recorded in this period.</p>
+        )}
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
+        <h2 className="text-[16px] font-semibold">What people edit (AI Photo Editor)</h2>
+        <p className="mt-1 text-[13px] text-stone-500">
+          Collected since 2026-12-26, whole period, filters do not apply. Guessed from words in the request, the text is
+          not stored. Requests like &quot;change the background&quot; count as unclear, so the product share is a minimum.
+        </p>
+        {topics.length ? (
+          <table className="mt-3 w-full max-w-xl text-left text-[14px] tabular-nums">
+            <thead className="text-[13px] text-stone-500">
+              <tr>
+                <th className="py-2 pr-3 font-medium">Topic</th>
+                <th className="py-2 pr-3 text-right font-medium">Edits</th>
+                <th className="py-2 pr-3 text-right font-medium">Share</th>
+                <th className="py-2 pr-3 text-right font-medium">Blocked</th>
+                <th className="py-2 text-right font-medium">Failed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topics.map((t) => (
+                <tr key={t.topic} className="border-t border-stone-100">
+                  <td className="py-2 pr-3 capitalize">{t.topic}</td>
+                  <td className="py-2 pr-3 text-right">{fmt(t.ok)}</td>
+                  <td className="py-2 pr-3 text-right">{topicOk ? `${Math.round((t.ok / topicOk) * 100)}%` : "0%"}</td>
+                  <td className="py-2 pr-3 text-right">{fmt(t.blocked)}</td>
+                  <td className="py-2 text-right">{fmt(t.failed)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="mt-3 text-[14px] text-stone-500">Nothing recorded in this period.</p>
         )}
       </section>
 

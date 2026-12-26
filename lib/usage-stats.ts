@@ -12,6 +12,7 @@ export type DayHash = {
   hash: Record<string, number | string> | null;
   lat?: Record<string, number | string> | null; // tp:lat:<date>
   why?: Record<string, number | string> | null; // tp:why:<date>
+  topic?: Record<string, number | string> | null; // tp:topic:<date>
 };
 
 export const emptyCounts = (): Counts => ({
@@ -193,9 +194,10 @@ export async function loadDays(dates: string[]): Promise<DayHash[]> {
     p.hgetall(`tp:stats:${d}`);
     p.hgetall(`tp:lat:${d}`);
     p.hgetall(`tp:why:${d}`);
+    p.hgetall(`tp:topic:${d}`);
   }
   const res = (await p.exec()) as (Record<string, number | string> | null)[];
-  return dates.map((date, i) => ({ date, hash: res[3 * i] ?? null, lat: res[3 * i + 1] ?? null, why: res[3 * i + 2] ?? null }));
+  return dates.map((date, i) => ({ date, hash: res[4 * i] ?? null, lat: res[4 * i + 1] ?? null, why: res[4 * i + 2] ?? null, topic: res[4 * i + 3] ?? null }));
 }
 
 // ---------------------------------------------------------------------------
@@ -324,3 +326,25 @@ const REASON_TEXT: Record<string, string> = {
   exception: "Unhandled error",
 };
 export const reasonText = (r: string) => REASON_TEXT[r] ?? r;
+
+// ---------------------------------------------------------------------------
+// Topics of edit requests (tp:topic:*, collected since 2026-12-26)
+// ---------------------------------------------------------------------------
+
+export type TopicRow = { topic: string; ok: number; blocked: number; failed: number };
+
+export function editTopics(days: DayHash[]): TopicRow[] {
+  const m = new Map<string, TopicRow>();
+  for (const { topic: hash } of days) {
+    for (const [field, raw] of Object.entries(hash ?? {})) {
+      const [, topic, status] = field.split("|");
+      const row = m.get(topic) ?? { topic, ok: 0, blocked: 0, failed: 0 };
+      const n = Number(raw) || 0;
+      if (status === "ok") row.ok += n;
+      else if (status === "blocked") row.blocked += n;
+      else row.failed += n;
+      m.set(topic, row);
+    }
+  }
+  return [...m.values()].sort((a, b) => b.ok - a.ok);
+}

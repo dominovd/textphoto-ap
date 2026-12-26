@@ -18,7 +18,7 @@ export const HOME_COPY = {
     "Tell the AI photo editor what to change and what to keep. Try \"Make the sweater dark green. Keep the face and background unchanged.\"",
   heroPrompt: "Give it a sunlit studio background",
   uploadLabel: "Choose a photo for the editor",
-  uploadTerms: ["1 edit an hour, 3 a day", "No signup", "PNG without a watermark"],
+  uploadTerms: ["3 edits an hour, 5 a day", "No signup", "PNG without a watermark"],
   uploadProcessing: "Photos go to an outside AI provider for processing.",
   otherTasks: [
     { slug: "background-remover", label: "Remove a background" },
@@ -72,7 +72,7 @@ export const HOME_COPY = {
       },
       {
         q: "How do the limits work?",
-        a: "AI Photo Editor, Pet Portraits and AI Text Effects share 1 generation an hour and 3 a day. The other AI tools allow 3 runs an hour each, with a shared limit of 7 an hour and 10 a day. If a run fails on our side, you get it back.",
+        a: "AI Photo Editor, Pet Portraits and AI Text Effects share 3 generations an hour and 5 a day. The other AI tools allow 3 runs an hour each, with a shared limit of 7 an hour and 10 a day. If a run fails on our side, you get it back.",
         more: "limits",
       },
       {

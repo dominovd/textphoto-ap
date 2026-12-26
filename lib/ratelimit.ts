@@ -15,19 +15,20 @@ const GLOBAL_DAILY_CAP =
   Number(process.env.DAILY_AI_BUDGET_CALLS) || 1000;
 
 // --- Image generation limits (separate budget, much pricier per call) --------
-// Image-gen endpoints (Nano Banana / Ideogram via fal.ai) cost ~$0.04 per call.
-// Tighter per-IP limits to spread the $3/day budget across more unique users.
+// Image-gen endpoints (Nano Banana / Ideogram via fal.ai) cost $0.01 per call on Muse, $0.03-0.04 on the fal.ai fallback.
+// 3 per hour lets a visitor fix a first attempt right away, 5 per day is still
+// a reason to come back (decision 2026-12-26, was 1/hour and 3/day).
 //
 // All three numbers are env-tunable so we can temporarily bump them during
 // seeding (e.g. when generating showcase carousels) without a code deploy.
-// Production defaults: 1/hour, 3/day, 75/day global ≈ $3/day budget.
+// Production defaults: 3/hour, 5/day, 150/day global ≈ $1.50/day on Muse,
+// up to ~$4.50/day if every call falls back to Seedream.
 const IMAGEGEN_PER_IP_HOURLY =
-  Number(process.env.IMAGEGEN_PER_IP_HOURLY) || 1;
+  Number(process.env.IMAGEGEN_PER_IP_HOURLY) || 3;
 const IMAGEGEN_PER_IP_DAILY =
-  Number(process.env.IMAGEGEN_PER_IP_DAILY) || 3;
-// 75 calls ≈ $3/day at Nano Banana pricing.
+  Number(process.env.IMAGEGEN_PER_IP_DAILY) || 5;
 const IMAGEGEN_GLOBAL_DAILY =
-  Number(process.env.DAILY_IMAGEGEN_BUDGET_CALLS) || 75;
+  Number(process.env.DAILY_IMAGEGEN_BUDGET_CALLS) || 150;
 
 // Failed runs give the attempt back, but only this many times per IP in 24 h,
 // so nobody can hammer a paid API with requests that are bound to fail.
@@ -135,7 +136,7 @@ export async function checkImageGenRateLimit(
     };
   }
 
-  // 1. Global image-gen budget ($3/day)
+  // 1. Global image-gen budget
   const g = await lim.imagegenGlobal.limit("imagegen");
   if (!g.success) {
     return {
@@ -162,7 +163,7 @@ export async function checkImageGenRateLimit(
     };
   }
 
-  // 3. Per-IP daily (3/day for image gen): peek, then consume
+  // 3. Per-IP daily: peek, then consume
   const dPeek = await lim.imagegenIpDaily.getRemaining(ip);
   if (dPeek.remaining <= 0) {
     const hours = Math.max(1, Math.ceil((dPeek.reset - Date.now()) / (60 * 60 * 1000)));
@@ -186,7 +187,7 @@ export async function checkImageGenRateLimit(
     };
   }
 
-  // 4. Per-IP hourly (1/hour for image gen): consume
+  // 4. Per-IP hourly: consume
   const h = await lim.imagegenIpHourly.limit(ip);
   if (!h.success) {
     const mins = Math.ceil((h.reset - Date.now()) / 60000);

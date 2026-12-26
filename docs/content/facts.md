@@ -6,8 +6,8 @@ Site
 - "Works in the browser" must not suggest local processing. Only Neon renders on the visitor's device. All other tools send the file or text to a server.
 
 Group A, AI image tools: AI Photo Editor, AI Pet Portrait Generator, AI Text Effect Generator
-- 1 generation an hour and 3 a day per person, ONE quota shared by these three tools.
-- A generation that fails on our side (error, timeout, unreadable photo) is given back, up to 3 times a day per person. A request refused by the safety filter still counts, and so does a finished result the visitor does not like. Never advise "try again", "run it again" or "generate two or three times": the next run is an hour away. Advice must help get it right the first time.
+- 3 generations an hour and 5 a day per person, ONE quota shared by these three tools.
+- A generation that fails on our side (error, timeout, unreadable photo) is given back, up to 3 times a day per person. A request refused by the safety filter still counts, and so does a finished result the visitor does not like. A second attempt right away is fine, but do not advise endless reruns: there are 5 a day. Advice must help get it right the first time.
 - Photos up to 10 MB: JPG, PNG, WebP.
 - Provider: Meta (Muse Image). Backup on fal.ai: Seedream v4 for the editor and pet portraits, Nano Banana for text effects. Name models and providers only in the FAQ, Privacy and About. Elsewhere write "an outside AI provider".
 - Not available in some countries because of the provider's rules (India among them).

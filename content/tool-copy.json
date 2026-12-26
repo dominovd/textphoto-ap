@@ -26,7 +26,7 @@
       "title": "What to expect from AI photo editing",
       "items": [
         {
-          "title": "You get one attempt an hour",
+          "title": "You get 5 attempts a day",
           "description": "If the tool fails on our side, you get the attempt back. A finished edit you do not like still counts, so read your prompt once more."
         },
         {
@@ -77,7 +77,7 @@
       "title": "Tips for better AI photo editing",
       "tips": [
         "**Name the object.** Say what changes and what it becomes: the shirt, the wall, the car. Vague prompts get vague edits.",
-        "**Ask for one change.** A new background, a hat and a color swap in one prompt often comes back half done, and the next attempt is an hour away.",
+        "**Ask for one change.** A new background, a hat and a color swap in one prompt often comes back half done. Make one change, look at the result, then ask for the next.",
         "**Say what to keep.** Add a line like \"keep the face and pose untouched\". It helps the model leave the subject alone.",
         "**Use style words.** Photorealistic, oil painting, pencil sketch, soft golden hour. They push the result in a clear direction."
       ]
@@ -86,7 +86,7 @@
     "faq": [
       {
         "q": "Is this AI photo editor free?",
-        "a": "Yes. You can make 1 edit an hour and 3 a day without an account. Pet Portraits and AI Text Effects count toward the same limit.",
+        "a": "Yes. You can make 3 edits an hour and 5 a day without an account. Pet Portraits and AI Text Effects count toward the same limit.",
         "more": "limits"
       },
       {
@@ -606,7 +606,7 @@
           "description": "The provider's rules block some countries. The page tells you before you upload."
         },
         {
-          "title": "One attempt an hour",
+          "title": "Five attempts a day",
           "description": "If the tool fails on our side, you get the attempt back. A finished portrait still counts, so choose the photo and the style first."
         }
       ]
@@ -649,7 +649,7 @@
     "faq": [
       {
         "q": "Is this AI pet portrait generator free?",
-        "a": "Yes. You get 1 portrait an hour and 3 a day, with no account. The AI Photo Editor and AI Text Effects use the same limit.",
+        "a": "Yes. You get 3 portraits an hour and 5 a day, with no account. The AI Photo Editor and AI Text Effects use the same limit.",
         "more": "limits"
       },
       {
@@ -836,7 +836,7 @@
           "description": "The provider's rules block some countries. If yours is on the list, you see a notice instead of the tool."
         },
         {
-          "title": "One attempt an hour",
+          "title": "Five attempts a day",
           "description": "If the tool fails on our side, you get the attempt back. A finished image still counts, so check the word and the style first."
         }
       ]
@@ -884,7 +884,7 @@
     "faq": [
       {
         "q": "Is this AI text effect generator free?",
-        "a": "Yes. You can generate 1 image an hour and 3 a day without an account. The AI Photo Editor and Pet Portraits use the same limit.",
+        "a": "Yes. You can generate 3 images an hour and 5 a day without an account. The AI Photo Editor and Pet Portraits use the same limit.",
         "more": "limits"
       },
       {

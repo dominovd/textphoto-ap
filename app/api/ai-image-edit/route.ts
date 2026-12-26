@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { withUsage } from "@/lib/usage";
+import { noteTopic, withUsage } from "@/lib/usage";
+import { promptTopic } from "@/lib/prompt-topic";
 import { publicErrorResponse } from "@/lib/api-error";
 import { validateImage } from "@/lib/ai";
 import { editImageWithPrompt } from "@/lib/fal";
@@ -56,6 +57,8 @@ export const POST = withUsage("ai-image-edit", async function POST(req: Request)
         { status: 400 },
       );
     }
+
+    noteTopic(promptTopic(prompt));
 
     const start = Date.now();
     const { resultUrl, provider } = await editImageWithPrompt(
