@@ -2,7 +2,8 @@ import { fal } from "@fal-ai/client";
 import sharp from "sharp";
 import { randomUUID } from "node:crypto";
 import { presignR2, r2Configured } from "./r2";
-import { noteProvider } from "./usage";
+import { noteProvider, noteReason } from "./usage";
+import { promptClass } from "./prompt-class";
 import { gpuEnabled, runOnGpu, type GpuOp } from "./gpu-queue";
 
 /**
@@ -447,6 +448,7 @@ export async function aiTextImage(
   aspectRatio: AspectRatio = "16:9",
 ): Promise<{ resultUrl: string; provider: TextImageProvider }> {
   if (process.env.TEXT_IMAGE_MODEL === "muse") {
+    const startedAt = Date.now();
     try {
       noteProvider("muse");
       return { resultUrl: await metaMuseGenerate(prompt, aspectRatio), provider: "muse" };
@@ -454,12 +456,17 @@ export async function aiTextImage(
       const inputErr = inputErrorFrom(err1);
       if (inputErr) {
         console.warn(`[muse] text image rejected, no fallback: ${describeFalError(err1)}`);
+        if (/content policy/.test(inputErr.message)) noteReason(promptClass(prompt));
         throw inputErr;
       }
       console.warn(`[muse] text image failed: ${describeFalError(err1)} → retry nano-banana`);
       try {
         noteProvider("nano-banana");
-        return { resultUrl: await falNanoBanana(prompt, aspectRatio), provider: "nano-banana" };
+        const resultUrl = await withDeadline(
+          falNanoBanana(prompt, aspectRatio),
+          EDIT_DEADLINE_MS - (Date.now() - startedAt),
+        );
+        return { resultUrl, provider: "nano-banana" };
       } catch (err2) {
         console.error(`[fal] aiTextImage fallback failed: ${describeFalError(err2)}`);
         throw err1;
@@ -805,6 +812,20 @@ async function runEditModel(
 }
 
 /**
+ * Stop waiting before Vercel kills the function (maxDuration 90 s on the image
+ * routes): a killed function can neither answer nor give the attempt back.
+ */
+const EDIT_DEADLINE_MS = 80_000;
+
+function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("backup model timed out")), Math.max(1000, ms));
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
+
+/**
  * Generic image-to-image edit: take any user photo + free-form prompt,
  * return transformed image URL. Primary model per IMAGE_EDIT_MODEL,
  * with the other fal model as fallback.
@@ -819,6 +840,7 @@ export async function editImageWithPrompt(
   aspectRatio?: AspectRatio,
 ): Promise<{ resultUrl: string; provider: EditProvider }> {
   const [primary, fallback] = editModelOrder();
+  const startedAt = Date.now();
   // fal models need the photo on fal.storage; upload lazily (Muse takes the file directly).
   let falUrlPromise: Promise<string> | null = null;
   const falUrl = () => {
@@ -840,15 +862,21 @@ export async function editImageWithPrompt(
     const inputErr = inputErrorFrom(err1);
     if (inputErr) {
       console.warn(`[fal] ${primary} rejected input, no fallback: ${describeFalError(err1)}`);
+      if (/content policy/.test(inputErr.message)) noteReason(promptClass(prompt));
       throw inputErr;
     }
     console.warn(`[fal] ${primary} failed: ${describeFalError(err1)} → retry ${fallback}`);
     try {
-      const resultUrl = await runEditModel(fallback, prompt, file, falUrl, aspectRatio);
+      const resultUrl = await withDeadline(
+        runEditModel(fallback, prompt, file, falUrl, aspectRatio),
+        EDIT_DEADLINE_MS - (Date.now() - startedAt),
+      );
       return { resultUrl, provider: fallback };
     } catch (err2) {
       console.error(`[fal] edit all tiers failed: ${describeFalError(err2)}`);
-      throw inputErrorFrom(err2) ?? err1;
+      const inputErr2 = inputErrorFrom(err2);
+      if (inputErr2 && /content policy/.test(inputErr2.message)) noteReason(promptClass(prompt));
+      throw inputErr2 ?? err1;
     }
   }
 }

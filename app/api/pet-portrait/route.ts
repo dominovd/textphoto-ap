@@ -9,7 +9,7 @@ import { getPetStyle, buildPetPrompt } from "@/lib/pet-portrait-styles";
 
 export const runtime = "nodejs";
 // Nano Banana edit typically 5-15s but cold starts can push it past 30s
-export const maxDuration = 60;
+export const maxDuration = 90; // EDIT_DEADLINE_MS in lib/fal.ts must stay below this
 
 export const POST = withUsage("pet-portrait", async function POST(req: Request) {
   // Muse mode: no AI editing for India + Meta's Restricted Territories (lib/geo.ts).

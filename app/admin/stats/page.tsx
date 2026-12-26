@@ -5,12 +5,14 @@ import { notFound } from "next/navigation";
 import {
   aggregate,
   countryName,
+  failureReasons,
   fmtP,
   lastDays,
   latencyHistograms,
   loadDays,
   loadUsers,
   percentile,
+  reasonText,
   total,
   type Counts,
 } from "@/lib/usage-stats";
@@ -98,6 +100,7 @@ export default async function StatsPage({
   const burn = aggregate(burnDays);
   const perDay = (svc: string) => (burn.byService.find((s) => s.service === svc)?.cost ?? 0) / 7;
   const agg = aggregate(loaded, { service, provider: model, country });
+  const reasons = failureReasons(loaded, { service, provider: model });
   // Latency histograms honour service/model, not country (kept per tool|provider).
   const lat = latencyHistograms(loaded, { service, provider: model });
   const p95 = (h?: number[]) => fmtP(h ? percentile(h, 0.95) : null);
@@ -295,6 +298,38 @@ export default async function StatsPage({
           <summary className="cursor-pointer text-[14px] text-stone-600">Table by day</summary>
           <StatusTable rows={agg.byDay.slice().reverse().map((d) => ({ name: d.date, c: d.c }))} first="Day" />
         </details>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
+        <h2 className="text-[16px] font-semibold">Why requests failed</h2>
+        <p className="mt-1 text-[13px] text-stone-500">
+          Collected since 2026-12-26. Prompts are never stored, only whether they contain sexual words.
+          {country ? " Not split by country." : ""}
+        </p>
+        {reasons.length ? (
+          <table className="mt-3 w-full max-w-3xl text-left text-[14px] tabular-nums">
+            <thead className="text-[13px] text-stone-500">
+              <tr>
+                <th className="py-2 pr-3 font-medium">Reason</th>
+                <th className="py-2 pr-3 font-medium">Tool</th>
+                <th className="py-2 pr-3 font-medium">Model</th>
+                <th className="py-2 text-right font-medium">Requests</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reasons.map((r) => (
+                <tr key={`${r.tool}|${r.provider}|${r.reason}`} className="border-t border-stone-100">
+                  <td className="py-2 pr-3">{reasonText(r.reason)}</td>
+                  <td className="py-2 pr-3">{TOOL_LABEL[r.tool] ?? r.tool}</td>
+                  <td className="py-2 pr-3 font-mono text-[13px]">{r.provider}</td>
+                  <td className="py-2 text-right">{fmt(r.n)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="mt-3 text-[14px] text-stone-500">No failures recorded in this period.</p>
+        )}
       </section>
 
       <section className="mt-6 rounded-2xl border border-stone-200 bg-white p-5">

@@ -1,5 +1,6 @@
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
+import { onFailure } from "./usage";
 
 // --- Tunable defaults --------------------------------------------------------
 // Per-IP, per-endpoint, per hour. Sliding window.
@@ -28,6 +29,10 @@ const IMAGEGEN_PER_IP_DAILY =
 const IMAGEGEN_GLOBAL_DAILY =
   Number(process.env.DAILY_IMAGEGEN_BUDGET_CALLS) || 75;
 
+// Failed runs give the attempt back, but only this many times per IP in 24 h,
+// so nobody can hammer a paid API with requests that are bound to fail.
+const REFUNDS_PER_IP_DAILY = 3;
+
 // -----------------------------------------------------------------------------
 
 function getRedis(): Redis | null {
@@ -48,6 +53,7 @@ type Limiters = {
   imagegenIpHourly: Ratelimit;
   imagegenIpDaily: Ratelimit;
   imagegenGlobal: Ratelimit;
+  refunds: Ratelimit;
 };
 
 let cached: Limiters | null = null;
@@ -99,6 +105,11 @@ function getLimiters(): Limiters | null {
       limiter: Ratelimit.fixedWindow(IMAGEGEN_GLOBAL_DAILY, "24 h"),
       prefix: "tp:igg",
       analytics: true,
+    }),
+    refunds: new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(REFUNDS_PER_IP_DAILY, "24 h"),
+      prefix: "tp:rf",
     }),
   };
   return cached;
@@ -188,6 +199,11 @@ export async function checkImageGenRateLimit(
     };
   }
 
+  refundOnFailure(lim, ip, [
+    [lim.imagegenGlobal, "imagegen"],
+    [lim.imagegenIpDaily, ip],
+    [lim.imagegenIpHourly, ip],
+  ]);
   return {
     ok: true,
     remaining: {
@@ -196,6 +212,16 @@ export async function checkImageGenRateLimit(
       ipDaily: d.remaining,
     },
   };
+}
+
+/** Give one consumed attempt back on every counter it was taken from. */
+function refundOnFailure(lim: Limiters, ip: string, counters: [Ratelimit, string][]): void {
+  onFailure(async () => {
+    const allowed = await lim.refunds.limit(ip);
+    if (!allowed.success) return false;
+    await Promise.all(counters.map(([l, id]) => l.limit(id, { rate: -1 })));
+    return true;
+  });
 }
 
 export type RateLimitResult =
@@ -322,6 +348,12 @@ export async function checkRateLimit(
     };
   }
 
+  refundOnFailure(lim, ip, [
+    [lim.global, "all"],
+    [lim.perEndpointHourly, `${ip}:${endpoint}`],
+    [lim.ipHourly, ip],
+    [lim.ipDaily, ip],
+  ]);
   return {
     ok: true,
     remaining: {

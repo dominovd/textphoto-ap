@@ -72,7 +72,7 @@ export const HOME_COPY = {
       },
       {
         q: "How do the limits work?",
-        a: "There are two groups. The AI Photo Editor, Pet Portraits and AI Text Effects share 1 generation an hour and 3 a day. Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 3 runs an hour each, and 7 an hour or 10 a day together. A run counts when it starts.",
+        a: "There are two groups. The AI Photo Editor, Pet Portraits and AI Text Effects share 1 generation an hour and 3 a day. Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 3 runs an hour each, and 7 an hour or 10 a day together. If a run fails on our side, you get it back.",
       },
       {
         q: "Where do my photos go?",

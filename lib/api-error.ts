@@ -9,11 +9,19 @@ import { REGION_BLOCKED_MESSAGE } from "./geo";
 export function publicErrorResponse(err: unknown): NextResponse {
   const raw = err instanceof Error ? err.message : String(err ?? "");
 
+  // Bots and broken clients: no multipart boundary, wrong Content-Type.
+  if (/FormData|Content-Type was not one of/i.test(raw)) {
+    return NextResponse.json(
+      { error: "The upload was incomplete. Please reload the page and try again.", code: "bad_request" },
+      { status: 400 },
+    );
+  }
+
   if (/nsfw|safety|content.?polic|flagged|inappropriate/i.test(raw)) {
     return NextResponse.json(
       {
         error:
-          "This image was blocked by our safety filter. Please try a different photo.",
+          "The AI provider's safety filter refused this request. Nudity and sexual edits are not allowed. This attempt counts toward your limit.",
         code: "content_blocked",
       },
       { status: 422 },
@@ -42,7 +50,7 @@ export function publicErrorResponse(err: unknown): NextResponse {
     return NextResponse.json(
       {
         error:
-          "This took too long to process. Please try again — a smaller image usually helps.",
+          "This took too long to process. Please try again, a smaller image usually helps.",
         code: "timeout",
       },
       { status: 504 },

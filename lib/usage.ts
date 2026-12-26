@@ -29,11 +29,24 @@ import { Redis } from "@upstash/redis";
  *   tp:u:YYYY-MM-DD[:<tool>]    HyperLogLog of hashed visitor IPs (unique and
  *                               returning users; the IP itself is never stored)
  *
+ *   tp:why:YYYY-MM-DD           hash <tool>|<provider>|<reason> → failed requests
+ *                               (reason = error code of the response, plus a
+ *                               detail from noteReason, e.g. content_blocked:prompt)
+ *
+ * A failed run gives the visitor's attempt back: lib/ratelimit.ts registers a
+ * refund with onFailure(), and withUsage calls it for status error/bad_input.
+ * Safety refusals are not refunded.
+ *
  * Uses the site's Upstash DB (UPSTASH_REDIS_REST_*). ~7 commands per request.
  * Stats must never break or slow down a tool: all failures are swallowed.
  */
 
-type Ctx = { provider?: string; attempts: number };
+type Ctx = {
+  provider?: string;
+  attempts: number;
+  detail?: string;
+  refund?: () => Promise<boolean>;
+};
 const als = new AsyncLocalStorage<Ctx>();
 
 /** Record that a model/service is being tried (call right before each attempt). */
@@ -42,6 +55,18 @@ export function noteProvider(provider: string): void {
   if (!ctx) return;
   ctx.provider = provider;
   ctx.attempts += 1;
+}
+
+/** Detail for the failure reason in the stats. Never pass user text here. */
+export function noteReason(detail: string): void {
+  const ctx = als.getStore();
+  if (ctx) ctx.detail = detail;
+}
+
+/** Called once if the request fails for a reason that is not the visitor's fault. */
+export function onFailure(refund: () => Promise<boolean>): void {
+  const ctx = als.getStore();
+  if (ctx) ctx.refund = refund;
 }
 
 export type UsageStatus = "ok" | "blocked" | "limit" | "region" | "bad_input" | "error";
@@ -85,6 +110,7 @@ async function record(
   status: UsageStatus,
   ms: number,
   usedFallback: boolean,
+  reason?: string,
 ): Promise<void> {
   const r = getRedis();
   if (!r) return;
@@ -103,6 +129,10 @@ async function record(
       p.expire(latKey, 400 * 24 * 3600);
     }
     p.expire(key, 400 * 24 * 3600);
+    if (reason) {
+      p.hincrby(`tp:why:${day}`, `${clean(tool)}|${clean(provider)}|${clean(reason)}`, 1);
+      p.expire(`tp:why:${day}`, 400 * 24 * 3600);
+    }
     if (ip && ip !== "anonymous") {
       const vid = visitorId(ip);
       p.pfadd(`tp:u:${day}`, vid);
@@ -116,31 +146,26 @@ async function record(
   }
 }
 
-async function classify(res: Response): Promise<{ status: UsageStatus; provider?: string }> {
+type Outcome = { status: UsageStatus; provider?: string; code?: string; body?: Record<string, unknown> };
+
+/** Must run before the response is returned: its body cannot be read after it is sent. */
+async function classify(res: Response): Promise<Outcome> {
+  let body: Record<string, unknown> | undefined;
+  try {
+    body = (await res.clone().json()) as Record<string, unknown>;
+  } catch {
+    // non-JSON body
+  }
+  const code = typeof body?.code === "string" ? body.code : undefined;
   const s = res.status;
   if (s >= 200 && s < 300) {
-    let provider: string | undefined;
-    try {
-      const body = (await res.clone().json()) as { provider?: unknown };
-      if (typeof body?.provider === "string") provider = body.provider;
-    } catch {
-      // non-JSON body: provider stays unknown
-    }
-    return { status: "ok", provider };
+    return { status: "ok", provider: typeof body?.provider === "string" ? body.provider : undefined };
   }
-  if (s === 429) return { status: "limit" };
+  if (code === "content_blocked") return { status: "blocked", code, body };
+  // Rate limits and the site-wide budget (503 with a "reason") never started a run.
+  if (s === 429 || typeof body?.reason === "string") return { status: "limit" };
   if (s === 451) return { status: "region" };
-  if (s === 422) {
-    try {
-      const body = (await res.clone().json()) as { code?: string };
-      if (body?.code === "content_blocked") return { status: "blocked" };
-    } catch {
-      // fall through
-    }
-    return { status: "bad_input" };
-  }
-  if (s >= 400 && s < 500) return { status: "bad_input" };
-  return { status: "error" };
+  return { status: s >= 400 && s < 500 ? "bad_input" : "error", code: code ?? `http_${s}`, body };
 }
 
 /** Wrap a route handler so every call is counted (see file header). */
@@ -153,18 +178,34 @@ export function withUsage(
     const t0 = Date.now();
     const country = (req.headers.get("x-vercel-ip-country") || "").toUpperCase();
     const ip = (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "").split(",")[0].trim();
+    const giveBack = async (): Promise<boolean> => {
+      try {
+        return (await ctx.refund?.()) ?? false;
+      } catch (e) {
+        console.warn(`[usage] refund failed: ${e instanceof Error ? e.message : e}`);
+        return false;
+      }
+    };
     try {
-      const res = await als.run(ctx, () => handler(req));
+      let res = await als.run(ctx, () => handler(req));
       const ms = Date.now() - t0;
-      after(async () => {
-        const c = await classify(res);
-        const provider = ctx.provider ?? c.provider ?? "none";
-        await record(tool, provider, country, ip, c.status, ms, ctx.attempts > 1);
-      });
+      const o = await classify(res);
+      if (o.status === "error" || o.status === "bad_input") {
+        const refunded = await giveBack();
+        if (refunded && o.body) {
+          res = Response.json(
+            { ...o.body, error: `${o.body.error ?? "Something went wrong."} Your attempt was not used.`, refunded },
+            { status: res.status },
+          );
+        }
+      }
+      const reason = o.code ? (ctx.detail ? `${o.code}:${ctx.detail}` : o.code) : undefined;
+      after(() => record(tool, ctx.provider ?? o.provider ?? "none", country, ip, o.status, ms, ctx.attempts > 1, reason));
       return res;
     } catch (err) {
       const ms = Date.now() - t0;
-      after(() => record(tool, ctx.provider ?? "none", country, ip, "error", ms, false));
+      await giveBack();
+      after(() => record(tool, ctx.provider ?? "none", country, ip, "error", ms, false, "exception"));
       throw err;
     }
   };

@@ -5,11 +5,13 @@
 import { daysLeft, fetchBalances, fmtDays } from "./balances";
 import {
   aggregate,
+  failureReasons,
   fmtP,
   latencyHistograms,
   loadDays,
   loadUsers,
   percentile,
+  reasonText,
   total,
   type Agg,
 } from "./usage-stats";
@@ -86,22 +88,22 @@ export async function buildDailyReport(date: string): Promise<string> {
   const u = users?.byDay[0];
 
   const lines: string[] = [];
-  lines.push(`<b>textphoto.app — ${date}</b> (UTC day)`);
+  lines.push(`<b>textphoto.app, ${date}</b> (UTC day)`);
   lines.push("");
   lines.push(`Requests: <b>${all}</b>${delta(all, allPrev)}`);
   if (u) lines.push(`Users: <b>${u.users}</b> · returning ${pct(u.returning, u.users)}`);
   lines.push(
     `Success: ${t.ok} (${pct(t.ok, all)}) · filter ${t.blocked} · limit/region ${t.limit + t.region} · errors ${t.error + t.bad_input}`,
   );
-  lines.push(`Time: median ${fmtP(percentile(lat.all, 0.5))} · P95 ${fmtP(p95)}`);
-  lines.push(`Cost ≈ <b>${money(today.cost)}</b>${t.ok ? ` (${money(today.cost / t.ok)} per success)` : ""}${delta(today.cost, before.cost)}`);
+  lines.push(`Time: median ${esc(fmtP(percentile(lat.all, 0.5)))} · P95 ${esc(fmtP(p95))}`);
+  lines.push(`Cost ≈ <b>${esc(money(today.cost))}</b>${t.ok ? ` (${esc(money(today.cost / t.ok))} per success)` : ""}${delta(today.cost, before.cost)}`);
 
   if (today.byService.length) {
     lines.push("");
     lines.push("<b>By service</b>");
     for (const s of today.byService) {
       const n = total(s.c);
-      lines.push(`• ${esc(s.service)}: ${n} · ok ${pct(s.c.ok, n)}${s.c.fb ? ` · fallback ${s.c.fb}` : ""} · ${money(s.cost)}`);
+      lines.push(`• ${esc(s.service)}: ${n} · ok ${pct(s.c.ok, n)}${s.c.fb ? ` · fallback ${s.c.fb}` : ""} · ${esc(money(s.cost))}`);
     }
   }
   if (today.byTool.length) {
@@ -110,6 +112,14 @@ export async function buildDailyReport(date: string): Promise<string> {
     for (const r of today.byTool.slice(0, 6)) {
       const n = total(r.c);
       lines.push(`• ${esc(TOOL_LABEL[r.tool] ?? r.tool)}: ${n} · ok ${pct(r.c.ok, n)}${r.c.blocked ? ` · filter ${r.c.blocked}` : ""}`);
+    }
+  }
+  const reasons = failureReasons([days[1]]);
+  if (reasons.length) {
+    lines.push("");
+    lines.push("<b>Why requests failed</b>");
+    for (const r of reasons.slice(0, 5)) {
+      lines.push(`• ${esc(TOOL_LABEL[r.tool] ?? r.tool)}: ${esc(reasonText(r.reason))}, ${r.n}`);
     }
   }
   if (today.byCountry.length) {
@@ -130,14 +140,14 @@ export async function buildDailyReport(date: string): Promise<string> {
     if (b.status === "ok") {
       const spend = b.dailyBurn ?? perDay(b.service);
       const left = daysLeft(b.balance, spend);
-      balLines.push(`• ${esc(b.service)}: $${(b.balance ?? 0).toFixed(2)}${left !== null ? ` · ${fmtDays(left)}` : ""}`);
+      balLines.push(`• ${esc(b.service)}: $${(b.balance ?? 0).toFixed(2)}${left !== null ? ` · ${esc(fmtDays(left))}` : ""}`);
       if ((b.balance ?? 0) < lowBalance || (left !== null && left < 7)) {
         alerts.push(`Low balance: ${b.service} $${(b.balance ?? 0).toFixed(2)}${left !== null ? ` (${fmtDays(left)})` : ""} — top up`);
       }
     } else if (b.status === "error") {
       balLines.push(`• ${esc(b.service)}: error (${esc(b.note ?? "")})`);
     } else if (b.service === "Meta") {
-      balLines.push(`• Meta: postpaid · ≈${money(perDay("Meta") * 30)} per 30 days at the current rate`);
+      balLines.push(`• Meta: postpaid · ≈${esc(money(perDay("Meta") * 30))} per 30 days at the current rate`);
     }
   }
   if (balLines.length) {

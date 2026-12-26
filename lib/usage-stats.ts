@@ -11,6 +11,7 @@ export type DayHash = {
   date: string;
   hash: Record<string, number | string> | null;
   lat?: Record<string, number | string> | null; // tp:lat:<date>
+  why?: Record<string, number | string> | null; // tp:why:<date>
 };
 
 export const emptyCounts = (): Counts => ({
@@ -92,6 +93,8 @@ function add(a: Counts, b: Partial<Counts>) {
   for (const k of Object.keys(b) as (keyof Counts)[]) a[k] += Number(b[k] || 0);
 }
 
+const MISCOUNTED_UNTIL = "2026-12-26";
+
 /** days must be in chronological order; filters are optional and combine (AND). */
 export function aggregate(days: DayHash[], filter: StatsFilter = {}): Agg {
   const totals = emptyCounts();
@@ -113,9 +116,15 @@ export function aggregate(days: DayHash[], filter: StatsFilter = {}): Agg {
     for (const [field, raw] of Object.entries(hash ?? {})) {
       const parts = field.split("|");
       // New fields: tool|provider|country|metric. Older ones had no country.
-      const [tool, provider, country, metric] =
+      const [tool, provider, country, rawMetric] =
         parts.length === 4 ? parts : [parts[0], parts[1], "XX", parts[2]];
-      if (!tool || !provider || !metric) continue;
+      if (!tool || !provider || !rawMetric) continue;
+      // Until 2026-12-26 safety refusals were counted as bad_input. A request that
+      // reached an image model and came back 4xx was always such a refusal (logs).
+      const metric =
+        rawMetric === "bad_input" && date <= MISCOUNTED_UNTIL && /^(muse|seedream|nano)/.test(provider)
+          ? "blocked"
+          : rawMetric;
       seen.add(provider);
       const service = serviceOf(provider);
       if (metric !== "ms" && metric !== "fb") ctrSeen.set(country, (ctrSeen.get(country) ?? 0) + (Number(raw) || 0));
@@ -183,9 +192,10 @@ export async function loadDays(dates: string[]): Promise<DayHash[]> {
   for (const d of dates) {
     p.hgetall(`tp:stats:${d}`);
     p.hgetall(`tp:lat:${d}`);
+    p.hgetall(`tp:why:${d}`);
   }
   const res = (await p.exec()) as (Record<string, number | string> | null)[];
-  return dates.map((date, i) => ({ date, hash: res[2 * i] ?? null, lat: res[2 * i + 1] ?? null }));
+  return dates.map((date, i) => ({ date, hash: res[3 * i] ?? null, lat: res[3 * i + 1] ?? null, why: res[3 * i + 2] ?? null }));
 }
 
 // ---------------------------------------------------------------------------
@@ -207,7 +217,7 @@ export function percentile(hist: LatencyHist, q: number): number | null {
   return LATENCY_BUCKETS_S[LATENCY_BUCKETS_S.length - 1];
 }
 
-export const fmtP = (s: number | null) => (s === null ? "—" : s === Infinity ? "≥60 s" : `<${s} s`);
+export const fmtP = (s: number | null) => (s === null ? "n/a" : s === Infinity ? "≥60 s" : `<${s} s`);
 
 /** Histograms keyed by tool, provider and service, honouring the service/model filter. */
 export function latencyHistograms(days: DayHash[], filter: StatsFilter = {}) {
@@ -280,3 +290,37 @@ export async function loadUsers(dates: string[], tools: string[]): Promise<UserS
   for (const t of tools) byTool.set(t, Number(res[i++]) || 0);
   return { periodUsers, byDay, byTool };
 }
+
+// ---------------------------------------------------------------------------
+// Failure reasons (tp:why:*, collected since 2026-12-26)
+// ---------------------------------------------------------------------------
+
+export type Reason = { tool: string; provider: string; reason: string; n: number };
+
+export function failureReasons(days: DayHash[], filter: StatsFilter = {}): Reason[] {
+  const m = new Map<string, number>();
+  for (const { why } of days) {
+    for (const [field, raw] of Object.entries(why ?? {})) m.set(field, (m.get(field) ?? 0) + (Number(raw) || 0));
+  }
+  return [...m]
+    .map(([field, n]) => {
+      const [tool, provider, reason] = field.split("|");
+      return { tool, provider, reason, n };
+    })
+    .filter((r) => (!filter.provider || r.provider === filter.provider) && (!filter.service || serviceOf(r.provider) === filter.service))
+    .sort((a, b) => b.n - a.n);
+}
+
+const REASON_TEXT: Record<string, string> = {
+  "content_blocked:sexual_words": "Safety filter, sexual words in the prompt",
+  "content_blocked:no_sexual_words": "Safety filter, no sexual words found (check for false alarms)",
+  content_blocked: "Safety filter",
+  timeout: "Timeout",
+  service_unavailable: "Model or service failed",
+  image_unsupported: "Photo could not be read",
+  bad_request: "Broken upload (often a bot)",
+  http_400: "Missing file or field",
+  http_413: "File over 10 MB",
+  exception: "Unhandled error",
+};
+export const reasonText = (r: string) => REASON_TEXT[r] ?? r;

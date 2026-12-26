@@ -7,7 +7,7 @@ import { checkImageGenRateLimit, getClientIp } from "@/lib/ratelimit";
 import { editRegionBlocked, REGION_BLOCKED_MESSAGE } from "@/lib/geo";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 90; // EDIT_DEADLINE_MS in lib/fal.ts must stay below this
 
 const MAX_PROMPT = 500;
 const ALLOWED_ASPECT: ReadonlyArray<"1:1" | "16:9" | "9:16" | "4:3" | "3:4"> = [

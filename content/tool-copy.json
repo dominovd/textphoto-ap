@@ -27,7 +27,7 @@
       "items": [
         {
           "title": "You get one attempt an hour",
-          "description": "A generation counts when it starts, even if it fails. Read your prompt once more before you press the button."
+          "description": "If the tool fails on our side, you get the attempt back. A finished edit you do not like still counts, so read your prompt once more."
         },
         {
           "title": "The safety filter refuses some requests",
@@ -86,7 +86,7 @@
     "faq": [
       {
         "q": "Is this AI photo editor free?",
-        "a": "Yes. There is no paid plan and no account. You get 1 generation an hour and 3 a day per person. The AI Photo Editor, the AI Pet Portrait Generator and the AI Text Effect Generator share this quota, and a failed or refused request counts too."
+        "a": "Yes. There is no paid plan and no account. You get 1 generation an hour and 3 a day per person. The AI Photo Editor, the AI Pet Portrait Generator and the AI Text Effect Generator share this quota. If a generation fails on our side, you get the attempt back. A request refused by the safety filter still counts."
       },
       {
         "q": "What happens to my photo?",
@@ -200,7 +200,7 @@
     "faq": [
       {
         "q": "Is this background remover free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. A run counts when it starts."
+        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
       },
       {
         "q": "What happens to my photo?",
@@ -314,7 +314,7 @@
     "faq": [
       {
         "q": "Is this photo upscaler free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. A run counts when it starts."
+        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
       },
       {
         "q": "What happens to my photo?",
@@ -420,7 +420,7 @@
     "faq": [
       {
         "q": "Is this photo colorizer free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. A run counts when it starts."
+        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
       },
       {
         "q": "What happens to my photo?",
@@ -530,7 +530,7 @@
     "faq": [
       {
         "q": "Is this photo to cartoon tool free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. A run counts when it starts."
+        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
       },
       {
         "q": "What happens to my photo?",
@@ -602,7 +602,7 @@
         },
         {
           "title": "One attempt an hour",
-          "description": "A generation counts when it starts, even if it fails. Choose the photo and the style first, then press the button."
+          "description": "If the tool fails on our side, you get the attempt back. A finished portrait still counts, so choose the photo and the style first."
         }
       ]
     },
@@ -644,7 +644,7 @@
     "faq": [
       {
         "q": "Is this AI pet portrait generator free?",
-        "a": "Yes. There is no account and no paid plan. You get 1 generation an hour and 3 a day per person. The AI Photo Editor, the AI Pet Portrait Generator and the AI Text Effect Generator share this quota, and a failed or refused request counts too."
+        "a": "Yes. There is no account and no paid plan. You get 1 generation an hour and 3 a day per person. The AI Photo Editor, the AI Pet Portrait Generator and the AI Text Effect Generator share this quota. If a generation fails on our side, you get the attempt back. A request refused by the safety filter still counts."
       },
       {
         "q": "Will the AI pet portrait look like my pet?",
@@ -758,7 +758,7 @@
     "faq": [
       {
         "q": "Is this image to text converter free?",
-        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. A run counts when it starts."
+        "a": "Yes, and there is no paid plan. You get 3 runs an hour here. Together, Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon and Image to Text allow 7 runs an hour and 10 a day per person. If a run fails on our side, you get it back."
       },
       {
         "q": "What happens to my image?",
@@ -830,7 +830,7 @@
         },
         {
           "title": "One attempt an hour",
-          "description": "A generation counts when it starts, even if it fails. Check the word and the style first."
+          "description": "If the tool fails on our side, you get the attempt back. A finished image still counts, so check the word and the style first."
         }
       ]
     },
@@ -877,7 +877,7 @@
     "faq": [
       {
         "q": "Is this AI text effect generator free?",
-        "a": "Yes, and there is no paid plan. You get 1 generation an hour and 3 a day per person. The AI Photo Editor, the AI Pet Portrait Generator and the AI Text Effect Generator share this quota, and a failed or refused request counts too."
+        "a": "Yes, and there is no paid plan. You get 1 generation an hour and 3 a day per person. The AI Photo Editor, the AI Pet Portrait Generator and the AI Text Effect Generator share this quota. If a generation fails on our side, you get the attempt back. A request refused by the safety filter still counts."
       },
       {
         "q": "How is this different from the Neon Text Generator?",

@@ -7,7 +7,7 @@ import { textImageRegionBlocked, TEXT_REGION_BLOCKED_MESSAGE } from "@/lib/geo";
 import { getStyle, buildPrompt } from "@/lib/text-effect-styles";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 90; // EDIT_DEADLINE_MS in lib/fal.ts must stay below this
 
 export const POST = withUsage("ai-text-image", async function POST(req: Request) {
   // Muse mode: no AI text effects for India + Meta's Restricted Territories (lib/geo.ts).
