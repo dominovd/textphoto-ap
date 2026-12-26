@@ -19,16 +19,16 @@ const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 // --- Default models (override via env vars) ----------------------------------
 const DEFAULT_PRIMARY = process.env.AI_PRIMARY_MODEL || "anthropic/claude-haiku-4.5";
-// google/gemini-2.0-flash-001 was removed from OpenRouter (404 in prod 2026-12-13),
-// so every OCR call fell through to Anthropic direct. Haiku 4.5 is verified
-// working on OpenRouter (captions). When primary === fallback, tier 2 is skipped.
+// When primary === fallback, tier 2 is skipped.
 const DEFAULT_FALLBACK = process.env.AI_FALLBACK_MODEL || "anthropic/claude-haiku-4.5";
 
 // Per-tool model routing — override individually via env vars without redeploy.
-// Defaults follow cost/quality strategy: factual tasks → Gemini (cheap +
-// equally good); creative tasks → Haiku / GPT-4o-mini (warmer tone).
+// OCR runs on Muse Ember since 2026-12-26: same accuracy as Haiku 4.5 on a
+// receipt, a page, a Spanish menu and a handwritten note, about 10x cheaper.
+// Haiku stays the fallback and serves places where Meta models are not allowed.
 export const TOOL_MODELS = {
-  ocr: process.env.AI_MODEL_OCR || "anthropic/claude-haiku-4.5",
+  ocr: process.env.AI_MODEL_OCR || "meta/muse-ember",
+  ocrRestricted: "anthropic/claude-haiku-4.5",
 } as const;
 
 // Tier 3 catastrophic fallback — direct to Anthropic if OpenRouter is unreachable.
@@ -118,7 +118,11 @@ async function callOpenRouter(
       },
     ],
   });
-  return (response.choices[0]?.message?.content || "").trim();
+  const text = (response.choices[0]?.message?.content || "").trim();
+  // The prompt asks for NO_TEXT_FOUND when there is nothing to read, so an empty
+  // answer means the run failed (e.g. reasoning used up max_tokens): try the next model.
+  if (!text) throw new Error("empty answer");
+  return text;
 }
 
 async function callAnthropicDirect(

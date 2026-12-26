@@ -106,6 +106,10 @@
         "a": "Backgrounds, colors, small added objects like sunglasses, and the overall style, for example a pencil sketch. The presets cover the common ones, and you can write your own prompt up to 500 characters."
       },
       {
+        "q": "Can I put my product on my own background?",
+        "a": "Yes. Add the product photo first, then use \"Add a background photo\". The editor places the product into that scene and matches the light and the shadow. The product is redrawn, so its angle, strap or shade can shift a little. It uses one attempt, like any other edit."
+      },
+      {
         "q": "Can I change the aspect ratio in the AI photo editor?",
         "a": "Yes. Auto keeps the original proportions, or pick 1:1, 16:9, 9:16, 4:3 or 3:4. The model recomposes the scene to fit the shape you choose."
       },
@@ -769,7 +773,7 @@
       },
       {
         "q": "What happens to my image?",
-        "a": "It is sent to Anthropic's model through OpenRouter. We do not save the image on our storage. Do not upload documents you would not share with a third-party service."
+        "a": "It is sent to a Meta model through OpenRouter, or to an Anthropic model as a backup. We do not save the image on our storage. Do not upload documents you would not share with a third-party service."
       },
       {
         "q": "Can I extract text from a handwritten note?",
@@ -793,7 +797,7 @@
       },
       {
         "q": "Which AI model reads the text?",
-        "a": "Claude Haiku 4.5 by Anthropic, reached through OpenRouter."
+        "a": "Muse Ember by Meta, reached through OpenRouter. Claude Haiku 4.5 by Anthropic is the backup and serves countries where Meta's models are not offered."
       }
     ]
   },

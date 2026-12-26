@@ -3,7 +3,7 @@ import { noteTopic, withUsage } from "@/lib/usage";
 import { promptTopic } from "@/lib/prompt-topic";
 import { publicErrorResponse } from "@/lib/api-error";
 import { validateImage } from "@/lib/ai";
-import { editImageWithPrompt } from "@/lib/fal";
+import { closestAspect, editImageWithPrompt } from "@/lib/fal";
 import { checkImageGenRateLimit, getClientIp } from "@/lib/ratelimit";
 import { editRegionBlocked, REGION_BLOCKED_MESSAGE } from "@/lib/geo";
 
@@ -11,6 +11,8 @@ export const runtime = "nodejs";
 export const maxDuration = 90; // EDIT_DEADLINE_MS in lib/fal.ts must stay below this
 
 const MAX_PROMPT = 500;
+const TWO_PHOTOS =
+  "The first image is the main subject. The second image is the scene. Put the subject from the first image into the second image, keep the scene, its light and camera angle as they are, and do not copy the background of the first image.";
 const ALLOWED_ASPECT: ReadonlyArray<"1:1" | "16:9" | "9:16" | "4:3" | "3:4"> = [
   "1:1",
   "16:9",
@@ -58,13 +60,19 @@ export const POST = withUsage("ai-image-edit", async function POST(req: Request)
       );
     }
 
-    noteTopic(promptTopic(prompt));
+    noteTopic(form.get("background") ? "own_background" : promptTopic(prompt));
+
+    // Optional second photo: the scene to put the subject into.
+    const extra = form.get("background");
+    const background = extra instanceof File && extra.size > 0 ? extra : undefined;
+    if (background) validateImage(background);
 
     const start = Date.now();
     const { resultUrl, provider } = await editImageWithPrompt(
       file,
-      prompt,
-      aspectRatio,
+      background ? `${TWO_PHOTOS} ${prompt}` : prompt,
+      aspectRatio ?? (background ? await closestAspect(background) : undefined),
+      background,
     );
     const ms = Date.now() - start;
     // One line per paid generation: count providers with a log search for "[gen]".

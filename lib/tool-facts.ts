@@ -35,7 +35,7 @@ const row = (label: string, text: string): ToolFact => ({ label, text });
 
 export const TOOL_FACTS: Record<string, ToolFact[]> = {
   "ai-image-editor": [
-    row("Input", `${PHOTO}, plus a request of up to 500 characters`),
+    row("Input", `${PHOTO}, an optional background photo and a request of up to 500 characters`),
     row("Result", "PNG without a watermark"),
     row("Time", "Usually 10 to 30 seconds"),
     price,

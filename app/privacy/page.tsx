@@ -153,8 +153,8 @@ export default function Privacy() {
           and <strong>Replicate</strong> are backups.
         </li>
         <li>
-          <strong>OpenRouter</strong> and <strong>Anthropic</strong> (Claude
-          Haiku): Image to Text.
+          <strong>OpenRouter</strong>, <strong>Meta</strong> (Muse Ember) and{" "}
+          <strong>Anthropic</strong> (Claude Haiku) as a backup: Image to Text.
         </li>
       </ul>
 

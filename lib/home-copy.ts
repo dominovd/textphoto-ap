@@ -81,7 +81,7 @@ export const HOME_COPY = {
       },
       {
         q: "Where do my photos go?",
-        a: "Photos for the editor and pet portraits go to Meta or, as a backup, fal.ai. Background removal, upscaling, colorizing and cartoons run on our GPU server, with fal.ai or Replicate as a backup, and temporary copies are normally deleted within 48 hours. Image to Text sends the picture to Anthropic's model through OpenRouter. The About page lists the models.",
+        a: "Photos for the editor and pet portraits go to Meta or, as a backup, fal.ai. Background removal, upscaling, colorizing and cartoons run on our GPU server, with fal.ai or Replicate as a backup, and temporary copies are normally deleted within 48 hours. Image to Text sends the picture to a Meta model through OpenRouter, with an Anthropic model as a backup. The About page lists the models.",
       },
       {
         q: "Do the AI photo tools add a watermark?",

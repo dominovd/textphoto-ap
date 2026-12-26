@@ -26,6 +26,7 @@ export default function ToolDemo({ slug }: { slug: string }) {
         <>
           <EditorDemo />
           <ProductDemo />
+          <ImageRow {...DEMOS["ai-image-editor"].ownBackground} aspect="aspect-[4/3]" />
         </>
       );
     case "ai-text-effect":
@@ -71,7 +72,7 @@ function OcrDemo() {
   );
 }
 
-function ImageRow({ title, intro, items, aspect }: { title: string; intro: string; items: Item[]; aspect: string }) {
+function ImageRow({ title, intro, items, aspect, outro }: { title: string; intro: string; items: Item[]; aspect: string; outro?: string }) {
   return (
     <section className="mb-16 mt-4">
       <Head title={title} intro={intro} />
@@ -87,6 +88,7 @@ function ImageRow({ title, intro, items, aspect }: { title: string; intro: strin
           </figure>
         ))}
       </div>
+      {outro && <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-stone-600">{outro}</p>}
     </section>
   );
 }

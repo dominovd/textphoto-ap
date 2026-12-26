@@ -76,7 +76,10 @@ if (hand) {
 } else console.log("Рукописи пока нет (outputs/demos/handwriting.jpg). Добавь фото и запусти ещё раз.");
 
 console.log("Image to Text, Muse Ember:");
+// A second prompt for the note: the current one also returns crossed-out words.
+if (hand) images.push(["handwriting-v2", images.at(-1)[1]]);
 for (const [name, img] of images) {
+  const prompt = name.endsWith("-v2") ? `${PROMPT} Leave out words that are crossed out in the image.` : PROMPT;
   await job(`ocr-ember-${name}.json`, async () => {
     const t0 = Date.now();
     const res = await check(await fetch(`${META}/v1/chat/completions`, {
@@ -88,7 +91,7 @@ for (const [name, img] of images) {
         reasoning_effort: "minimal", // the default is the maximum
         messages: [{ role: "user", content: [
           { type: "image_url", image_url: { url: `data:${mime(img)};base64,${img.toString("base64")}` } },
-          { type: "text", text: PROMPT },
+          { type: "text", text: prompt },
         ] }],
       }),
       signal: AbortSignal.timeout(60_000),

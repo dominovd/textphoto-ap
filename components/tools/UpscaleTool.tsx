@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { useState } from "react";
 import { UploadAffordance } from "@/lib/tool-icons";
 
@@ -46,7 +47,7 @@ export default function UpscaleTool() {
     setResultUrl("");
     try {
       const form = new FormData();
-      form.append("image", file);
+      form.append("image", await shrinkPhoto(file));
       form.append("scale", String(scale));
       const res = await fetch("/api/upscale", { method: "POST", body: form });
       const data = await res.json();

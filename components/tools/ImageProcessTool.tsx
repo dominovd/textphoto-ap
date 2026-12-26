@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { useState } from "react";
 import { UploadAffordance } from "@/lib/tool-icons";
 
@@ -59,7 +60,7 @@ export default function ImageProcessTool({
     setResultUrl("");
     try {
       const form = new FormData();
-      form.append("image", file);
+      form.append("image", await shrinkPhoto(file));
       const res = await fetch(config.endpoint, {
         method: "POST",
         body: form,

@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { useState } from "react";
 import { UploadAffordance } from "@/lib/tool-icons";
 
@@ -60,7 +61,7 @@ export default function OCRTool() {
     setText("");
     try {
       const form = new FormData();
-      form.append("image", file);
+      form.append("image", await shrinkPhoto(file));
       form.append("language", language);
       const res = await fetch(CONFIG.endpoint, {
         method: "POST",

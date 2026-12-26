@@ -505,7 +505,7 @@ export async function aiTextImage(
 
 async function falNanoBananaEdit(
   prompt: string,
-  imageUrl: string,
+  imageUrls: string[],
   aspectRatio?: AspectRatio,
 ): Promise<string> {
   ensureFal();
@@ -513,7 +513,7 @@ async function falNanoBananaEdit(
   // source dimensions by default, which is usually what users want for edits.
   const input = {
     prompt,
-    image_urls: [imageUrl],
+    image_urls: imageUrls,
     num_images: 1,
     ...(aspectRatio ? { aspect_ratio: aspectRatio } : {}),
   };
@@ -536,14 +536,14 @@ async function falNanoBananaEdit(
 
 async function falSeedreamEdit(
   prompt: string,
-  imageUrl: string,
+  imageUrls: string[],
   aspectRatio?: AspectRatio,
 ): Promise<string> {
   ensureFal();
   const result = await fal.subscribe("fal-ai/bytedance/seedream/v4/edit", {
     input: {
       prompt,
-      image_urls: [imageUrl],
+      image_urls: imageUrls,
       num_images: 1,
       image_size: aspectRatio ? aspectToIdeogramSize(aspectRatio) : "auto_2K",
     },
@@ -584,14 +584,14 @@ async function capToOneMegapixel(file: File): Promise<Blob> {
 
 async function falQwenEdit(
   prompt: string,
-  imageUrl: string,
+  imageUrls: string[],
   aspectRatio?: AspectRatio,
 ): Promise<string> {
   ensureFal();
   const result = await fal.subscribe("fal-ai/qwen-image-edit-2511", {
     input: {
       prompt,
-      image_urls: [imageUrl],
+      image_urls: imageUrls,
       num_images: 1,
       output_format: "jpeg",
       ...(aspectRatio ? { image_size: aspectToIdeogramSize(aspectRatio) } : {}),
@@ -727,23 +727,23 @@ function shouldRetryMuse(err: unknown, startedAt: number): boolean {
 }
 
 async function metaMuseEdit(
-  file: File,
+  files: File[],
   prompt: string,
   aspectRatio?: AspectRatio,
 ): Promise<string> {
   const t0 = Date.now();
   try {
-    return await metaMuseEditOnce(file, prompt, aspectRatio);
+    return await metaMuseEditOnce(files, prompt, aspectRatio);
   } catch (err) {
     if (!shouldRetryMuse(err, t0)) throw err;
     console.warn(`[muse] edit retry after: ${describeFalError(err)}`);
     await new Promise((r) => setTimeout(r, 400));
-    return metaMuseEditOnce(file, prompt, undefined);
+    return metaMuseEditOnce(files, prompt, undefined);
   }
 }
 
 async function metaMuseEditOnce(
-  file: File,
+  files: File[],
   prompt: string,
   aspectRatio?: AspectRatio,
 ): Promise<string> {
@@ -754,7 +754,8 @@ async function metaMuseEditOnce(
   form.append("prompt", prompt);
   form.append("n", "1");
   if (aspectRatio) form.append("size", MUSE_SIZE[aspectRatio]);
-  form.append("image", file, file.name || "input.png");
+  // One photo goes as "image"; several need image[0], image[1]... ("image[]" is a 400).
+  files.forEach((f, i) => form.append(files.length > 1 ? `image[${i}]` : "image", f, f.name || "input.png"));
 
   const res = await fetch("https://api.meta.ai/v1/images/edits", {
     method: "POST",
@@ -794,20 +795,20 @@ function editModelOrder(): EditProvider[] {
 async function runEditModel(
   provider: EditProvider,
   prompt: string,
-  file: File,
-  falUrl: () => Promise<string>,
+  files: File[],
+  falUrls: () => Promise<string[]>,
   aspectRatio?: AspectRatio,
 ): Promise<string> {
   noteProvider(provider);
   switch (provider) {
     case "muse-edit":
-      return metaMuseEdit(file, prompt, aspectRatio);
+      return metaMuseEdit(files, prompt, aspectRatio);
     case "seedream-edit":
-      return falSeedreamEdit(prompt, await falUrl(), aspectRatio);
+      return falSeedreamEdit(prompt, await falUrls(), aspectRatio);
     case "qwen-edit":
-      return falQwenEdit(prompt, await falUrl(), aspectRatio);
+      return falQwenEdit(prompt, await falUrls(), aspectRatio);
     default:
-      return falNanoBananaEdit(prompt, await falUrl(), aspectRatio);
+      return falNanoBananaEdit(prompt, await falUrls(), aspectRatio);
   }
 }
 
@@ -838,25 +839,27 @@ export async function editImageWithPrompt(
   file: File,
   prompt: string,
   aspectRatio?: AspectRatio,
+  /** Second photo: the scene to put the subject into. */
+  background?: File,
 ): Promise<{ resultUrl: string; provider: EditProvider }> {
   const [primary, fallback] = editModelOrder();
   const startedAt = Date.now();
+  const files = background ? [file, background] : [file];
   // fal models need the photo on fal.storage; upload lazily (Muse takes the file directly).
-  let falUrlPromise: Promise<string> | null = null;
-  const falUrl = () => {
-    if (!falUrlPromise) {
+  let falUrlsPromise: Promise<string[]> | null = null;
+  const falUrls = () => {
+    if (!falUrlsPromise) {
       ensureFal();
-      falUrlPromise = (async () => {
+      falUrlsPromise = Promise.all(
         // Qwen bills per megapixel, so cap the input at 1 MP when it is primary.
-        const upload = primary === "qwen-edit" ? await capToOneMegapixel(file) : file;
-        return fal.storage.upload(upload);
-      })();
+        files.map(async (f) => fal.storage.upload(primary === "qwen-edit" ? await capToOneMegapixel(f) : f)),
+      );
     }
-    return falUrlPromise;
+    return falUrlsPromise;
   };
 
   try {
-    const resultUrl = await runEditModel(primary, prompt, file, falUrl, aspectRatio);
+    const resultUrl = await runEditModel(primary, prompt, files, falUrls, aspectRatio);
     return { resultUrl, provider: primary };
   } catch (err1) {
     const inputErr = inputErrorFrom(err1);
@@ -868,7 +871,7 @@ export async function editImageWithPrompt(
     console.warn(`[fal] ${primary} failed: ${describeFalError(err1)} → retry ${fallback}`);
     try {
       const resultUrl = await withDeadline(
-        runEditModel(fallback, prompt, file, falUrl, aspectRatio),
+        runEditModel(fallback, prompt, files, falUrls, aspectRatio),
         EDIT_DEADLINE_MS - (Date.now() - startedAt),
       );
       return { resultUrl, provider: fallback };
@@ -878,6 +881,22 @@ export async function editImageWithPrompt(
       if (inputErr2 && /content policy/.test(inputErr2.message)) noteReason(promptClass(prompt));
       throw inputErr2 ?? err1;
     }
+  }
+}
+
+const RATIOS: [AspectRatio, number][] = [["1:1", 1], ["16:9", 16 / 9], ["9:16", 9 / 16], ["4:3", 4 / 3], ["3:4", 3 / 4]];
+
+/** The supported shape closest to a photo, so the result keeps the look of the scene. */
+export async function closestAspect(file: File): Promise<AspectRatio | undefined> {
+  try {
+    const m = await sharp(Buffer.from(await file.arrayBuffer())).metadata();
+    if (!m.width || !m.height) return undefined;
+    const turned = (m.orientation ?? 1) >= 5; // EXIF: the camera was held sideways
+    const ratio = turned ? m.height / m.width : m.width / m.height;
+    const off = (r: number) => Math.abs(Math.log(r / ratio));
+    return RATIOS.reduce((a, b) => (off(b[1]) < off(a[1]) ? b : a))[0];
+  } catch {
+    return undefined;
   }
 }
 

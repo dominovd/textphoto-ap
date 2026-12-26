@@ -354,7 +354,7 @@ export default async function StatsPage({
             <tbody>
               {topics.map((t) => (
                 <tr key={t.topic} className="border-t border-stone-100">
-                  <td className="py-2 pr-3 capitalize">{t.topic}</td>
+                  <td className="py-2 pr-3 capitalize">{t.topic.replace("_", " ")}</td>
                   <td className="py-2 pr-3 text-right">{fmt(t.ok)}</td>
                   <td className="py-2 pr-3 text-right">{topicOk ? `${Math.round((t.ok / topicOk) * 100)}%` : "0%"}</td>
                   <td className="py-2 pr-3 text-right">{fmt(t.blocked)}</td>

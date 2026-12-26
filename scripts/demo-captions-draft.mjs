@@ -1,14 +1,13 @@
-/** Drafts for the demo blocks on tool pages → outputs/tools/_products.json. Needs DEEPSEEK_API_KEY. */
+/** Drafts for the demo blocks on tool pages → outputs/tools/_second.json. Needs DEEPSEEK_API_KEY. */
 import fs from "node:fs";
-const seen = `What the images really show (do not add anything else). AI photo editor, product photos of invented products, the first result for each request:
-- soy candle in an amber jar with the label "CEDAR & SALT, Soy candle, 220 g", shot on a messy kitchen counter. Request 1: pure white background with a soft shadow. Result: clean white background, every letter on the label is the same, but the jar came out a bit larger in the frame. The white is not exactly 255 everywhere, some marketplaces check for that. Request 2: winter promo with pine branches and warm string lights. Result: a new scene, the label is unchanged.
-- white mug on a desk. Request: navy blue. Result: only the mug changed, the desk and the tape next to it match.
-- white sneakers on a carpet with a plastic bag and a cable. Request: remove both. Result: both are gone, the carpet fills the gap.
-- tan leather handbag on an unmade bed. Request: light grey studio background. Result: same buckle and strap, new background.
-A small test. Check labels, logos and small details before you publish a listing.`;
+const seen = `Facts (do not add anything else):
+A. Image to Text read a real handwritten shopping note in blue pen, photographed on a phone in warm indoor light, lines tilted. Result: every word and number correct (Dec 26, 2 lbs, 14.50 $, 6:30 pm, 25 min). One problem: the name "Anna" was crossed out and "Mike" written next to it, and the tool returned "call Anna Mike". It cannot tell that a word is crossed out.
+B. New option in the AI photo editor: add a second photo as the background. The editor puts the object from the first photo into the second photo, matches the light and adds a shadow. Tested with a tan leather handbag shot on a bed and a photo of a stone table by a window, two attempts. In the first the room stayed the same and the bag stood on the table, but the strap was arranged differently and the leather came out a bit darker. In the second the bag was lying down instead. Uses one attempt, like any other edit. The object is redrawn, not cut and pasted.`;
 const shape = {
-  editorBlock: { title: "H2, contains 'product photo'", intro: "2 sentences", candleWhite: "1-2 sentences", candlePromo: "1 sentence", mug: "1 sentence", sneakers: "1 sentence", bag: "1 sentence", outro: "1-2 sentences" },
-  homepage: { groupPeople: "2-4 word label for edits of people, rooms and places", groupProducts: "2-3 word label", promo: { title: "2-4 words", text: "1 sentence" }, cleanup: { title: "2-4 words", text: "1 sentence" }, color: { title: "2-4 words", text: "1 sentence" } },
+  handwritingNote: "2 sentences for a caption",
+  bagNote: "2-3 sentences for a caption",
+  faq: { q: "Can I put my product on my own background? (rephrase if needed)", a: "2-3 sentences, how to do it and what may change" },
+  optionHint: "under 12 words, hint under the button that adds a background photo",
 };
 const r = await fetch("https://api.deepseek.com/chat/completions", {
   method: "POST",
@@ -23,5 +22,5 @@ const r = await fetch("https://api.deepseek.com/chat/completions", {
 });
 if (!r.ok) throw new Error(`${r.status}`);
 const out = JSON.parse((await r.json()).choices[0].message.content);
-fs.writeFileSync("outputs/tools/_products.json", JSON.stringify(out, null, 2));
+fs.writeFileSync("outputs/tools/_second.json", JSON.stringify(out, null, 2));
 console.log(JSON.stringify(out, null, 1));

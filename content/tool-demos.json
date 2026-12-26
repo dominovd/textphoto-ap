@@ -1,28 +1,28 @@
 {
   "image-to-text": {
-    "title": "Image to text: three samples and the raw output",
-    "intro": "Three sample pictures went through this tool once each. The text on the right is exactly what came back, without edits. The pictures were made with AI.",
+    "title": "Image to text: a handwritten note, a receipt and a menu",
+    "intro": "Each picture went through the model once. The text on the right is exactly what came back, without edits. The note is a real phone photo, the receipt and the menu were made with AI.",
     "items": [
+      {
+        "src": "/tools/image-to-text/demo-handwriting.webp",
+        "alt": "Handwritten shopping list in blue pen with one name crossed out",
+        "title": "Handwritten note",
+        "text": "Saturday List, Dec 26\n- 2 lbs potatoes\n- oat milk\n- coffee beans, 14.50 $\n- call Anna Mike at 6:30 pm\n\nSoup: simmer 25 min, add\nsalt at the end.\nDon't forget the parcel!",
+        "note": "Every date, price and time is right, even with tilted lines and warm lamp light. It missed one thing: Anna is crossed out on paper, but both names came back. Check notes with corrections by eye."
+      },
       {
         "src": "/tools/image-to-text/before.webp",
         "alt": "Sample cafe receipt",
         "title": "Receipt",
-        "text": "DAILY CAFE\nDEMO RECEIPT\n\n10 DEC 2026\n\nCappuccino    4.00\nCroissant     3.50\n---------------------\n\nTotal         7.50\n\nThank you",
-        "note": "Every word and number is correct. Prices stay on the same line as their items, but they are held there by spaces, not by table cells. Only the dashed line has a different length."
-      },
-      {
-        "src": "/tools/image-to-text/case-2.webp",
-        "alt": "Sample page with a title and four sentences",
-        "title": "Typed page",
-        "text": "A QUIET MORNING\n\nThe studio filled with soft daylight.\n\nA small vase stood beside the window.\n\nOutside, the garden was still.\n\nIt was a good day to make something new.",
-        "note": "The words and punctuation match the page. The font and the centered title are gone, because the result is plain text."
+        "text": "DAILY CAFE\nDEMO RECEIPT\n10 DEC 2026\nCappuccino    4.00\nCroissant     3.50\n------------------\nTotal         7.50\nThank you",
+        "note": "Every word and number is correct, and each price stays on the line of its item. The blank lines are gone and the dashed line has a different length."
       },
       {
         "src": "/tools/image-to-text/case-3.webp",
         "alt": "Sample menu in Spanish",
         "title": "Spanish menu",
-        "text": "MENÚ DEL DÍA\n\nSopa de verduras    5 €\n\nEnsalada fresca    7 €\n\nPollo al horno    12 €\n\nCafé con leche    3 €",
-        "note": "The language was left on auto-detect. The accents in MENÚ, DÍA and Café came through, and so did the euro signs."
+        "text": "MENÚ DEL DÍA\nSopa de verduras 5 €\nEnsalada fresca 7 €\nPollo al horno 12 €\nCafé con leche 3 €",
+        "note": "The language was left on auto-detect. The accents in MENÚ, DÍA and Café came through, and so did the euro signs. Prices are separated by one space, not lined up in a column."
       }
     ]
   },
@@ -171,6 +171,31 @@
         }
       ],
       "outro": "Zoom in on labels, logos and small details before you publish a listing. This is a small test, and the model can still change them."
+    },
+    "ownBackground": {
+      "title": "Put a product on your own background",
+      "intro": "Two photos go in: the product and the scene. This is the first result, without retouching. All pictures here were made with AI.",
+      "items": [
+        {
+          "src": "/tools/ai-image-editor/product-bag.webp",
+          "alt": "Sample handbag on a bed",
+          "title": "1. Product photo",
+          "note": "A handbag on an unmade bed."
+        },
+        {
+          "src": "/tools/ai-image-editor/product-scene.webp",
+          "alt": "Empty stone table by a window",
+          "title": "2. Background photo",
+          "note": "An empty table by a window."
+        },
+        {
+          "src": "/tools/ai-image-editor/product-bag-scene.webp",
+          "alt": "The same handbag on the stone table",
+          "title": "Result",
+          "note": "The room and the table are the same, and the shadow follows the window light. The bag is redrawn: it stands upright, the strap lies differently and the leather is a bit darker."
+        }
+      ],
+      "outro": "In a second attempt the bag was lying flat, so say in the prompt how the product should stand."
     }
   },
   "ai-text-effect": {

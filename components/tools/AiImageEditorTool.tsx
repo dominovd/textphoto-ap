@@ -9,6 +9,7 @@ import { EDITOR_EXAMPLES } from "@/lib/home-media";
 import AdSlot from "@/components/AdSlot";
 import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
 import { fetchPng } from "@/lib/download-png";
+import { ONE_PHOTO_BYTES, TWO_PHOTOS_BYTES, shrinkPhoto } from "@/lib/shrink-photo";
 
 // Display ad unit shown in the result panel from the first edit on (see AdSlot).
 const EDITOR_AD_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT_EDITOR;
@@ -64,6 +65,10 @@ const PRESETS: Preset[] = [
   },
 ];
 
+/** Filled in when a background photo is added and the prompt is still empty or a preset. */
+const BACKGROUND_PROMPT =
+  "Put the product into my background photo, on the nearest flat surface. Keep its shape, color and every detail unchanged. Match the light and add a natural shadow.";
+
 type AspectRatio = "auto" | "1:1" | "16:9" | "9:16" | "4:3" | "3:4";
 const ASPECTS: { value: AspectRatio; w: number; h: number }[] = [
   { value: "auto", w: 0, h: 0 },
@@ -88,10 +93,13 @@ type Limit = { message: string; nextAt: number };
 export default function AiImageEditorTool() {
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
+  const backgroundRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [background, setBackground] = useState<{ file: File; url: string } | null>(null);
+  const [resultHasBackground, setResultHasBackground] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("auto");
   const [loading, setLoading] = useState(false);
@@ -121,16 +129,32 @@ export default function AiImageEditorTool() {
       .catch(() => {});
   }, []);
 
-  function applyFile(f: File) {
+  function isUsable(f: File): boolean {
     if (!f.type.startsWith("image/")) {
       setError("Please choose a JPG, PNG or WebP image.");
-      return;
+      return false;
     }
     if (f.size > MAX_BYTES) {
       setError("This photo is over 10 MB. Try a smaller one.");
-      return;
+      return false;
     }
     setError("");
+    return true;
+  }
+
+  function applyBackground(f: File) {
+    if (!isUsable(f)) return;
+    setBackground({ file: f, url: URL.createObjectURL(f) });
+    setPrompt((p) => (!p.trim() || PRESETS.some((x) => x.prompt === p) ? BACKGROUND_PROMPT : p));
+  }
+
+  function removeBackground() {
+    setBackground(null);
+    setPrompt((p) => (p === BACKGROUND_PROMPT ? "" : p));
+  }
+
+  function applyFile(f: File) {
+    if (!isUsable(f)) return;
     setFile(f);
     setPreviewUrl(URL.createObjectURL(f));
     setResultUrl("");
@@ -182,7 +206,9 @@ export default function AiImageEditorTool() {
     if (window.innerWidth < 1024) panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     try {
       const form = new FormData();
-      form.append("image", file);
+      const maxBytes = background ? TWO_PHOTOS_BYTES : ONE_PHOTO_BYTES;
+      form.append("image", await shrinkPhoto(file, maxBytes));
+      if (background) form.append("background", await shrinkPhoto(background.file, maxBytes));
       form.append("prompt", prompt.trim());
       if (aspectRatio !== "auto") form.append("aspectRatio", aspectRatio);
       const res = await fetch("/api/ai-image-edit", { method: "POST", body: form });
@@ -198,6 +224,7 @@ export default function AiImageEditorTool() {
         }
         return;
       }
+      setResultHasBackground(!!background);
       setResultUrl(data.url);
     } catch {
       setError("Couldn't reach the server or it didn't respond. Please try again.");
@@ -234,6 +261,17 @@ export default function AiImageEditorTool() {
       <div className="p-4 sm:p-6 lg:border-r lg:border-stone-200">
         <input ref={galleryRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && applyFile(e.target.files[0])} />
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && applyFile(e.target.files[0])} />
+
+        <input
+          ref={backgroundRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files?.[0]) applyBackground(e.target.files[0]);
+            e.target.value = ""; // the same file can be picked again after Remove
+          }}
+        />
 
         <StepTitle n={1}>Add your photo</StepTitle>
         {/* Desktop drop zone */}
@@ -308,6 +346,33 @@ export default function AiImageEditorTool() {
           </div>
         )}
 
+        {previewUrl &&
+          (background ? (
+            <div className="mt-3 flex items-center gap-3 rounded-xl border border-stone-200 p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={background.url} alt="Your background" className="h-14 w-14 rounded-lg object-cover" />
+              <span className="min-w-0 flex-1 text-[14px] text-stone-700">
+                Background photo added
+                <span className="block text-[13px] text-stone-500">The subject moves into this scene</span>
+              </span>
+              <button type="button" onClick={removeBackground} className="min-h-11 px-2 text-[14px] font-medium text-brand-700 underline">
+                Remove
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => backgroundRef.current?.click()}
+              className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-xl border border-stone-300 px-3 py-2 text-left hover:border-brand-400"
+            >
+              <Icon name="image" />
+              <span className="text-[14px] font-medium text-stone-800">
+                Add a background photo
+                <span className="block text-[13px] font-normal text-stone-500">Optional. The subject moves into that scene.</span>
+              </span>
+            </button>
+          ))}
+
         <StepTitle n={2}>Describe your edit</StepTitle>
         <div className="relative">
           <textarea
@@ -355,7 +420,7 @@ export default function AiImageEditorTool() {
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-[13px] text-stone-500">Auto keeps the original proportions.</p>
+        <p className="mt-1.5 text-[13px] text-stone-500">{background ? "Auto picks the shape closest to your background photo." : "Auto keeps the original proportions."}</p>
 
         {/* Credits */}
         <div className="mt-5 flex items-start gap-2 text-[14px]">
@@ -394,7 +459,13 @@ export default function AiImageEditorTool() {
         ) : resultUrl ? (
           <div>
             <p className="mb-3 font-display text-[20px] font-bold">Your edit is ready</p>
-            <BeforeAfterSlider beforeSrc={previewUrl} afterSrc={resultUrl} beforeLabel="Before" afterLabel="After" alt="Your photo" beforeOnLeft />
+            {resultHasBackground ? (
+              // The scene is a different photo, so a before/after slider would compare nothing.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={resultUrl} alt="Your edited photo" className="w-full rounded-2xl" />
+            ) : (
+              <BeforeAfterSlider beforeSrc={previewUrl} afterSrc={resultUrl} beforeLabel="Before" afterLabel="After" alt="Your photo" beforeOnLeft />
+            )}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" onClick={onDownload} className="col-span-2 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[16px] font-semibold text-white hover:bg-brand-700">
                 <Icon name="download" /> Download PNG
@@ -407,6 +478,7 @@ export default function AiImageEditorTool() {
                 onClick={() => {
                   setFile(null);
                   setPreviewUrl("");
+                  removeBackground();
                   setResultUrl("");
                 }}
                 className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white text-[15px] font-medium"
@@ -485,7 +557,7 @@ function LimitPanel({ limit, credits }: { limit: Limit | null; credits: Credits 
         {when && !limit ? ` Next free edit ${when}.` : ""}
       </p>
       <p className="mt-4 text-[14px] text-stone-500">
-        Captions, OCR, background removal and text effects have their own limits and still work.
+        Background removal, upscaling and image to text have their own limits and still work.
       </p>
       <Link href="/enhance/background-remover" className="mt-4 rounded-xl border border-stone-300 px-4 py-2.5 text-[15px] font-medium hover:border-stone-400">
         Try the background remover

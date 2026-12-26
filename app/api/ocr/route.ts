@@ -3,9 +3,10 @@ import { withUsage } from "@/lib/usage";
 import { publicErrorResponse } from "@/lib/api-error";
 import { visionPrompt, validateImage, TOOL_MODELS } from "@/lib/ai";
 import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
+import { museAllowedFor } from "@/lib/geo";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export const POST = withUsage("ocr", async function POST(req: Request) {
   const ip = getClientIp(req);
@@ -31,8 +32,8 @@ export const POST = withUsage("ocr", async function POST(req: Request) {
 ${language !== "auto-detect" ? `The text is in: ${language}.` : ""}`;
 
     const text = await visionPrompt(file, prompt, {
-      model: TOOL_MODELS.ocr,
-      maxTokens: 2500,
+      model: museAllowedFor(req) ? TOOL_MODELS.ocr : TOOL_MODELS.ocrRestricted,
+      maxTokens: 4000,
     });
 
     if (text === "NO_TEXT_FOUND" || !text) {

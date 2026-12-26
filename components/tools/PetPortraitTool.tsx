@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { Icon } from "@/components/Icon";
 import { Suspense, useEffect, useState } from "react";
 import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
@@ -83,7 +84,7 @@ function PetPortraitInner({
     setResultUrl("");
     try {
       const form = new FormData();
-      form.append("image", file);
+      form.append("image", await shrinkPhoto(file));
       form.append("styleId", styleId);
       if (customNotes.trim()) form.append("customNotes", customNotes.trim());
       const res = await fetch("/api/pet-portrait", {

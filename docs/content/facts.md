@@ -14,7 +14,7 @@ Group A, AI image tools: AI Photo Editor, AI Pet Portrait Generator, AI Text Eff
 - Usually 10 to 30 seconds, sometimes up to 45.
 - The provider's safety filter refuses sexual and other disallowed requests.
 - Results download as PNG with no watermark. The result link expires after about 6 hours.
-- Editor: describe the edit in plain words, up to 500 characters. Presets: change background, studio background, change a color, remove an object, add sunglasses, make a sketch. Image shape: Auto (keeps proportions), 1:1, 16:9, 9:16, 4:3, 3:4. Before/after slider on the result.
+- Editor: describe the edit in plain words, up to 500 characters. Presets: change background, studio background, change a color, remove an object, add sunglasses, make a sketch. Image shape: Auto (keeps proportions), 1:1, 16:9, 9:16, 4:3, 3:4. Before/after slider on the result. Optional second photo as the background: the subject is redrawn in that scene, Auto shape follows the background photo, one attempt.
 - Pet portraits: one pet photo, 12 styles (gym athlete, mafia boss, chef, astronaut, doctor, medieval knight, Renaissance painting, superhero, samurai, business CEO, rockstar, wizard) plus an optional extra detail in words. The model is asked to keep the pet's face, breed and fur color, but fur markings and facial details may vary.
 - Text effects: type up to 32 characters, choose one of 13 styles. Test 2026-12-26: 16 of 16 images spelled correctly on the first attempt (13 styles with 4 to 7 letters, plus 8 letters, 15 letters and a 4-word phrase). Longer text comes out smaller and thinner. The model can still misspell a word.
 
@@ -27,7 +27,7 @@ Group B: Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon, 
 - Colorizer: AI guesses the colors. They are plausible, not historically exact.
 - Cartoon: the result is up to 1024 px on the longest side. One style, no style picker, no anime preset. Works best on one clear face or a single object.
 - Background remover: transparent PNG. Hair, fur, glass and a background close in color to the subject are the hard cases.
-- Image to text: auto-detect or a chosen language. The image is sent to an AI model (Claude Haiku) through OpenRouter. Returns plain text to copy, not a file. Tables may lose their columns. Reads clear handwriting. Names, dates and totals need checking.
+- Image to text: auto-detect or a chosen language. The image is sent to an AI model (Muse Ember by Meta, backup Claude Haiku) through OpenRouter. Returns plain text to copy, not a file. Tables may lose their columns. Reads clear handwriting. Names, dates and totals need checking.
 
 Neon Text Generator
 - Rendered on the visitor's device, nothing is uploaded, no limit. 8 fonts, glow colors, background including Transparent. Downloads a PNG at 2x size.

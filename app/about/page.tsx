@@ -68,8 +68,8 @@ export default function About() {
           <strong>Photo to Cartoon</strong>: AnimeGANv2 on our GPU server.
         </li>
         <li>
-          <strong>Image to Text</strong>: Claude Haiku 4.5 by Anthropic, through
-          OpenRouter.
+          <strong>Image to Text</strong>: Muse Ember by Meta, through OpenRouter.
+          Claude Haiku 4.5 by Anthropic is the backup.
         </li>
         <li>
           <strong>Neon Text</strong>: no AI model, it is rendered in your
