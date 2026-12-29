@@ -1,7 +1,10 @@
 "use client";
 
 import { shrinkPhoto } from "@/lib/shrink-photo";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import RegionUnavailablePanel from "@/components/RegionUnavailablePanel";
+import { fetchPng } from "@/lib/download-png";
+import { IMAGEGEN_NOTE, IMAGEGEN_TIME } from "@/lib/tool-facts";
 import { UploadAffordance } from "@/lib/tool-icons";
 
 export type ImageProcessConfig = {
@@ -18,6 +21,8 @@ export type ImageProcessConfig = {
   /** Background for the result preview — true for transparent (checkered),
    *  false for plain slate (colored/cartoon results) */
   transparentResult?: boolean;
+  /** Runs on the paid image model: shared limit, not available in some regions. */
+  imageGen?: boolean;
 };
 
 const TRANSPARENT_BG =
@@ -35,10 +40,18 @@ export default function ImageProcessTool({
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [resultUrl, setResultUrl] = useState<string>("");
-  const [provider, setProvider] = useState<string>("");
   const [ms, setMs] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
+  const [regionBlocked, setRegionBlocked] = useState(false);
+
+  useEffect(() => {
+    if (!config.imageGen) return;
+    fetch("/api/imagegen-remaining", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { regionBlocked?: boolean } | null) => j?.regionBlocked && setRegionBlocked(true))
+      .catch(() => {});
+  }, [config.imageGen]);
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -67,11 +80,11 @@ export default function ImageProcessTool({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Something went wrong");
+        if (res.status === 451) setRegionBlocked(true);
+        else setError(data.error || "Something went wrong");
         return;
       }
       setResultUrl(data.url);
-      setProvider(data.provider);
       setMs(data.ms);
     } catch {
       setError("Couldn't reach the server or it didn't respond. Please try again.");
@@ -83,8 +96,7 @@ export default function ImageProcessTool({
   async function onDownload() {
     if (!resultUrl) return;
     try {
-      const res = await fetch(resultUrl);
-      const blob = await res.blob();
+      const blob = await fetchPng(resultUrl);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -97,6 +109,8 @@ export default function ImageProcessTool({
   }
 
   const resultBg = config.transparentResult ? TRANSPARENT_BG : "bg-slate-50";
+
+  if (regionBlocked) return <RegionUnavailablePanel />;
 
   return (
     <div className="grid lg:grid-cols-2 gap-6">
@@ -150,6 +164,7 @@ export default function ImageProcessTool({
         >
           {loading ? config.loadingLabel : config.buttonLabel}
         </button>
+        {config.imageGen && <p className="mt-2 text-center text-xs text-slate-500">{IMAGEGEN_NOTE}</p>}
       </div>
 
       {/* Output */}
@@ -174,7 +189,7 @@ export default function ImageProcessTool({
 
         {loading && (
           <div className="flex-1 flex items-center justify-center min-h-[400px] text-slate-400 text-sm animate-pulse text-center">
-            {config.loadingLabel}… usually under 15 seconds.
+            {config.loadingLabel}… {config.imageGen ? IMAGEGEN_TIME.toLowerCase() : "usually under 15 seconds"}.
           </div>
         )}
 
@@ -191,7 +206,7 @@ export default function ImageProcessTool({
               />
             </div>
             <p className="mt-3 text-xs text-slate-400 text-center">
-              Processed by {provider} · {(ms / 1000).toFixed(1)}s
+              Done in {(ms / 1000).toFixed(1)} s
             </p>
           </>
         )}
@@ -217,12 +232,13 @@ export const COLORIZE_CONFIG: ImageProcessConfig = {
 export const CARTOON_CONFIG: ImageProcessConfig = {
   endpoint: "/api/cartoon",
   icon: "🎭",
-  uploadHint: "One clear face or a single object works best",
+  uploadHint: "People, pets, places or products",
   buttonLabel: "Create cartoon →",
   loadingLabel: "Drawing the cartoon",
   resultLabel: "Your cartoon",
   emptyLabel: "Your cartoon will appear here.",
   downloadFilename: "textphoto-cartoon",
-  tip: "There is one cartoon style. Crop to one face or object and use even light.",
+  tip: "There is one cartoon style. The whole picture is redrawn, so small details may change.",
   transparentResult: false,
+  imageGen: true,
 };

@@ -15,7 +15,6 @@ export default function UpscaleTool() {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [resultUrl, setResultUrl] = useState<string>("");
-  const [provider, setProvider] = useState<string>("");
   const [ms, setMs] = useState<number>(0);
   const [scale, setScale] = useState<2 | 4>(2);
   const [loading, setLoading] = useState(false);
@@ -56,7 +55,6 @@ export default function UpscaleTool() {
         return;
       }
       setResultUrl(data.url);
-      setProvider(data.provider);
       setMs(data.ms);
     } catch {
       setError("Couldn't reach the server or it didn't respond. Please try again.");
@@ -207,7 +205,7 @@ export default function UpscaleTool() {
               />
             </div>
             <p className="mt-3 text-xs text-slate-400 text-center">
-              Processed by {provider} · {(ms / 1000).toFixed(1)}s · {scale}×
+              Done in {(ms / 1000).toFixed(1)} s · {scale}×
             </p>
           </>
         )}

@@ -15,7 +15,7 @@ const GLOBAL_DAILY_CAP =
   Number(process.env.DAILY_AI_BUDGET_CALLS) || 1000;
 
 // --- Image generation limits (separate budget, much pricier per call) --------
-// Image-gen endpoints (Nano Banana / Ideogram via fal.ai) cost $0.01 per call on Muse, $0.03-0.04 on the fal.ai fallback.
+// Image-gen endpoints (editor, pet portraits, text effects, cartoon) cost $0.01 per call on Muse, $0.03-0.04 on the fal.ai fallback.
 // 3 per hour lets a visitor fix a first attempt right away, 5 per day is still
 // a reason to come back (decision 2026-12-26, was 1/hour and 3/day).
 //

@@ -257,13 +257,6 @@
       "after": "/tools/photo-to-cartoon/after.webp",
       "prompt": "cartoon"
     },
-    "cases": [
-      {
-        "before": "/tools/photo-to-cartoon/case-2-before.webp",
-        "after": "/tools/photo-to-cartoon/case-2-after.webp",
-        "prompt": "cartoon"
-      }
-    ],
     "examples": [
       "/tools/photo-to-cartoon/example-1.webp",
       "/tools/photo-to-cartoon/example-2.webp"

@@ -923,20 +923,14 @@ export async function colorize(
 }
 
 // -----------------------------------------------------------------------------
-// Cartoonify photos — own GPU (AnimeGANv2), Replicate fallback (catacolabs/cartoonify)
+// Cartoonify photos: Muse Image since 2026-12-29, same route as the editor.
+// AnimeGANv2 on our GPU looked like an oil painting, bent faces in a group
+// photo and lost the text on a label (outputs/cartoon, 5 photos).
 // -----------------------------------------------------------------------------
 
-export async function cartoonize(
-  file: File,
-): Promise<{ resultUrl: string; provider: "gpu" | "replicate" }> {
-  const gpuUrl = await tryGpu("cartoon", file);
-  if (gpuUrl) return { resultUrl: gpuUrl, provider: "gpu" };
+const CARTOON_PROMPT =
+  "Redraw this photo as a clean modern cartoon illustration: bold even outlines, flat colors, simple two-tone shading, no photo texture and no paint strokes. Keep every person, animal and object, the faces, poses, clothes, colors and the composition. Keep any text exactly as written.";
 
-  const dataUrl = await fileToDataUrl(file);
-  const url = await runReplicate(
-    "catacolabs/cartoonify",
-    { image: dataUrl },
-    90_000,
-  );
-  return { resultUrl: url, provider: "replicate" };
+export function cartoonize(file: File): Promise<{ resultUrl: string; provider: EditProvider }> {
+  return editImageWithPrompt(file, CARTOON_PROMPT);
 }

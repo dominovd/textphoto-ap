@@ -48,7 +48,7 @@ export default function About() {
       <h2>AI models we use</h2>
       <ul>
         <li>
-          <strong>AI Photo Editor and Pet Portraits</strong>: Muse Image by
+          <strong>AI Photo Editor, Pet Portraits and Photo to Cartoon</strong>: Muse Image by
           Meta. Backup: Seedream v4 by ByteDance, hosted by fal.ai.
         </li>
         <li>
@@ -63,9 +63,6 @@ export default function About() {
         </li>
         <li>
           <strong>Photo Colorizer</strong>: DDColor on our GPU server.
-        </li>
-        <li>
-          <strong>Photo to Cartoon</strong>: AnimeGANv2 on our GPU server.
         </li>
         <li>
           <strong>Image to Text</strong>: Muse Ember by Meta, through OpenRouter.
@@ -88,13 +85,12 @@ export default function About() {
       </p>
       <ul>
         <li>
-          <strong>AI Photo Editor, Pet Portraits and AI Text Effects</strong>{" "}
+          <strong>AI Photo Editor, Pet Portraits, AI Text Effects and Photo to Cartoon</strong>{" "}
           share one limit: 3 generations an hour and 5 a day.
         </li>
         <li>
           <strong>
-            Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon
-            and Image to Text
+            Background Remover, Photo Upscaler, Photo Colorizer and Image to Text
           </strong>{" "}
           allow 3 runs an hour each. Together they allow 7 an hour and 10 a day.
         </li>

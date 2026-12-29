@@ -86,7 +86,7 @@
     "faq": [
       {
         "q": "Is this AI photo editor free?",
-        "a": "Yes. You can make 3 edits an hour and 5 a day without an account. Pet Portraits and AI Text Effects count toward the same limit.",
+        "a": "Yes. You can make 3 edits an hour and 5 a day without an account. Pet Portraits, AI Text Effects and Photo to Cartoon count toward the same limit.",
         "more": "limits"
       },
       {
@@ -205,7 +205,7 @@
     "faq": [
       {
         "q": "Is this background remover free?",
-        "a": "Yes. You can cut out 3 photos an hour without an account. This tool also shares a daily limit with four others.",
+        "a": "Yes. You can cut out 3 photos an hour without an account. This tool also shares a daily limit with three others.",
         "more": "limits"
       },
       {
@@ -320,7 +320,7 @@
     "faq": [
       {
         "q": "Is this photo upscaler free?",
-        "a": "Yes. You can upscale 3 photos an hour and never pay. The daily total is shared with four other tools.",
+        "a": "Yes. You can upscale 3 photos an hour and never pay. The daily total is shared with three other tools.",
         "more": "limits"
       },
       {
@@ -462,24 +462,24 @@
   },
   "photo-to-cartoon": {
     "name": "Free AI Photo to Cartoon Converter",
-    "shortDescription": "Turn a photo into a cartoon drawing with this photo to cartoon converter. One drawing style, about 8 seconds, best with one clear face or object.",
+    "shortDescription": "Turn a picture into a drawing with this photo to cartoon converter. Dark outlines, flat colors, one style. Works on people, pets, places and products.",
     "cardDescription": "Redraw a photo as a cartoon",
-    "heroSubtitle": "Upload one photo and get a cartoon drawing back. This photo to cartoon tool has one style and works best with a clear face or a single object.",
-    "answer": "Upload a portrait, and this photo to cartoon tool redraws it with clean lines and simpler shapes. The pose and the framing stay close to your picture, while small things such as glasses or a shirt print may change. Since there is only one drawing style, a different crop or a better-lit photo is what changes the result.",
+    "heroSubtitle": "Upload one photo and get a cartoon drawing back. This photo to cartoon tool has a single style, so the photo you pick does most of the work.",
+    "answer": "This photo to cartoon tool redraws your picture with dark even outlines, flat colors and simple shading. The model redraws the whole scene, not only the face, so the pose and the framing stay close while small things can change. There is no style picker and no prompt field: the photo you choose decides how the drawing looks.",
     "howItWorks": {
       "title": "How to turn a photo into a cartoon",
       "steps": [
         {
-          "title": "Pick the right photo",
-          "description": "There is one style and no settings, so the photo is the only choice you make. One face or one object should fill most of the frame."
+          "title": "Pick a clear photo",
+          "description": "There is one style and no settings, so the photo is the only choice you make. Good light and a simple background help most."
         },
         {
           "title": "Upload and run it",
-          "description": "A drawing usually takes about 8 seconds."
+          "description": "It usually takes 10 to 30 seconds. The link to the drawing expires after about 6 hours, so save the file right away."
         },
         {
           "title": "Check the drawing",
-          "description": "Look at the eyes, glasses and hands first. That is where a redraw usually drifts."
+          "description": "Look at faces, hands and any text first. That is where a full redraw usually drifts from the original."
         }
       ]
     },
@@ -488,19 +488,19 @@
       "items": [
         {
           "title": "One style only",
-          "description": "You cannot pick a style, and there is no photo to anime preset."
+          "description": "You cannot pick a style, and there is no anime preset and no prompt field."
         },
         {
-          "title": "Small output",
-          "description": "The longest side is up to 1024 px. That is enough for an avatar or a slide, not for a large print."
+          "title": "The whole picture is redrawn",
+          "description": "The model redraws the entire scene, so details can change. In our test the house got an extra doorstep, and the dog's fur became flat color with a few lines."
         },
         {
-          "title": "Crowds and clutter",
-          "description": "Small faces in a group photo lose their features, and a busy background turns into noise."
+          "title": "Not available everywhere",
+          "description": "The provider's rules block some countries. If yours is on the list, you see a notice instead of the tool."
         },
         {
-          "title": "Details get invented",
-          "description": "The model simplifies and fills in. Glasses, jewelry and text on clothing may change or disappear."
+          "title": "Five attempts a day",
+          "description": "If the tool fails on our side, you get the attempt back, up to 3 times a day. A finished drawing still counts, so check the photo first."
         }
       ]
     },
@@ -509,65 +509,65 @@
       "items": [
         {
           "title": "Cartoon yourself",
-          "description": "A head-and-shoulders selfie in good light makes a clean profile picture."
+          "description": "A head and shoulders selfie in even light makes a clean profile picture."
         },
         {
           "title": "Pets",
-          "description": "A close shot of one dog or cat, with the face turned toward the camera."
+          "description": "A close shot of one dog or cat with the face turned toward the camera."
         },
         {
           "title": "Product shots",
-          "description": "A single item on a plain surface, redrawn as an illustration for a listing or a slide."
+          "description": "A single item, redrawn as an illustration for a listing or a slide. Read the label in the result before you publish it."
         },
         {
-          "title": "Gifts and cards",
-          "description": "Turn a favorite photo of a person into a drawing to print on a card at home."
+          "title": "Family photos",
+          "description": "A small group where every face is clear and well lit. Our test with three people kept all three recognizable."
         }
       ]
     },
     "proTips": {
       "title": "Tips for a better photo to cartoon result",
       "tips": [
-        "**Crop before upload.** Cut to the face or the object so it fills most of the frame. The model has more pixels to work with.",
         "**Use even light.** A face lit from the front keeps its features. Hard side light turns half the face into shadow.",
-        "**Pick a plain background.** A wall or a sky gives the drawing clean edges.",
-        "**One subject.** Two faces share the same 1024 px. Crop to one."
+        "**Keep the background simple.** A wall or a sky gives the drawing clean edges and leaves fewer things for the model to invent.",
+        "**Fill the frame.** Move closer instead of cropping later. More pixels on the subject means more detail in the drawing.",
+        "**Start with a sharp photo.** A blurry face or a hidden hand does not get better in the drawing, the model just makes something up."
       ]
     },
     "faqTitle": "Photo to cartoon FAQ",
     "faq": [
       {
         "q": "Is this photo to cartoon tool free?",
-        "a": "Yes. You can make 3 cartoons an hour without signing up. Four other tools count toward the same daily total.",
+        "a": "Yes. You can make 3 cartoons an hour and 5 a day without an account. The AI Photo Editor, Pet Portraits and AI Text Effects use the same limit.",
         "more": "limits"
       },
       {
         "q": "What happens to my photo?",
-        "a": "It goes to our GPU server for processing, with Replicate as a backup. Temporary copies are normally deleted within 48 hours. There is no account and no saved history, so download the result."
+        "a": "It is sent to the AI provider (Meta or, as a backup, fal.ai) for processing. The drawing stays available for about 6 hours, so download it. The PNG has no watermark."
       },
       {
         "q": "Can I cartoon myself from a selfie?",
-        "a": "Yes, and a selfie is the easiest input. Crop close to your face, keep the light even, and leave out other people in the frame."
+        "a": "Yes, and a selfie is the easiest input. Keep the light even and hold the phone at eye level."
       },
       {
         "q": "Is there a photo to anime style?",
-        "a": "No. There is one cartoon style, and you cannot select an anime preset."
+        "a": "No. There is one cartoon style with dark outlines and flat colors, and you cannot select an anime preset or type a prompt."
+      },
+      {
+        "q": "How does a group photo come out?",
+        "a": "In our test with three people, all three came back as recognizable cartoon faces. Small faces in a large crowd have less detail to work from, so a closer shot helps."
+      },
+      {
+        "q": "Does text on a product survive the redraw?",
+        "a": "In our test all three lines on a candle label stayed readable. That was one picture, and small print or a fine logo can still change, so read the result."
       },
       {
         "q": "Can I use the cartoon converter on my phone?",
         "a": "Yes. It works in a phone browser, and there is no app to install."
       },
       {
-        "q": "What files can I use?",
-        "a": "One JPG, PNG or WebP at a time, up to 10 MB. The drawing downloads as a PNG without a watermark."
-      },
-      {
-        "q": "Why did my group photo come out badly?",
-        "a": "Several faces share a drawing of up to 1024 px, so each one gets few pixels. Crop to one face for a clean result."
-      },
-      {
         "q": "Which AI model draws the cartoon?",
-        "a": "AnimeGANv2, an open source model that runs on our own GPU server. If the server is busy, Replicate handles the photo."
+        "a": "Muse Image by Meta. If it is unavailable, the request goes to Seedream v4 by ByteDance, hosted by fal.ai."
       }
     ]
   },
@@ -653,7 +653,7 @@
     "faq": [
       {
         "q": "Is this AI pet portrait generator free?",
-        "a": "Yes. You get 3 portraits an hour and 5 a day, with no account. The AI Photo Editor and AI Text Effects use the same limit.",
+        "a": "Yes. You get 3 portraits an hour and 5 a day, with no account. The AI Photo Editor, AI Text Effects and Photo to Cartoon use the same limit.",
         "more": "limits"
       },
       {
@@ -768,7 +768,7 @@
     "faq": [
       {
         "q": "Is this image to text converter free?",
-        "a": "Yes. You can read 3 images an hour without an account. The daily total is shared with four photo tools.",
+        "a": "Yes. You can read 3 images an hour without an account. The daily total is shared with three photo tools.",
         "more": "limits"
       },
       {
@@ -888,7 +888,7 @@
     "faq": [
       {
         "q": "Is this AI text effect generator free?",
-        "a": "Yes. You can generate 3 images an hour and 5 a day without an account. The AI Photo Editor and Pet Portraits use the same limit.",
+        "a": "Yes. You can generate 3 images an hour and 5 a day without an account. The AI Photo Editor, Pet Portraits and Photo to Cartoon use the same limit.",
         "more": "limits"
       },
       {

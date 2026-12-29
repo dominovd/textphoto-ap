@@ -355,5 +355,47 @@
       }
     ],
     "outro": "Check the cut-out on the color you will really use. For a dark design, take the photo against a darker wall."
+  },
+  "photo-to-cartoon": {
+    "title": "Photo to cartoon test: one style, five photos",
+    "intro": "Five different pictures, the first result for each, without retouching. The original pictures were made with AI.",
+    "pairs": [
+      {
+        "before": "/tools/photo-to-cartoon/before.webp",
+        "after": "/tools/photo-to-cartoon/demo-portrait.webp",
+        "alt": "Portrait of a woman",
+        "title": "Portrait",
+        "note": "The face, the hair and the sweater are easy to recognize. The skin texture is gone."
+      },
+      {
+        "before": "/tools/photo-colorizer/case-3-after.webp",
+        "after": "/tools/photo-to-cartoon/demo-group.webp",
+        "alt": "Family of three on a bench",
+        "title": "Group of three",
+        "note": "All three faces hold up, and the checks on the dress stayed. We have not tried a large crowd."
+      },
+      {
+        "before": "/tools/background-remover/case-3-before.webp",
+        "after": "/tools/photo-to-cartoon/demo-dog.webp",
+        "alt": "Golden retriever indoors",
+        "title": "Dog",
+        "note": "The pose matches. The fur became flat color with a few lines, and the eyes turned into dots."
+      },
+      {
+        "before": "/tools/photo-colorizer/demo-house-color.webp",
+        "after": "/tools/photo-to-cartoon/demo-house.webp",
+        "alt": "White house with a blue door",
+        "title": "House",
+        "note": "Walls and paving have straight, clean lines. The doorstep got an extra step that was not in the photo."
+      },
+      {
+        "before": "/tools/ai-image-editor/product-candle.webp",
+        "after": "/tools/photo-to-cartoon/demo-candle.webp",
+        "alt": "Candle with a label on a kitchen counter",
+        "title": "Product with a label",
+        "note": "All three lines on the label are still readable. The blurred kitchen behind it was redrawn in sharp detail."
+      }
+    ],
+    "outro": "People and large shapes hold up well. Compare small details with the photo before you use the drawing."
   }
 }

@@ -144,12 +144,12 @@ export default function Privacy() {
         </li>
         <li>
           <strong>Meta</strong> (Muse Image) and <strong>fal.ai</strong>{" "}
-          (Seedream, Nano Banana) as a backup: AI Photo Editor, Pet Portraits and
-          AI Text Effects.
+          (Seedream, Nano Banana) as a backup: AI Photo Editor, Pet Portraits, AI
+          Text Effects and Photo to Cartoon.
         </li>
         <li>
           <strong>Vast.ai</strong>: hosting of our GPU server for the background
-          remover, upscaler, colorizer and cartoon tool. <strong>fal.ai</strong>{" "}
+          remover, upscaler and colorizer. <strong>fal.ai</strong>{" "}
           and <strong>Replicate</strong> are backups.
         </li>
         <li>

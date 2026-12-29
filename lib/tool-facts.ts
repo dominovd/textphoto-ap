@@ -6,7 +6,7 @@
  */
 export type ToolFact = { label: string; text: string; link?: { href: string; label: string } };
 
-/** AI Photo Editor, Pet Portraits, AI Text Effects: the same words in the form and in the table. */
+/** AI Photo Editor, Pet Portraits, AI Text Effects, Photo to Cartoon: the same words in the form and in the table. */
 export const IMAGEGEN_TIME = "Usually 10 to 30 seconds";
 export const IMAGEGEN_LIMIT = "3 an hour, 5 a day";
 export const IMAGEGEN_NOTE = `${IMAGEGEN_TIME} · ${IMAGEGEN_LIMIT}`;
@@ -27,7 +27,7 @@ const gpu: ToolFact = {
 };
 const three: ToolFact = {
   label: "Limit",
-  text: "3 runs an hour. Together with four other tools: 7 an hour, 10 a day.",
+  text: "3 runs an hour. Together with three other tools: 7 an hour, 10 a day.",
   link: LIMITS,
 };
 const one = (others: string): ToolFact => ({
@@ -44,7 +44,7 @@ export const TOOL_FACTS: Record<string, ToolFact[]> = {
     row("Result", "PNG without a watermark"),
     row("Time", IMAGEGEN_TIME),
     price,
-    one("Pet Portraits and AI Text Effects"),
+    one("Pet Portraits, AI Text Effects and Photo to Cartoon"),
     provider,
   ],
   "ai-pet-portrait-generator": [
@@ -52,7 +52,7 @@ export const TOOL_FACTS: Record<string, ToolFact[]> = {
     row("Result", "PNG without a watermark"),
     row("Time", IMAGEGEN_TIME),
     price,
-    one("the AI Photo Editor and AI Text Effects"),
+    one("the AI Photo Editor, AI Text Effects and Photo to Cartoon"),
     provider,
   ],
   "ai-text-effect": [
@@ -60,7 +60,7 @@ export const TOOL_FACTS: Record<string, ToolFact[]> = {
     row("Result", "PNG without a watermark, 16:9 or square"),
     row("Time", IMAGEGEN_TIME),
     price,
-    one("the AI Photo Editor and Pet Portraits"),
+    one("the AI Photo Editor, Pet Portraits and Photo to Cartoon"),
     { ...provider, label: "Your text" },
   ],
   "background-remover": [
@@ -89,11 +89,11 @@ export const TOOL_FACTS: Record<string, ToolFact[]> = {
   ],
   "photo-to-cartoon": [
     row("Input", PHOTO),
-    row("Result", "PNG drawing, up to 1024 px on the long side"),
-    row("Time", "About 8 seconds"),
+    row("Result", "PNG drawing without a watermark"),
+    row("Time", IMAGEGEN_TIME),
     price,
-    three,
-    gpu,
+    one("the AI Photo Editor, Pet Portraits and AI Text Effects"),
+    provider,
   ],
   "image-to-text": [
     row("Input", PHOTO),

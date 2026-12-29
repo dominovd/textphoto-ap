@@ -31,6 +31,8 @@ export default function ToolDemo({ slug }: { slug: string }) {
       );
     case "photo-colorizer":
       return <RowsDemo {...DEMOS["photo-colorizer"]} />;
+    case "photo-to-cartoon":
+      return <CartoonDemo />;
     case "background-remover":
       return <RowsDemo {...DEMOS["background-remover"]} />;
     case "ai-text-effect":
@@ -41,7 +43,7 @@ export default function ToolDemo({ slug }: { slug: string }) {
 }
 
 /** Tools whose demo replaces the older "Examples" block. */
-export const DEMO_REPLACES_EXAMPLES = new Set(["ai-pet-portrait-generator", "ai-image-editor", "ai-text-effect", "photo-colorizer"]);
+export const DEMO_REPLACES_EXAMPLES = new Set(["ai-pet-portrait-generator", "ai-image-editor", "ai-text-effect", "photo-colorizer", "photo-to-cartoon"]);
 
 /** Phones: a row you swipe, so a page with many examples stays short. Wider screens: a grid. */
 const ROW =
@@ -285,6 +287,24 @@ function RowsDemo(d: Rows) {
             </div>
             <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-stone-600">{r.note}</p>
           </article>
+        ))}
+      </div>
+      <p className="mt-6 max-w-3xl text-[15px] font-medium leading-relaxed text-stone-900">{d.outro}</p>
+    </section>
+  );
+}
+
+function CartoonDemo() {
+  const d = DEMOS["photo-to-cartoon"];
+  return (
+    <section className="mb-16 mt-4">
+      <Head title={d.title} intro={d.intro} />
+      <div className={ROW}>
+        {d.pairs.map((it) => (
+          <figure key={it.title} className={`${CELL} min-w-0`}>
+            <BeforeAfterSlider beforeSrc={it.before} afterSrc={it.after} beforeLabel="Photo" afterLabel="Cartoon" alt={it.alt} beforeOnLeft cover className="aspect-[4/3] rounded-2xl" />
+            <Caption title={it.title} note={it.note} />
+          </figure>
         ))}
       </div>
       <p className="mt-6 max-w-3xl text-[15px] font-medium leading-relaxed text-stone-900">{d.outro}</p>

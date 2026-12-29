@@ -5,11 +5,11 @@ Site
 - Every tool works from a browser page with no account and no signup. There is no paid plan.
 - "Works in the browser" must not suggest local processing. Only Neon renders on the visitor's device. All other tools send the file or text to a server.
 
-Group A, AI image tools: AI Photo Editor, AI Pet Portrait Generator, AI Text Effect Generator
-- 3 generations an hour and 5 a day per person, ONE quota shared by these three tools.
+Group A, AI image tools: AI Photo Editor, AI Pet Portrait Generator, AI Text Effect Generator, Photo to Cartoon (since 2026-12-29)
+- 3 generations an hour and 5 a day per person, ONE quota shared by these four tools.
 - A generation that fails on our side (error, timeout, unreadable photo) is given back, up to 3 times a day per person. A request refused by the safety filter still counts, and so does a finished result the visitor does not like. A second attempt right away is fine, but do not advise endless reruns: there are 5 a day. Advice must help get it right the first time.
 - Photos up to 10 MB: JPG, PNG, WebP.
-- Provider: Meta (Muse Image). Backup on fal.ai: Seedream v4 for the editor and pet portraits, Nano Banana for text effects. Name models and providers only in the FAQ, Privacy and About. Elsewhere write "an outside AI provider".
+- Provider: Meta (Muse Image). Backup on fal.ai: Seedream v4 for the editor, pet portraits and cartoons, Nano Banana for text effects. Name models and providers only in the FAQ, Privacy and About. Elsewhere write "an outside AI provider".
 - Not available in some countries because of the provider's rules (India among them).
 - Usually 10 to 30 seconds, sometimes up to 45.
 - The provider's safety filter refuses sexual and other disallowed requests.
@@ -18,14 +18,14 @@ Group A, AI image tools: AI Photo Editor, AI Pet Portrait Generator, AI Text Eff
 - Pet portraits: one pet photo, 12 styles (gym athlete, mafia boss, chef, astronaut, doctor, medieval knight, Renaissance painting, superhero, samurai, business CEO, rockstar, wizard) plus an optional extra detail in words. The model is asked to keep the pet's face, breed and fur color, but fur markings and facial details may vary.
 - Text effects: type up to 32 characters, choose one of 13 styles. Test 2026-12-26: 16 of 16 images spelled correctly on the first attempt (13 styles with 4 to 7 letters, plus 8 letters, 15 letters and a 4-word phrase). Longer text comes out smaller and thinner. The model can still misspell a word.
 
-Group B: Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon, Image to Text
-- 3 runs an hour for each tool. All five together: 7 an hour and 10 a day per person. A run that fails on our side is given back.
+Group B: Background Remover, Photo Upscaler, Photo Colorizer, Image to Text
+- 3 runs an hour for each tool. All four together: 7 an hour and 10 a day per person. A run that fails on our side is given back.
 - Files up to 10 MB, one at a time.
-- Background Remover, Photo Upscaler, Photo Colorizer, Photo to Cartoon run on our own GPU server. Models: BiRefNet (background), Real-ESRGAN (upscaler), DDColor (colorizer), AnimeGANv2 (cartoon). Backups: fal.ai or Replicate (background, upscaler), Replicate (colorizer, cartoon). Temporary copies are deleted after about 1 day (up to 48 hours). Results download as PNG with no watermark.
-- Usual time: background remover about 6 seconds, colorizer about 6, cartoon about 8, upscaler about 10, image to text about 6.
+- Background Remover, Photo Upscaler, Photo Colorizer run on our own GPU server. Models: BiRefNet (background), Real-ESRGAN (upscaler), DDColor (colorizer). Backups: fal.ai or Replicate (background, upscaler), Replicate (colorizer). Temporary copies are deleted after about 1 day (up to 48 hours). Results download as PNG with no watermark.
+- Usual time: background remover about 6 seconds, colorizer about 6, upscaler about 10, image to text about 6.
 - Upscaler: 2x or 4x, width and height both multiplied. A 640 x 480 photo becomes 1280 x 960 at 2x and 2560 x 1920 at 4x. Large photos are shrunk first so the longest side of the result stays within 4096 px, so upscaling only helps small photos (under about 2000 px at 2x, about 1000 px at 4x). Shows the original size before you start. Adds plausible detail, cannot recover what was never captured. Blurry or tiny faces may stay soft or look different.
 - Colorizer: AI guesses the colors. They are plausible, not historically exact.
-- Cartoon: the result is up to 1024 px on the longest side. One style, no style picker, no anime preset. Works best on one clear face or a single object.
+- Cartoon: one style (dark even outlines, flat colors, simple shading), no style picker, no anime preset, no prompt field. Test 2026-12-29, five photos, first result each: portrait, dog, family of three, house, product with a label. All five look like a cartoon, faces are recognizable, all three lines on the label are readable. The model redraws the whole picture, so details can change: the house got an extra doorstep, the dog's fur became flat color with a few lines. A 4:3 photo came back at 1824 x 1376 px. Not available in countries blocked by the provider.
 - Background remover: transparent PNG. Hair, fur, glass and a background close in color to the subject are the hard cases.
 - Image to text: auto-detect or a chosen language. The image is sent to an AI model (Muse Ember by Meta, backup Claude Haiku) through OpenRouter. Returns plain text to copy, not a file. Tables may lose their columns. Reads clear handwriting. Names, dates and totals need checking.
 
