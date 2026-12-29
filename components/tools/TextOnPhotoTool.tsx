@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { UploadAffordance } from "@/lib/tool-icons";
 import { getTextFont, loadTextFonts, TEXT_FONTS } from "@/lib/text-fonts";
 import { onTry } from "@/lib/try-example";
+import { exportSvg, missingLetters } from "@/lib/text-svg";
 import {
   DEFAULT_LAYER,
   DOC_W,
@@ -94,7 +95,7 @@ export default function TextOnPhotoTool({ mode }: { mode: "photo" | "curve" }) {
   const [selected, setSelected] = useState<string | null>(() => scene.layers[0]?.id ?? null);
   const [past, setPast] = useState<Scene[]>([]);
   const [future, setFuture] = useState<Scene[]>([]);
-  const [format, setFormat] = useState<"png" | "jpg">("png");
+  const [format, setFormat] = useState<"png" | "jpg" | "svg">("png");
   const [crop, setCrop] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -380,8 +381,10 @@ export default function TextOnPhotoTool({ mode }: { mode: "photo" | "curve" }) {
 
   // ---------- export ----------
 
+  // A photo cannot become vector shapes, so SVG is offered only without one.
+  const type = photo && format === "svg" ? "png" : format;
   const outW = exportWidth(natural.w, ratio);
-  const cropping = transparent && crop && format === "png";
+  const cropping = transparent && crop && type !== "jpg";
 
   async function onDownload() {
     setBusy(true);
@@ -389,21 +392,24 @@ export default function TextOnPhotoTool({ mode }: { mode: "photo" | "curve" }) {
     try {
       await loadTextFonts(scene.layers.map((l) => l.font));
       resetMeasure();
-      const blob = await exportDoc(
-        { ratio, photo: photo?.el ?? null, background: scene.background, layers: scene.layers },
-        outW,
-        format,
-        cropping,
-      );
+      if (type === "svg") {
+        const missing = await missingLetters(scene.layers);
+        if (missing.length) {
+          setError(`These characters have no outline in the chosen font: ${missing.slice(0, 12).join(" ")}. Download a PNG or change the text.`);
+          return;
+        }
+      }
+      const doc = { ratio, photo: photo?.el ?? null, background: scene.background, layers: scene.layers };
+      const blob = type === "svg" ? await exportSvg(doc, outW, cropping) : await exportDoc(doc, outW, type, cropping);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${photo ? photo.name : mode === "curve" ? "curved-text" : "text"}-textphoto.${format}`;
+      a.download = `${photo ? photo.name : mode === "curve" ? "curved-text" : "text"}-textphoto.${type}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (e) {
       console.error(e);
-      setError("The image could not be saved. Try a smaller photo.");
+      setError(photo ? "The image could not be saved. Try a smaller photo." : "The file could not be saved. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -709,28 +715,29 @@ export default function TextOnPhotoTool({ mode }: { mode: "photo" | "curve" }) {
 
         <div className="mt-5 border-t border-slate-200 pt-5">
           <div className="mb-3 flex items-center gap-2">
-            {(["png", "jpg"] as const).map((f) => (
-              <button key={f} type="button" aria-pressed={format === f} onClick={() => setFormat(f)} className={`${CHIP} uppercase ${format === f ? CHIP_ON : ""}`}>
+            {(photo ? (["png", "jpg"] as const) : (["png", "jpg", "svg"] as const)).map((f) => (
+              <button key={f} type="button" aria-pressed={type === f} onClick={() => setFormat(f)} className={`${CHIP} uppercase ${type === f ? CHIP_ON : ""}`}>
                 {f}
               </button>
             ))}
             <span className="ml-auto text-sm text-stone-600">
-              {cropping ? "Cropped to the text" : `${outW} × ${Math.round(outW * ratio)} px`}
+              {cropping ? "Cut to the text" : `${outW} × ${Math.round(outW * ratio)} px`}
             </span>
           </div>
-          {transparent && format === "png" && (
+          {type === "svg" && <p className="mb-3 text-sm text-stone-600">Letters are saved as vector shapes, so no font is needed to open the file.</p>}
+          {transparent && type !== "jpg" && (
             <div className="mb-3">
               <Check label="Cut empty space around the text" checked={crop} onChange={setCrop} />
             </div>
           )}
-          {transparent && format === "jpg" && <p className="mb-3 text-sm text-stone-600">JPG has no transparency, so the background will be white.</p>}
+          {transparent && type === "jpg" && <p className="mb-3 text-sm text-stone-600">JPG has no transparency, so the background will be white.</p>}
           <button
             type="button"
             onClick={onDownload}
             disabled={busy || !scene.layers.some((l) => l.text.trim())}
             className="min-h-12 w-full rounded-xl bg-brand-600 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-brand-300"
           >
-            {busy ? "Saving…" : `Download ${format.toUpperCase()}`}
+            {busy ? "Saving…" : `Download ${type.toUpperCase()}`}
           </button>
         </div>
         {isCircle && layer.text.includes("\n") && (

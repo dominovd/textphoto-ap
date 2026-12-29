@@ -117,7 +117,7 @@ export const TOOL_FACTS: Record<string, ToolFact[]> = {
   ],
   "curved-text-generator": [
     row("Input", "Your words, plus a photo if you want one (up to 25 MB)"),
-    row("Result", "Transparent PNG, or PNG and JPG with a background, no watermark"),
+    row("Result", "PNG or SVG with a transparent background, or JPG, no watermark"),
     row("Time", "Instant preview"),
     price,
     row("Limit", "None"),

@@ -51,7 +51,9 @@ export async function loadTextFonts(ids: string[]): Promise<void> {
   await Promise.all(
     [...new Set(ids)].map((id) => {
       const f = getTextFont(id);
-      return document.fonts.load(`${f.weight} 40px ${f.family}`).catch(() => []);
+      // Only the font itself: next/font adds a fallback based on Arial, and on
+      // devices without Arial that one fails and ends the wait too early.
+      return document.fonts.load(`${f.weight} 40px ${f.family.split(",")[0]}`).catch(() => []);
     }),
   );
   // A canvas sees a new font only after the page has drawn a frame with it.

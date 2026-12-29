@@ -113,7 +113,8 @@ function lineLetters(ctx: Ctx, line: string, spacing: number) {
   return { letters: out, width: before + Math.max(0, letters.length - 1) * spacing };
 }
 
-export function layoutText(l: TextLayer): Layout {
+/** byLetter: one glyph per letter even on a straight line (the SVG export needs that). */
+export function layoutText(l: TextLayer, byLetter = false): Layout {
   const ctx = measurer();
   const f = getTextFont(l.font);
   const font = `${f.weight} ${l.size}px ${f.family}`;
@@ -132,7 +133,7 @@ export function layoutText(l: TextLayer): Layout {
     lines.forEach((line, i) => {
       const left = l.align === "left" ? -widest / 2 : l.align === "right" ? widest / 2 - line.width : -line.width / 2;
       // Without extra spacing the whole line is one piece: joined scripts and ligatures stay intact.
-      if (l.spacing === 0) {
+      if (l.spacing === 0 && !byLetter) {
         if (line.letters.length) {
           glyphs.push({ ch: text.split("\n")[i], x: left + line.width / 2, y: i * step, angle: 0, w: line.width });
         }

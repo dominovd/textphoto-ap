@@ -20,7 +20,7 @@ const SYNONYMS: Record<string, string> = {
   "add-text-to-photo":
     "add text on photo write on picture put words caption image text editor meme maker quote label font overlay watermark image",
   "curved-text-generator":
-    "curve text arc circle round circular bend wave arch letters logo badge transparent png",
+    "curve text arc circle round circular bend wave arch letters logo badge transparent png svg vector",
   neon: "neon sign glow glowing text font fonts letters transparent stream overlay",
 };
 

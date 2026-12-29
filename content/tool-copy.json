@@ -1122,7 +1122,7 @@
   },
   "curved-text-generator": {
     "name": "Curved Text Generator",
-    "shortDescription": "Curved text generator with arch, smile, circle and wave shapes. 16 fonts, transparent PNG, or put the text on your photo. Free, no signup.",
+    "shortDescription": "Curved text generator with arch, smile, circle and wave shapes. 16 fonts, transparent PNG or SVG, or put the text on your photo. No signup.",
     "cardDescription": "Bend words into an arch, circle or wave",
     "heroSubtitle": "This curved text generator bends your words into an arch, a smile, a circle or a wave. Drag the slider and watch the letters move.",
     "answer": "A curved text generator saves you from placing letters one by one. Type a name, choose a shape and set how strong the bend is. The letters keep their form and turn to follow the line, so nothing looks stretched. Combine two circles and a straight word and you have a round badge for a label or a shirt.",
@@ -1139,7 +1139,7 @@
         },
         {
           "title": "Set the look and download",
-          "description": "Pick a font, color and outline. The transparent PNG is cropped to the letters, so it is ready to place anywhere."
+          "description": "Pick a font, color and outline. PNG and SVG are cut to the letters and have no background, so they are ready to place anywhere."
         }
       ]
     },
@@ -1147,8 +1147,8 @@
       "title": "What the curved text generator cannot do",
       "items": [
         {
-          "title": "No SVG file",
-          "description": "The download is a PNG or JPG. For a cutting machine or a very large print you may need a vector program."
+          "title": "SVG has no photo",
+          "description": "SVG holds letters, labels and a plain background. With a photo under the text you can save only PNG or JPG."
         },
         {
           "title": "Joined scripts",
@@ -1177,7 +1177,7 @@
         },
         {
           "title": "Stickers and jar labels",
-          "description": "Match the diameter to the lid, then place the transparent PNG in your label layout."
+          "description": "Match the diameter to the lid. Save an SVG for a cutting program or a transparent PNG for your label layout."
         },
         {
           "title": "Headlines on photos",
@@ -1225,8 +1225,8 @@
         "a": "There are 16 open source fonts under the SIL Open Font License. We add no restrictions, so you can use the image on products and logos."
       },
       {
-        "q": "Can I get an SVG?",
-        "a": "No, only PNG and JPG. For print, make the text large on the canvas and keep the PNG."
+        "q": "Can I download curved text as an SVG?",
+        "a": "Yes, when there is no photo under the text. Each letter becomes a vector shape, so you need no font to open the file and it stays sharp at any size. For a cutting machine, leave out the shadow. Outlines are saved as strokes, and some cutting programs ignore them. SVG covers Latin letters only."
       }
     ]
   }

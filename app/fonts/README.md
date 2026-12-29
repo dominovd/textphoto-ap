@@ -12,4 +12,5 @@ lib/neon-fonts.ts.
 Fonts for Add Text to Photo and Curved Text Generator (lib/text-fonts.ts, 2026-12-29):
 Anton, Bebas Neue, Oswald 600, Montserrat 800, Playfair Display 700, Abril Fatface,
 Alfa Slab One, Graduate, Courier Prime 700, Caveat 700, Dancing Script 700, Lobster,
-Bangers. All SIL OFL 1.1 (checked in each Fontsource package).
+Bangers. public/font-outlines/*.json holds the same letters as vector shapes for the
+SVG export (scripts/gen-font-outlines.py, same OFL license). All SIL OFL 1.1 (checked in each Fontsource package).
