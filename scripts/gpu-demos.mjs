@@ -3,7 +3,8 @@
  *
  *   node scripts/gpu-demos.mjs
  *
- * Six runs through the live site, on our own GPU: 3 cut-outs and 3 cartoons.
+ * Four runs through the live site, on our own GPU: 3 cut-outs and 1 cartoon.
+ * More cartoons: scripts/cartoon-test.mjs.
  * That is within the public limits (3 an hour per tool, 7 an hour together),
  * so do not use these tools right before. Results go to outputs/gpu/ only,
  * finished files are skipped.
@@ -23,8 +24,6 @@ const JOBS = [
   ["bg-remove", "cut-dog", T + "background-remover/case-3-before.webp"],
   ["bg-remove", "cut-branch", T + "background-remover/before.webp"],
   ["cartoon", "toon-dog", T + "background-remover/case-3-before.webp"],
-  ["cartoon", "toon-family", T + "photo-colorizer/case-3-after.webp"],
-  ["cartoon", "toon-mug", T + "ai-image-editor/product-mug.webp"],
 ];
 let failed = 0;
 for (const [api, name, src] of JOBS) {

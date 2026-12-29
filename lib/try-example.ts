@@ -4,7 +4,8 @@
  * changed the address but not the form. An event works every time, also when
  * the visitor picks the same example twice.
  */
-export type TryDetail = { styleId?: string; prompt?: string; exampleId?: string };
+/** `photo` is the sample picture the prompt was written for. */
+export type TryDetail = { styleId?: string; prompt?: string; photo?: string; exampleId?: string };
 const EVENT = "textphoto:try";
 
 export function sendTry(detail: TryDetail): void {

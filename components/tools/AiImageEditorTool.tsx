@@ -100,7 +100,9 @@ export default function AiImageEditorTool() {
 
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
-  const [background, setBackground] = useState<{ file: File; url: string } | null>(null);
+  // Sample pictures give way to the next example, the visitor's own photos never do.
+  const [isSample, setIsSample] = useState(false);
+  const [background, setBackground] = useState<{ file: File; url: string; sample: boolean } | null>(null);
   const [resultHasBackground, setResultHasBackground] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("auto");
@@ -144,9 +146,9 @@ export default function AiImageEditorTool() {
     return true;
   }
 
-  function applyBackground(f: File) {
+  function applyBackground(f: File, sample = false) {
     if (!isUsable(f)) return;
-    setBackground({ file: f, url: URL.createObjectURL(f) });
+    setBackground({ file: f, url: URL.createObjectURL(f), sample });
     setPrompt((p) => (!p.trim() || PRESETS.some((x) => x.prompt === p) ? BACKGROUND_PROMPT : p));
   }
 
@@ -155,11 +157,17 @@ export default function AiImageEditorTool() {
     setPrompt((p) => (p === BACKGROUND_PROMPT ? "" : p));
   }
 
-  function applyFile(f: File) {
+  function applyFile(f: File, sample = false) {
     if (!isUsable(f)) return;
     setFile(f);
+    setIsSample(sample);
     setPreviewUrl(URL.createObjectURL(f));
     setResultUrl("");
+  }
+
+  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    if (e.target.files?.[0]) applyFile(e.target.files[0]);
+    e.target.value = ""; // otherwise picking the same file again after a sample does nothing
   }
 
   // Photo handed over from the homepage hero (?from=home) or an example
@@ -189,31 +197,45 @@ export default function AiImageEditorTool() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // "Try this prompt" under the examples. The visitor's own photo stays.
-  useEffect(
-    () =>
-      onTry(({ prompt: p, exampleId }) => {
-        if (exampleId) loadExample(exampleId).catch(() => setError("Couldn't load the example. Please try again."));
-        else if (p) setPrompt(p);
-        setResultUrl("");
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+  // Links under the examples. No dependency list on purpose: the handler needs the current photos.
+  const tryRequest = useRef(0);
+  useEffect(() =>
+    onTry(({ prompt: p, photo, exampleId }) => {
+      if (loading) return; // an edit is running, do not swap its photos
+      setResultUrl("");
+      const request = ++tryRequest.current;
+      const failed = () => setError("Couldn't load the example. Please try again.");
+      if (exampleId) {
+        loadExample(exampleId).catch(failed);
+        return;
+      }
+      if (!p) return;
+      setPrompt(p);
+      // This prompt is for one photo: a sample background from another example has to go.
+      if (background?.sample) setBackground(null);
+      if (!photo || (file && !isSample)) return; // the visitor's own photo stays
+      fetchSample(photo, "example.webp")
+        .then((f) => request === tryRequest.current && applyFile(f, true))
+        .catch(failed);
+    }),
   );
+
+  async function fetchSample(src: string, name: string): Promise<File> {
+    const res = await fetch(src);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
+    return new File([blob], name, { type: blob.type || "image/webp" });
+  }
 
   async function loadExample(id: string) {
     const ex = EDITOR_EXAMPLES.find((e) => e.id === id);
     if (!ex) return;
-    const load = async (src: string, name: string) => {
-      const blob = await (await fetch(src)).blob();
-      return new File([blob], name, { type: blob.type || "image/webp" });
-    };
     const [photo, scene] = await Promise.all([
-      load(ex.photo ?? ex.src, `example-${ex.id}.webp`),
-      ex.background ? load(ex.background, `example-${ex.id}-background.webp`) : null,
+      fetchSample(ex.photo ?? ex.src, `example-${ex.id}.webp`),
+      ex.background ? fetchSample(ex.background, `example-${ex.id}-background.webp`) : null,
     ]);
-    applyFile(photo);
-    if (scene) applyBackground(scene);
+    applyFile(photo, true);
+    if (scene) applyBackground(scene, true);
     else setBackground(null);
     setPrompt(ex.prompt);
   }
@@ -281,8 +303,8 @@ export default function AiImageEditorTool() {
     <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* ---------------- Left: the form ---------------- */}
       <div className="p-4 sm:p-6 lg:border-r lg:border-stone-200">
-        <input ref={galleryRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && applyFile(e.target.files[0])} />
-        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && applyFile(e.target.files[0])} />
+        <input ref={galleryRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onPick} />
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPick} />
 
         <input
           ref={backgroundRef}
@@ -351,6 +373,9 @@ export default function AiImageEditorTool() {
           </div>
           <p className="mt-1.5 text-[13px] text-stone-500">JPG, PNG or WebP · Up to 10 MB</p>
         </div>
+        {previewUrl && isSample && (
+          <p className="mt-2 text-[13px] text-stone-600">This is a sample photo. Replace it to edit your own.</p>
+        )}
         {!previewUrl && (
           <div className="mt-3 grid grid-cols-3 gap-2">
             {EDITOR_EXAMPLES.map((ex) => (
@@ -378,7 +403,7 @@ export default function AiImageEditorTool() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={background.url} alt="Your background" className="h-14 w-14 rounded-lg object-cover" />
               <span className="min-w-0 flex-1 text-[14px] text-stone-700">
-                Background photo added
+                {background.sample ? "Sample background added" : "Background photo added"}
                 <span className="block text-[13px] text-stone-500">The subject moves into this scene</span>
               </span>
               <button type="button" onClick={removeBackground} className="min-h-11 px-2 text-[14px] font-medium text-brand-700 underline">
@@ -516,7 +541,7 @@ export default function AiImageEditorTool() {
           </div>
         ) : previewUrl ? (
           <div>
-            <p className="mb-3 text-[14px] font-semibold text-stone-700">Your photo</p>
+            <p className="mb-3 text-[14px] font-semibold text-stone-700">{isSample ? "Sample photo" : "Your photo"}</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={previewUrl} alt="Your photo" className="max-h-[480px] w-full rounded-2xl bg-stone-200 object-contain" />
           </div>

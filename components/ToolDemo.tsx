@@ -162,7 +162,7 @@ function EditorDemo() {
                     <span className="mt-1 block text-[14px] italic leading-relaxed text-stone-700">“{r[k].prompt}”</span>
                     <span className="mt-1 block text-[14px] leading-relaxed text-stone-600">{r[k].note}</span>
                     {k === "clear" && (
-                      <TryLink href={`${EDITOR}#tool-top`} detail={{ prompt: r[k].prompt }} className={TRY}>
+                      <TryLink href={`${EDITOR}#tool-top`} detail={{ prompt: r[k].prompt, photo: r.before }} className={TRY}>
                         Try this prompt
                       </TryLink>
                     )}
@@ -188,7 +188,7 @@ function ProductDemo() {
           <figure key={it.title} className={CELL}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={it.src} alt={it.alt} loading="lazy" className="aspect-[4/3] w-full rounded-2xl border border-stone-200 object-cover" />
-            <Caption {...it} />
+            <Caption {...it} photo={d.set[0].src} />
           </figure>
         ))}
       </div>
@@ -205,7 +205,7 @@ function ProductDemo() {
               cover
               className="aspect-[4/3] rounded-2xl"
             />
-            <Caption {...it} />
+            <Caption {...it} photo={it.before} />
           </figure>
         ))}
       </div>
@@ -214,14 +214,14 @@ function ProductDemo() {
   );
 }
 
-function Caption({ title, prompt, note }: { title: string; prompt?: string; note: string }) {
+function Caption({ title, prompt, note, photo }: { title: string; prompt?: string; note: string; photo?: string }) {
   return (
     <figcaption className="mt-3">
       <span className="block font-semibold text-stone-900">{title}</span>
       {prompt && <span className="mt-1 block text-[14px] italic leading-relaxed text-stone-700">“{prompt}”</span>}
       <span className="mt-1 block text-[14px] leading-relaxed text-stone-600">{note}</span>
       {prompt && (
-        <TryLink href={`${EDITOR}#tool-top`} detail={{ prompt }} className={TRY}>
+        <TryLink href={`${EDITOR}#tool-top`} detail={{ prompt, photo }} className={TRY}>
           Try this prompt
         </TryLink>
       )}
