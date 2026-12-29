@@ -18,6 +18,8 @@ const COLUMNS = [
     links: [
       { href: "/ocr/image-to-text", label: "Image to Text (OCR)" },
       { href: "/text-art/ai-text-effect", label: "AI Text Effect Generator" },
+      { href: "/effects/add-text-to-photo", label: "Add Text to Photo" },
+      { href: "/effects/curved-text-generator", label: "Curved Text Generator" },
       { href: "/effects/neon", label: "Neon Font Generator" },
     ],
   },

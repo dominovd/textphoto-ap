@@ -20,7 +20,7 @@ export async function generateMetadata({
   const cat = getCategory(category);
   if (!cat) return { title: "Not found" };
   return {
-    title: `${cat.name}: ${getToolsInCategory(cat.slug).length} AI Tools`,
+    title: `${cat.name}: ${getToolsInCategory(cat.slug).length} Free Tools`,
     description: cat.description,
     alternates: { canonical: `https://textphoto.app/${cat.slug}` },
   };

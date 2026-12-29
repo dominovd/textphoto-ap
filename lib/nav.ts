@@ -10,7 +10,7 @@ const LABELS: Record<string, string> = {
   enhance: "Photo editing",
   pet: "Pet portraits",
   ocr: "Image to text",
-  effects: "Neon fonts",
+  effects: "Text on photos",
   "text-art": "AI text art",
 };
 

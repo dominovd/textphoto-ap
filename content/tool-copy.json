@@ -1009,5 +1009,225 @@
         "a": "Yes. The neon fonts are open source (SIL Open Font License), and we add no restrictions to the PNG."
       }
     ]
+  },
+  "add-text-to-photo": {
+    "name": "Add Text to Photo",
+    "shortDescription": "Add text to photo online: captions, prices, dates and memes. 16 fonts, outlines and labels. The photo stays on your device, no watermark.",
+    "cardDescription": "Captions, prices and quotes on your own photo",
+    "heroSubtitle": "Add text to a photo right on this page. Type the words, drag them into place and pick a style that stays readable.",
+    "answer": "Use this page to add text to photo files without a design program: a price on a product shot, a date on a family picture, a line for a meme. Every text is a separate piece that you can drag, resize and rotate. An outline, a shadow or a colored label keeps the words readable when the background is busy.",
+    "howItWorks": {
+      "title": "How to add text to a photo",
+      "steps": [
+        {
+          "title": "Open your photo",
+          "description": "Choose a file, drop it on the page or paste a copied picture. No photo yet? Start with a plain background."
+        },
+        {
+          "title": "Type and place the words",
+          "description": "Drag the text where it belongs. The square handle changes the size, the round one rotates. Press Add text for a second line in another style."
+        },
+        {
+          "title": "Pick a look and download",
+          "description": "Start with a quick style, then change the font, color, outline or shadow. PNG keeps letters sharp, JPG makes a smaller file."
+        }
+      ]
+    },
+    "limitations": {
+      "title": "What this photo text editor cannot do",
+      "items": [
+        {
+          "title": "Text behind a person",
+          "description": "Words always sit on top of the picture. To avoid covering a face, move the text to an empty part of the photo."
+        },
+        {
+          "title": "Words already in the picture",
+          "description": "The editor cannot change text that is part of the photo. You can ask the AI Photo Editor to remove it, but results vary."
+        },
+        {
+          "title": "Changes after download",
+          "description": "The saved file is flat, and projects are not stored. Check the spelling first and keep your original photo."
+        },
+        {
+          "title": "Other alphabets",
+          "description": "The 16 fonts cover Latin letters. Cyrillic, Greek or Arabic text is drawn with a font from your device, so the style will differ."
+        }
+      ]
+    },
+    "useCases": {
+      "title": "Where people add text to image files",
+      "items": [
+        {
+          "title": "Prices and offers",
+          "description": "Put \"20% off\" on a colored label. The label hides the pattern behind it, so the number is easy to read."
+        },
+        {
+          "title": "Names and dates",
+          "description": "Write the place and the year in a corner of a travel or family photo before you print it."
+        },
+        {
+          "title": "Memes",
+          "description": "The Meme style sets a heavy font, capitals and a black outline in one click."
+        },
+        {
+          "title": "Quotes for social posts",
+          "description": "Pick a photo with an empty wall or sky and set a short quote there in a serif font."
+        }
+      ]
+    },
+    "proTips": {
+      "title": "Tips for text on photo that reads well",
+      "tips": [
+        "**Look for the quiet part.** A wall, sky or table needs no outline. Leaves, hair and crowds do.",
+        "**Contrast comes first.** White on dark or dark on light. If the photo has both, use a label.",
+        "**Two fonts at most.** One for the headline, a plain one for the details.",
+        "**Check it small.** Hold the phone at arm's length. If you cannot read a line, make it bigger or shorter."
+      ]
+    },
+    "faqTitle": "Add text to photo FAQ",
+    "faq": [
+      {
+        "q": "Is it free to add text to a photo here?",
+        "a": "Yes. There is no paid plan, no account and no limit, because the editor runs on your device and costs us nothing per picture."
+      },
+      {
+        "q": "Is my photo uploaded when I add text?",
+        "a": "No. The photo and the text stay on your device. The editor draws the words in your browser and saves the file there."
+      },
+      {
+        "q": "Can I add text to photo files on my phone?",
+        "a": "Yes, in a phone browser. Drag the text with a finger and use the two handles to resize and rotate it. HEIC photos open only in browsers that support them, such as Safari."
+      },
+      {
+        "q": "What fonts can I use, and is commercial use fine?",
+        "a": "There are 16, from Montserrat and Playfair Display to Anton and handwriting. All are open source under the SIL Open Font License, and we add no restrictions to your image."
+      },
+      {
+        "q": "Does the picture lose quality?",
+        "a": "The photo keeps its pixel size up to 16 megapixels. Larger photos are scaled down to that. PNG adds no compression loss, JPG compresses the picture slightly."
+      },
+      {
+        "q": "Can I save only the text as a transparent PNG?",
+        "a": "Yes. Start with a plain background and turn on Transparent background. The PNG can be cropped to the text, ready to place in another program."
+      },
+      {
+        "q": "Can I curve the text?",
+        "a": "Yes. Choose Arch, Smile, Circle or Wave under Shape. Curved Text Generator is the same editor, set up for badges and logos."
+      },
+      {
+        "q": "Does the new file keep the location of my photo?",
+        "a": "No. The saved picture has no camera or location data from the original. Keep the original if you need that information."
+      }
+    ]
+  },
+  "curved-text-generator": {
+    "name": "Curved Text Generator",
+    "shortDescription": "Curved text generator with arch, smile, circle and wave shapes. 16 fonts, transparent PNG, or put the text on your photo. Free, no signup.",
+    "cardDescription": "Bend words into an arch, circle or wave",
+    "heroSubtitle": "This curved text generator bends your words into an arch, a smile, a circle or a wave. Drag the slider and watch the letters move.",
+    "answer": "A curved text generator saves you from placing letters one by one. Type a name, choose a shape and set how strong the bend is. The letters keep their form and turn to follow the line, so nothing looks stretched. Combine two circles and a straight word and you have a round badge for a label or a shirt.",
+    "howItWorks": {
+      "title": "How to curve text",
+      "steps": [
+        {
+          "title": "Type your words",
+          "description": "Replace the sample text. Capitals follow a curve more evenly than small letters."
+        },
+        {
+          "title": "Choose a shape",
+          "description": "Arch and Smile share one slider, from a slight bend to a full circle. Circle has its own diameter, and Wave has a height."
+        },
+        {
+          "title": "Set the look and download",
+          "description": "Pick a font, color and outline. The transparent PNG is cropped to the letters, so it is ready to place anywhere."
+        }
+      ]
+    },
+    "limitations": {
+      "title": "What the curved text generator cannot do",
+      "items": [
+        {
+          "title": "No SVG file",
+          "description": "The download is a PNG or JPG. For a cutting machine or a very large print you may need a vector program."
+        },
+        {
+          "title": "Joined scripts",
+          "description": "Handwriting fonts are made for a straight line. On a strong bend the joins between letters open up."
+        },
+        {
+          "title": "Long text on a small circle",
+          "description": "The circle stops shrinking when the letters fill it. Use fewer words or a smaller size."
+        },
+        {
+          "title": "Letters are not warped",
+          "description": "They turn along the curve but keep their shape. Bulge and perspective effects are not available."
+        }
+      ]
+    },
+    "useCases": {
+      "title": "Where text in a circle or arch works",
+      "items": [
+        {
+          "title": "Round badges and stamps",
+          "description": "Name on top, year or city along the bottom, one word in the middle."
+        },
+        {
+          "title": "Team shirts",
+          "description": "Arch text in the Graduate font looks like a school jersey. Keep the curve between 15 and 30."
+        },
+        {
+          "title": "Stickers and jar labels",
+          "description": "Match the diameter to the lid, then place the transparent PNG in your label layout."
+        },
+        {
+          "title": "Headlines on photos",
+          "description": "Press Add a photo and wavy text or an arch goes straight onto your picture."
+        }
+      ]
+    },
+    "proTips": {
+      "title": "Tips to curve text cleanly",
+      "tips": [
+        "**Add letter spacing on a smile.** The tops of the letters lean toward each other there and can touch.",
+        "**Match both halves of a badge.** Letters on the bottom sit inside the ring, so give the lower text a larger diameter until the two line up.",
+        "**Use Spread for full rings.** \"Spread letters around the circle\" sets even gaps. Put a dot or a star between the end and the start.",
+        "**Pick sturdy fonts.** Alfa Slab One, Graduate and Montserrat stay clear at small sizes."
+      ]
+    },
+    "faqTitle": "Curved text generator FAQ",
+    "faq": [
+      {
+        "q": "Is this curved text generator free?",
+        "a": "Yes. There is no paid plan, no account and no limit. The text is drawn on your device."
+      },
+      {
+        "q": "How do I put text in a circle?",
+        "a": "Choose Circle and set the diameter. Turn on \"Spread letters around the circle\" if the words should fill the whole ring."
+      },
+      {
+        "q": "How do I write along the top and the bottom of a badge?",
+        "a": "Use two texts. Set both to Circle and turn on \"Run along the bottom\" for the second one, so its letters stay upright."
+      },
+      {
+        "q": "Can I download curved text as a transparent PNG?",
+        "a": "Yes, that is the default. The file is cut to the letters. Turn off the crop if you want the full 2000 x 2000 canvas."
+      },
+      {
+        "q": "Can I place curve text on my own photo?",
+        "a": "Yes. Press Add a photo. The picture is not uploaded, it stays on your device like the text."
+      },
+      {
+        "q": "Does the curved text generator work on a phone?",
+        "a": "Yes, in a phone browser. Drag the text with a finger and use the sliders for the bend and the size."
+      },
+      {
+        "q": "Which fonts are included, and can I sell what I make?",
+        "a": "There are 16 open source fonts under the SIL Open Font License. We add no restrictions, so you can use the image on products and logos."
+      },
+      {
+        "q": "Can I get an SVG?",
+        "a": "No, only PNG and JPG. For print, make the text large on the canvas and keep the PNG."
+      }
+    ]
   }
 }

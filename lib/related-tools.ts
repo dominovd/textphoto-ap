@@ -10,7 +10,7 @@ export const RELATED_TOOLS: Record<string, [slug: string, reason: string][]> = {
   ],
   "background-remover": [
     ["ai-image-editor", "Describe a new background and let AI build the scene."],
-    ["photo-upscaler", "Enlarge a small cut-out before you place it."],
+    ["add-text-to-photo", "Put a name or a price on the picture."],
   ],
   "photo-upscaler": [
     ["background-remover", "Cut the subject out of the larger photo."],
@@ -29,6 +29,17 @@ export const RELATED_TOOLS: Record<string, [slug: string, reason: string][]> = {
     ["ai-image-editor", "Describe a change the 12 styles do not cover."],
   ],
   "ai-text-effect": [["neon", "Need exact spelling? Neon uses real fonts and has no limit."]],
-  neon: [["ai-text-effect", "Want letters made of fire or gold? AI paints them."]],
+  neon: [
+    ["add-text-to-photo", "Put a caption on your own photo."],
+    ["ai-text-effect", "Want letters made of fire or gold? AI paints them."],
+  ],
+  "add-text-to-photo": [
+    ["curved-text-generator", "Bend the words into an arch, circle or wave."],
+    ["ai-image-editor", "Change the background or remove an object first."],
+  ],
+  "curved-text-generator": [
+    ["add-text-to-photo", "Write captions, prices and quotes on a photo."],
+    ["neon", "Make a glowing word with a neon font."],
+  ],
   "image-to-text": [],
 };

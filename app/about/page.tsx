@@ -5,7 +5,7 @@ import PageShell from "@/components/PageShell";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "TextPhoto is a set of free photo and text tools: AI photo editor, background remover, upscaler, pet portraits, image to text and neon fonts. No signup.",
+    "TextPhoto is a set of free photo and text tools: AI photo editor, background remover, upscaler, pet portraits, image to text and text on photos. No signup.",
   alternates: { canonical: "https://textphoto.app/about" },
 };
 
@@ -25,7 +25,7 @@ export default function About() {
         <Link href="/enhance/photo-colorizer">colorize a black and white photo</Link>,{" "}
         <Link href="/pet/ai-pet-portrait-generator">make a pet portrait</Link>,{" "}
         <Link href="/ocr/image-to-text">copy text out of a picture</Link> or
-        turn a word into a <Link href="/effects/neon">neon sign</Link>. Every
+        <Link href="/effects/add-text-to-photo">add text to a photo</Link>. Every
         tool works in the browser without an account.
       </p>
 
@@ -39,8 +39,8 @@ export default function About() {
       <h2>How it works</h2>
       <p>
         Most tools send your photo to our server or to an AI provider, which
-        returns the result. The neon font generator runs entirely in your
-        browser. AI output is not perfect, so check it before you use it. Our{" "}
+        returns the result. Add Text to Photo, Curved Text and Neon Text run
+        entirely in your browser and upload nothing. AI output is not perfect, so check it before you use it. Our{" "}
         <Link href="/privacy">privacy policy</Link> explains how uploads are
         handled.
       </p>
@@ -69,8 +69,8 @@ export default function About() {
           Claude Haiku 4.5 by Anthropic is the backup.
         </li>
         <li>
-          <strong>Neon Text</strong>: no AI model, it is rendered in your
-          browser.
+          <strong>Add Text to Photo, Curved Text and Neon Text</strong>: no AI
+          model, they are rendered in your browser.
         </li>
       </ul>
       <p>
@@ -95,7 +95,7 @@ export default function About() {
           allow 3 runs an hour each. Together they allow 7 an hour and 10 a day.
         </li>
         <li>
-          <strong>Neon Text</strong> has no limit.
+          <strong>Add Text to Photo, Curved Text and Neon Text</strong> have no limit.
         </li>
       </ul>
       <p>

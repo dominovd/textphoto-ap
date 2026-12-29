@@ -21,10 +21,11 @@ const RAW_CATEGORIES: Omit<Category, "count">[] = [
   },
   {
     slug: "effects",
-    name: "CSS text effects",
-    description: "Neon font generator, CSS only",
+    name: "Text on photos",
+    description: "Add a caption to a photo, bend words into a curve or make a glowing neon sign.",
     icon: "✨",
     gradient: "from-orange-500 to-red-500",
+    note: "Start with Add Text to Photo for captions, prices and memes. Curved Text opens with bent letters on a transparent canvas, which suits logos and badges. Neon Text makes one glowing word. All three run on your device: nothing is uploaded and there is no limit.",
   },
   {
     slug: "text-art",

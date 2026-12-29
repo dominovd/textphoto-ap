@@ -34,6 +34,8 @@ export const TOOL_ICONS: Record<string, string> = {
   "dog-astronaut-portrait": "Rocket",
   "ai-pet-gym-portrait": "Barbell",
   neon: "LightbulbFilament",
+  "add-text-to-photo": "TextAa",
+  "curved-text-generator": "Rainbow",
   fire: "Flame",
   bubble: "CirclesThree",
   cursive: "PenNib",

@@ -21,6 +21,8 @@ export type Tool = {
     | "ai-text-effect"
     | "pet-portrait"
     | "ai-image-edit"
+    | "text-on-photo"
+    | "curved-text"
     | null;
   /** more: "limits" adds a link to the limits section on the About page. */
   faq: { q: string; a: string; more?: string }[];
@@ -111,6 +113,29 @@ const RAW_TOOLS: Tool[] = [
     ],
   },
 
+  {
+    slug: "add-text-to-photo",
+    category: "effects",
+    name: "Add Text to Photo",
+    shortDescription: "",
+    longDescription: "",
+    icon: "🔤",
+    searchVolume: 5400,
+    component: "text-on-photo",
+    featured: true,
+    faq: [],
+  },
+  {
+    slug: "curved-text-generator",
+    category: "effects",
+    name: "Curved Text Generator",
+    shortDescription: "",
+    longDescription: "",
+    icon: "🌈",
+    searchVolume: 2400,
+    component: "curved-text",
+    faq: [],
+  },
 
   // === PHOTO ENHANCEMENT (image-to-image via fal.ai + Replicate fallback) ===
   {
@@ -376,6 +401,8 @@ const LABELS: Record<string, string> = {
   "ai-text-effect": "AI Text Effects",
   "image-to-text": "Image to Text",
   neon: "Neon Text",
+  "add-text-to-photo": "Add Text to Photo",
+  "curved-text-generator": "Curved Text",
 };
 
 /**

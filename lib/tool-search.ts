@@ -17,6 +17,10 @@ const SYNONYMS: Record<string, string> = {
     "extract text copy text ocr scan receipt read screenshot photo to text picture to text handwriting document convert image",
   "ai-text-effect":
     "text art fire text gold text 3d text neon sign logo lettering word art youtube thumbnail discord banner twitch panel letters",
+  "add-text-to-photo":
+    "add text on photo write on picture put words caption image text editor meme maker quote label font overlay watermark image",
+  "curved-text-generator":
+    "curve text arc circle round circular bend wave arch letters logo badge transparent png",
   neon: "neon sign glow glowing text font fonts letters transparent stream overlay",
 };
 

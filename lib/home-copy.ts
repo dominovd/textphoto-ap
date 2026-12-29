@@ -26,7 +26,7 @@ export const HOME_COPY = {
     { slug: "image-to-text", label: "Extract text" },
   ],
   answer:
-    "TextPhoto is a set of free photo and text tools for quick, single tasks. Edit a picture, cut out a subject, enlarge a small file, add color to an old photo or turn a receipt into text. Most of them are AI photo tools. Neon Text works without AI, right on your device. You do not need an account for any of them.",
+    "TextPhoto is a set of free photo and text tools for quick, single tasks. Edit a picture, cut out a subject, enlarge a small file, add color to an old photo or turn a receipt into text. Most of them are AI photo tools. Add Text to Photo, Curved Text and Neon Text work without AI, right on your device. You do not need an account for any of them.",
 
   possibilities: {
     title: "What you can change in a photo",
@@ -60,9 +60,11 @@ export const HOME_COPY = {
       "image-to-text",
       "photo-colorizer",
       "photo-upscaler",
+      "add-text-to-photo",
       "ai-text-effect",
       "ai-pet-portrait-generator",
       "photo-to-cartoon",
+      "curved-text-generator",
       "neon",
     ],
   },
@@ -72,7 +74,7 @@ export const HOME_COPY = {
     items: [
       {
         q: "Are these AI photo tools free?",
-        a: "Yes, and there is no paid plan. Each AI tool has a limit per person, because every run costs us money. Neon Text is the exception: it works on your device and has no limit.",
+        a: "Yes, and there is no paid plan. Each AI tool has a limit per person, because every run costs us money. Add Text to Photo, Curved Text and Neon Text are the exception: they work on your device and have no limit.",
       },
       {
         q: "How do the limits work?",

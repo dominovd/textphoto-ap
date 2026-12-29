@@ -107,6 +107,22 @@ export const TOOL_FACTS: Record<string, ToolFact[]> = {
       link: PRIVACY,
     },
   ],
+  "add-text-to-photo": [
+    row("Input", "One JPG, PNG or WebP, up to 25 MB, or a plain background"),
+    row("Result", "PNG or JPG at the photo's own size, up to 16 megapixels, no watermark"),
+    row("Time", "Instant preview"),
+    price,
+    row("Limit", "None"),
+    row("Your file", "Stays on your device, nothing is uploaded"),
+  ],
+  "curved-text-generator": [
+    row("Input", "Your words, plus a photo if you want one (up to 25 MB)"),
+    row("Result", "Transparent PNG, or PNG and JPG with a background, no watermark"),
+    row("Time", "Instant preview"),
+    price,
+    row("Limit", "None"),
+    row("Your file", "Stays on your device, nothing is uploaded"),
+  ],
   neon: [
     row("Input", "Up to 32 characters"),
     row("Result", "PNG at 2x size, transparent if you choose"),

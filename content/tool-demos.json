@@ -397,5 +397,59 @@
       }
     ],
     "outro": "People and large shapes hold up well. Compare small details with the photo before you use the drawing."
+  },
+  "add-text-to-photo": {
+    "title": "Three photos with text, and why each one reads",
+    "intro": "All three were made in the editor above. Open one, change the words and swap in your own photo.",
+    "items": [
+      {
+        "id": "sale",
+        "src": "/tools/add-text-to-photo/demo-sale.webp",
+        "alt": "Candle photo with the words Winter sale and a yellow label saying 20% off all candles",
+        "title": "Shop promo",
+        "note": "White Abril Fatface on the dark top of the photo. The offer sits on a yellow label, so the pine branches behind it do not matter."
+      },
+      {
+        "id": "meme",
+        "src": "/tools/add-text-to-photo/demo-meme.webp",
+        "alt": "Dog photo with the caption I heard the fridge in white capitals",
+        "title": "Meme caption",
+        "note": "Anton in capitals with a black outline. The outline keeps white letters readable over both the fur and the light floor."
+      },
+      {
+        "id": "quote",
+        "src": "/tools/add-text-to-photo/demo-quote.webp",
+        "alt": "Vase photo with the words Slow mornings in dark green",
+        "title": "Quiet quote",
+        "note": "Small Playfair Display in the empty corner. A plain wall needs no outline or shadow, only a dark enough color."
+      }
+    ]
+  },
+  "curved-text-generator": {
+    "title": "Curved text examples: badge, team name, caption",
+    "intro": "Each picture is a download from this page. Open one in the editor to see its settings.",
+    "items": [
+      {
+        "id": "badge",
+        "src": "/tools/curved-text-generator/demo-badge.webp",
+        "alt": "Round badge with Olive & Oak on top, Bakery in the middle and Since 2019 at the bottom",
+        "title": "Round badge",
+        "note": "Three texts: a circle on top, a second circle with \"Run along the bottom\", and a straight word in the middle."
+      },
+      {
+        "id": "team",
+        "src": "/tools/curved-text-generator/demo-team.webp",
+        "alt": "The word Northside in a blue arch above Track club",
+        "title": "Team name",
+        "note": "An arch with the curve at 22. A slight bend is easier to read than a half circle."
+      },
+      {
+        "id": "wave",
+        "src": "/tools/curved-text-generator/demo-wave.webp",
+        "alt": "The words Warm nights, slow light in a wave above a candle",
+        "title": "Wave on a photo",
+        "note": "Pacifico with a low wave. On a steep wave the letters of a script font come apart."
+      }
+    ]
   }
 }

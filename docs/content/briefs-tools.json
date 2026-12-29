@@ -121,5 +121,33 @@
       "app/api/pet-portrait/route.ts",
       "lib/pet-portrait-styles.ts"
     ]
+  },
+  "add-text-to-photo": {
+    "type": "css",
+    "key": "add text to photo",
+    "variants": [
+      "add text to image",
+      "text on photo",
+      "write on picture",
+      "photo text editor"
+    ],
+    "files": [
+      "components/tools/TextOnPhotoTool.tsx",
+      "lib/text-engine.ts"
+    ]
+  },
+  "curved-text-generator": {
+    "type": "css",
+    "key": "curved text generator",
+    "variants": [
+      "curve text",
+      "text in a circle",
+      "arch text",
+      "wavy text"
+    ],
+    "files": [
+      "components/tools/TextOnPhotoTool.tsx",
+      "lib/text-engine.ts"
+    ]
   }
 }

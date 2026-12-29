@@ -18,6 +18,7 @@ import AiTextEffectTool from "@/components/tools/AiTextEffectTool";
 import { TEXT_EFFECT_STYLES } from "@/lib/text-effect-styles";
 import PetPortraitTool from "@/components/tools/PetPortraitTool";
 import { PET_PORTRAIT_STYLES } from "@/lib/pet-portrait-styles";
+import TextOnPhotoTool from "@/components/tools/TextOnPhotoTool";
 import AiImageEditorTool from "@/components/tools/AiImageEditorTool";
 import RichToolContent from "@/components/RichToolContent";
 import { getRichContent } from "@/lib/rich-content";
@@ -43,7 +44,7 @@ export async function generateMetadata({
   const t = getTool(category, tool);
   if (!t) return { title: "Not found" };
   // The brand comes from the title template in app/layout.tsx.
-  const title = t.component === "text-effect" ? `${t.name}: Free, No Signup` : t.name;
+  const title = ["text-effect", "text-on-photo", "curved-text"].includes(t.component ?? "") ? `${t.name}: Free, No Signup` : t.name;
   return {
     title,
     description: t.shortDescription,
@@ -85,6 +86,10 @@ function renderTool(componentKey: string | null, slug: string) {
     }
     case "ai-image-edit":
       return <AiImageEditorTool />;
+    case "text-on-photo":
+      return <TextOnPhotoTool mode="photo" />;
+    case "curved-text":
+      return <TextOnPhotoTool mode="curve" />;
     default:
       return (
         <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center bg-white">
@@ -118,7 +123,7 @@ export default async function ToolPage({
   const media = getToolMedia(t.slug);
   const richContent = getRichContent(t.slug);
   // Tools that take a photo through a file input (examples load into it).
-  const takesPhoto = ![null, "text-effect", "ai-text-effect", "ai-image-edit"].includes(t.component);
+  const takesPhoto = ![null, "text-effect", "ai-text-effect", "ai-image-edit", "text-on-photo", "curved-text"].includes(t.component);
 
   // JSON-LD: BreadcrumbList + SoftwareApplication + FAQPage
   const jsonLd = {

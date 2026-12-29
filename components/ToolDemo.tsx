@@ -37,6 +37,9 @@ export default function ToolDemo({ slug }: { slug: string }) {
       return <RowsDemo {...DEMOS["background-remover"]} />;
     case "ai-text-effect":
       return <TextEffectDemo />;
+    case "add-text-to-photo":
+    case "curved-text-generator":
+      return <TextDemo {...DEMOS[slug]} href={`/effects/${slug}#tool-top`} />;
     default:
       return null;
   }
@@ -107,6 +110,30 @@ function ImageRow({ title, intro, items, aspect, outro, tryExample }: { title: s
           Try it with these two photos
         </TryLink>
       )}
+    </section>
+  );
+}
+
+/** Exports of the text editor. The link loads the same scene (EXAMPLES in TextOnPhotoTool). */
+function TextDemo({ title, intro, items, href }: { title: string; intro: string; items: (Item & { id: string })[]; href: string }) {
+  return (
+    <section className="mb-16 mt-4">
+      <Head title={title} intro={intro} />
+      <div className={ROW}>
+        {items.map((it) => (
+          <figure key={it.id} className={CELL}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={it.src} alt={it.alt} loading="lazy" className="aspect-[4/3] w-full rounded-2xl border border-stone-200 object-cover" />
+            <figcaption className="mt-3">
+              <span className="block font-semibold text-stone-900">{it.title}</span>
+              <span className="mt-0.5 block text-[14px] leading-relaxed text-stone-600">{it.note}</span>
+              <TryLink href={href} detail={{ exampleId: it.id }} className={TRY}>
+                Open in the editor
+              </TryLink>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </section>
   );
 }
